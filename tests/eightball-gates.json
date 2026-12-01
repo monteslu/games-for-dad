@@ -1,0 +1,28 @@
+[
+  {
+    "name": "eightball-pad",
+    "app": "eightball",
+    "frames": 600,
+    "input": "eightball-pad.json",
+    "controlInput": "eightball-pad-control.json",
+    "maxGt16": 0.02,
+    "fields": ["game.phase", "game.turn", "game.shots", "game.pad_shots", "game.drag_shots", "game.on_table", "game.hash", "view.cue_shown"],
+    "expect": { "game.pad_shots": 1, "game.drag_shots": 0 },
+    "hosts": ["native", "romdev"],
+    "note": "The break on the pad alone: Play, a press that only wakes the cue (the cue appears half drawn), the aim swung right, the cue drawn back to full, the strike button. The control presses another button where this one strikes, so no shot is made.",
+    "webgpu": { "hosts": ["native", "romdev"] }
+  },
+  {
+    "name": "eightball-touch",
+    "app": "eightball",
+    "frames": 600,
+    "input": "eightball-touch.json",
+    "controlInput": "eightball-touch-control.json",
+    "maxGt16": 0.02,
+    "fields": ["game.phase", "game.turn", "game.shots", "game.pad_shots", "game.drag_shots", "game.on_table", "game.hash"],
+    "expect": { "game.drag_shots": 1, "game.pad_shots": 0 },
+    "hosts": ["native", "romdev"],
+    "note": "The break by touch: Play on the pad, then a finger drawn back from the cue ball (away from the rack) and lifted. The control's finger moves 8 pixels, inside the dead zone, so lifting it strikes nothing.",
+    "webgpu": { "hosts": ["native", "romdev"] }
+  }
+]

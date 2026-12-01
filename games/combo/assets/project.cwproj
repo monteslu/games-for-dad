@@ -1,0 +1,16 @@
+; combo project settings
+name = Combo
+app = combo
+main_scene = scenes/main.cwscene
+app_id = org.cartwheel.combo
+; swing the aim: the d-pad, the left stick, the arrow keys and A / D
+input.aim_left = key:left, key:a, pad:left, axis:lx-@0.5
+input.aim_right = key:right, key:d, pad:right, axis:lx+@0.5
+; draw the cue back (the power) and push it in again
+input.pull = key:down, key:s, pad:down, axis:ly+@0.5
+input.push = key:up, key:w, pad:up, axis:ly-@0.5
+; strike (and start a new table)
+input.strike = key:space, key:return, pad:south, pad:east
+render.width = 1920
+render.height = 1080
+render.vsync = true

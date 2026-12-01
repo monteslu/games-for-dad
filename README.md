@@ -20,8 +20,8 @@ playable on a gamepad alone (touch and mouse work too).
 | Seven Card Stud | `games/sevencardstud` | Two down, four up, one more down, best five of seven | ported |
 | Spades | `games/spades` | Partnership spades with a CPU partner against two CPUs, first team to 500 | ported |
 | Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | ported |
-| Eight Ball | `games/eightball` | Eight-ball against the house on a real-physics table | in progress |
-| Combo | `games/combo` | Shoot marbles; two of a colour merge into the next colour up | in progress |
+| Eight Ball | `games/eightball` | Eight-ball against the CPU on a 9-foot table in a pool hall | ported |
+| Combo | `games/combo` | Shoot glass marbles; two of a colour merge into the next colour up | ported |
 | Bowling | `games/bowling` | Ten frames of ten-pin on a polished alley, pins knocking each other down | ported |
 | Minigolf | `games/minigolf` | Twenty-two holes of mini golf on a garden course | ported |
 
@@ -53,6 +53,7 @@ twelve tricks follow. Cards you may not play are dimmed, never hidden. First tea
 the pass, confirm picks a card and up sends the four.
 
 <img src="docs/screenshots/pinochle.jpg" alt="Pinochle: your hand with the card under the gold cursor lifted, a card led on the wine-red baize, trump and the bid under the score" width="640">
+
 ### Bowling
 
 Ten frames of ten-pin on a polished alley, seen from beside the lane so the ball rolls left to right with the rack in
@@ -101,6 +102,26 @@ The full game against the same dealer: two down, four up, one more down, best fi
 and the same table. Your own down cards sit a little nearer you, turned a touch, as you would keep them.
 
 <img src="docs/screenshots/sevencardstud.jpg" alt="Seven Card Stud: seven cards a side on the baize, the dealer's down cards face down, the pot between" width="640">
+
+### Eight Ball
+
+Eight-ball against a CPU opponent on a 9-foot table under three lamps in a pool hall: worsted cloth, lacquered
+mahogany rails with mother-of-pearl diamonds, leather drop pockets that keep the balls that fall, and lacquered balls
+that roll as the physics turns them. Pull the cue back to set the power (the shaft fades from bare maple to red as it
+is drawn) and strike; nothing is timed. The rules bend for the couch: no called pockets, the break cannot lose, and
+the only foul is a scratch. Pad (left and right aim, down and up draw the cue, one button strikes), touch or mouse
+(drag back from the cue ball and let go).
+
+<img src="docs/screenshots/eightball.jpg" alt="Eight Ball: a green pool table in a dark hall, balls spread across the cloth, the YOU and CPU panels above" width="640">
+
+### Combo
+
+Shoot a marble from the right into a pocketless table; two marbles of a colour that touch fuse into one of the next
+colour up, seven colours in all, and fusing the top colour clears the table. There is no clock: the bar measures how
+full the table is, and merging is both how you score and how you make room. Banks off the cushions raise a marble's
+multiplier. The merge mechanic is NuSan's, from Combo Pool (see `games/combo/CREDITS`). Same controls as Eight Ball.
+
+<img src="docs/screenshots/combo.jpg" alt="Combo: glass marbles of several colours on green cloth, the room bar and the score on the right" width="640">
 
 ## Playing
 

@@ -1,0 +1,16 @@
+; eightball's release builds: node <host sdk>/tools/cwexport.mjs --project games/eightball --preset <preset>
+name = "Eight Ball"
+app = "eightball"
+title = "Eight Ball"
+app_id = "org.cartwheel.eightball"
+export.linux-x64.platform = "linux-x64"
+export.linux-arm64.platform = "linux-arm64"
+export.windows-x64.platform = "windows-x64"
+export.macos-arm64.platform = "macos"
+export.android-arm64.platform = "android-arm64"
+# launcher art and credits, packed into the cart (art/art.json)
+art = art
+description = "Eight-ball against the CPU on a 9-foot table in a pool hall: pull the cue back to set the power and strike, nothing timed. Lacquered balls, worsted cloth, leather pockets, three warm lamps. No called pockets and the break cannot lose. Pad, touch or mouse."
+author = "Luis Montes"
+# the manifest's controls: none, so the host draws no on-screen pad (touch plays the table itself)
+controls = none

@@ -1,0 +1,28 @@
+[
+  {
+    "name": "combo-pad",
+    "app": "combo",
+    "frames": 600,
+    "input": "combo-pad.json",
+    "controlInput": "combo-pad-control.json",
+    "maxGt16": 0.02,
+    "fields": ["game.phase", "game.shots", "game.pad_shots", "game.drag_shots", "game.balls", "game.hash", "view.cue_shown"],
+    "expect": { "game.pad_shots": 1, "game.drag_shots": 0 },
+    "hosts": ["native", "romdev"],
+    "note": "A shot on the pad alone: Play, a press that only wakes the cue, the aim swung right, the cue drawn back, the other strike button. The control presses another button where this one strikes, so no shot is made.",
+    "webgpu": { "hosts": ["native", "romdev"] }
+  },
+  {
+    "name": "combo-touch",
+    "app": "combo",
+    "frames": 600,
+    "input": "combo-touch.json",
+    "controlInput": "combo-touch-control.json",
+    "maxGt16": 0.02,
+    "fields": ["game.phase", "game.shots", "game.pad_shots", "game.drag_shots", "game.balls", "game.hash"],
+    "expect": { "game.drag_shots": 1, "game.pad_shots": 0 },
+    "hosts": ["native", "romdev"],
+    "note": "A shot by touch: Play on the pad, then a finger drawn back from the marble on the launcher and lifted. The control's finger moves 8 pixels, inside the dead zone, so lifting it strikes nothing.",
+    "webgpu": { "hosts": ["native", "romdev"] }
+  }
+]

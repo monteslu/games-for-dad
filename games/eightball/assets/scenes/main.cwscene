@@ -1,0 +1,82 @@
+[scene format=1]
+
+; eightball's hall: the camera, the three lamps over the table (each a pool of warm light with its own soft shadow)
+; and a dim fill. The table, the balls and the room are built in code (src/eb_view.c, games/common/cuekit/ck_view.c)
+; under Main; the room's light reaches the lacquer as the scene's environment (ck_env_init).
+[node name="Main" type="Node3D"]
+
+[node name="Camera" parent="." type="Camera3D"]
+position = vec3(0, 3.5, 0.6)
+fov = 36
+near = 0.1
+far = 20
+
+[node name="LampL" parent="." type="SpotLight3D"]
+position = vec3(-0.85, 1.05, 0)
+rotation = vec3(-1.5707963, 0, 0)
+color = color(1, 0.86, 0.66, 1)
+energy = 5
+range = 4
+decay = 2
+angle = 0.82
+penumbra = 0.7
+shadow = true
+shadow_size = 2048
+shadow_bias = -0.0002
+shadow_normal_bias = 0.0
+
+[node name="LampC" parent="." type="SpotLight3D"]
+position = vec3(0, 1.05, 0)
+rotation = vec3(-1.5707963, 0, 0)
+color = color(1, 0.86, 0.66, 1)
+energy = 5
+range = 4
+decay = 2
+angle = 0.82
+penumbra = 0.7
+shadow = true
+shadow_size = 2048
+shadow_bias = -0.0002
+shadow_normal_bias = 0.0
+
+[node name="LampR" parent="." type="SpotLight3D"]
+position = vec3(0.85, 1.05, 0)
+rotation = vec3(-1.5707963, 0, 0)
+color = color(1, 0.86, 0.66, 1)
+energy = 5
+range = 4
+decay = 2
+angle = 0.82
+penumbra = 0.7
+shadow = true
+shadow_size = 2048
+shadow_bias = -0.0002
+shadow_normal_bias = 0.0
+
+; the hall's own light: sconces and the bar, a soft warm fill with no shadow
+[node name="Fill" parent="." type="DirectionalLight3D"]
+rotation = vec3(-0.9, 0.5, 0)
+color = color(1, 0.8, 0.6, 1)
+energy = 0.12
+
+[node name="Env" parent="." type="WorldEnvironment"]
+background = color(0.012, 0.009, 0.007, 1)
+ambient_color = color(0.9, 0.75, 0.6, 1)
+ambient_energy = 0.03
+sky_color = color(0.5, 0.42, 0.34, 1)
+ground_color = color(0.08, 0.05, 0.03, 1)
+hemi_energy = 0.08
+
+[node name="Post" parent="." type="PostProcess"]
+msaa = 4
+tonemap = AGX
+exposure = 1.0
+bloom = true
+bloom_intensity = 0.05
+bloom_threshold = 1.4
+ssao = true
+ssao_radius = 0.03
+ssao_intensity = 1.2
+vignette = true
+vignette_intensity = 0.45
+vignette_smoothness = 0.6

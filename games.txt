@@ -10,3 +10,5 @@ bowling
 jacksorbetter
 fivecardstud
 sevencardstud
+eightball
+combo

@@ -1,0 +1,12 @@
+eightball: credits and licences
+
+Code: this repository (MIT, see LICENSE). The rules, the CPU opponent, the table's physics constants and the shot
+(pull the cue back, nothing timed) are a port of the same author's earlier Lua game of the same name
+(https://github.com/monteslu/games-for-dad); the pull-back shot comes from the same author's 2012 pool game
+(https://github.com/monteslu/pool).
+
+The table, the balls and their numbers, the cue, the hall, every texture and every sound are made by code in this
+repository (src/eb_view.c and games/common/cuekit: ck_view.c, ck_art.c, ck_sound.c); no third-party art or audio is
+shipped. Physics: Box3D through cartwheel-engine (MIT). Rendering: cartwheel-engine and three.c (MIT).
+
+The launcher art (art/) is made from the game's own frames by tools/make-art.sh.

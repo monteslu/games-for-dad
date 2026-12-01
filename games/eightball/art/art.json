@@ -1,0 +1,13 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.jpg",
+  "screenshots": [
+    { "path": "shot-1.jpg", "label": "The break: the cue drawn back behind the white ball, the rack waiting under three lamps" },
+    { "path": "shot-2.jpg", "label": "Mid-game: lacquered balls spread across the cloth, the sunk balls shown on each player's panel" },
+    { "path": "shot-3.jpg", "label": "The CPU at the table, its balls dropping into the leather pockets" },
+    { "path": "shot-4.jpg", "label": "Later in a rack: the table thinning out toward the eight" }
+  ]
+}

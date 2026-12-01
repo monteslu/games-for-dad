@@ -1,0 +1,29 @@
+# r187 program states combo draws (cmake/programs.cmake, tools/programs.mjs)
+# surveyed (tools/programs.mjs): 16 state(s) the runs drew
+basic+bs
+standard+map+rep+senv+l1521+xplain
+physical+senv+cc+l1521+xplain
+physical+map+rep+senv+cc+l1521+xplain
+physical+map+rep+nmap+senv+sheen+l1521+xplain
+standard+senv+l1521+xplain
+standard+map+senv+l1521+xplain
+physical+senv+cc+transm+l1521+xplain
+standard+map+rep+shadow+senv+l1521+s002
+physical+shadow+senv+cc+l1521+s002
+physical+map+rep+shadow+senv+cc+l1521+s002
+physical+map+rep+nmap+shadow+senv+sheen+l1521+s002
+standard+shadow+senv+l1521+s002
+standard+map+shadow+senv+l1521+s002
+physical+senv+cc+l1521
+physical+shadow+senv+cc+transm+l1521+s002
+# closure (tools/programs.mjs): 5 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+rep+nmap+senv+sheen+l1521
+physical+map+rep+senv+cc+l1521
+standard+map+rep+senv+l1521
+standard+map+senv+l1521
+standard+senv+l1521
+# surveyed (tools/programs.mjs): 1 state(s) the runs drew
+physical+map+shadow+senv+cc+l1521+s002
+# closure (tools/programs.mjs): 2 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+senv+cc+l1521
+physical+map+senv+cc+l1521+xplain
