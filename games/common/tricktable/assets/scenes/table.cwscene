@@ -36,24 +36,26 @@ decay = 2
 
 ; the two sconces on the far wall
 [node name="SconceL" parent="." type="OmniLight3D"]
-position = vec3(-1.45, 1.75, -2.82)
+position = vec3(-1.45, 1.75, -2.22)
 color = color(1, 0.74, 0.48, 1)
 energy = 3.5
 range = 3.5
 decay = 2
 
 [node name="SconceR" parent="." type="OmniLight3D"]
-position = vec3(1.45, 1.75, -2.82)
+position = vec3(1.45, 1.75, -2.22)
 color = color(1, 0.74, 0.48, 1)
 energy = 3.5
 range = 3.5
 decay = 2
 
-; a soft fill from behind your shoulder: the faces of the cards in your hand (no shadow)
+; a low fill from behind your back (a lamp in the room behind you, no shadow): it meets the cards held up in your hand
+; nearly square on, so they read near white, while it only grazes the baize (the pendant lights the table) and warms
+; the far wall
 [node name="Fill" parent="." type="DirectionalLight3D"]
-rotation = vec3(-0.5, 0, 0)
+rotation = vec3(-0.2, 0, 0)
 color = color(1, 0.9, 0.78, 1)
-energy = 0.9
+energy = 2.6
 
 [node name="Env" parent="." type="WorldEnvironment"]
 background = color(0.02, 0.016, 0.012, 1)
@@ -65,7 +67,7 @@ hemi_energy = 0.55
 
 [node name="Post" parent="." type="PostProcess"]
 msaa = 4
-tonemap = AGX
+tonemap = NEUTRAL
 exposure = 1.15
 bloom = true
 bloom_intensity = 0.05

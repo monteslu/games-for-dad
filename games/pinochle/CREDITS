@@ -11,7 +11,12 @@ Sounds (games/common/tricktable/assets/sounds): card and chip one-shots from Ken
 Font: Atkinson Hyperlegible Bold (games/common/tricktable/assets/fonts/AtkinsonBold.ttf), copyright the Braille
 Institute of America, SIL Open Font License 1.1 (assets/fonts/AtkinsonHyperlegible-OFL.txt beside it).
 
-The card room (the table, the chairs, the walls, the lamps, the sideboard and the painting), every texture in it and
-the card backs are made by code in games/common/tricktable; no other third-party art is shipped.
+Room textures (games/common/tricktable/assets/textures), from Poly Haven (https://polyhaven.com), CC0: the wall
+panelling is "Wooden Panels" by Dimitrios Savva (panels_*); the furniture wood is "Dark Wood", photographed by
+Dimitrios Savva, baked by Dario Barresi and tiled by Rico Cilliers (wood_*); the floor is "Herringbone Parquet",
+photographed by Sergej Majboroda and processed by Jenelle van Heerden (parquet_*).
+
+The card room's shapes (the table, the chairs, the walls, the lamps, the sideboard and the painting), the baize, the
+leather, the wallpaper and the card backs are made by code in games/common/tricktable.
 
 The launcher art (art/) is made from the game's own frames by tools/make-art.sh.

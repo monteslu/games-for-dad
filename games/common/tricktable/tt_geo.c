@@ -38,6 +38,9 @@ static int vtx(gb *b, float x, float y, float z, float nx, float ny, float nz, f
 static void tri(gb *b, int a, int c, int d) { b->idx[b->ni++] = (unsigned)a, b->idx[b->ni++] = (unsigned)c, b->idx[b->ni++] = (unsigned)d; }
 static void quad(gb *b, int a, int c, int d, int e) { tri(b, a, c, d), tri(b, a, d, e); }
 
+static float UV_TILE;
+void gb_uv_tile(float metres) { UV_TILE = metres; }
+
 void gb_box(gb *b, float cx, float cy, float cz, float hx, float hy, float hz, float yaw) {
   grow(b, 24, 36);
   float c = cosf(yaw), s = sinf(yaw);
@@ -54,7 +57,15 @@ void gb_box(gb *b, float cx, float cy, float cz, float hx, float hy, float hz, f
       float lx = (n[0] + u[0] * su + v[0] * sv) * hx, ly = (n[1] + u[1] * su + v[1] * sv) * hy, lz = (n[2] + u[2] * su + v[2] * sv) * hz;
       float wx = c * lx + s * lz, wz = -s * lx + c * lz;
       float nx = c * n[0] + s * n[2], nz = -s * n[0] + c * n[2];
-      vtx(b, cx + wx, cy + ly, cz + wz, nx, n[1], nz, su * 0.5f + 0.5f, sv * 0.5f + 0.5f);
+      float tu = su * 0.5f + 0.5f, tv = sv * 0.5f + 0.5f;
+      if (UV_TILE > 0) {
+        /* the two axes across this face (x 0, y 1, z 2), u the one the box is longer along */
+        int a = n[0] != 0 ? 0 : n[1] != 0 ? 1 : 2, p = a == 0 ? 1 : 0, q = a == 2 ? 1 : 2;
+        const float H[3] = { hx, hy, hz }, P[3] = { cx + lx, cy + ly, cz + lz };
+        if (H[q] > H[p]) { int t = p; p = q, q = t; }
+        tu = P[p] / UV_TILE, tv = P[q] / UV_TILE;
+      }
+      vtx(b, cx + wx, cy + ly, cz + wz, nx, n[1], nz, tu, tv);
     }
     quad(b, base, base + 1, base + 2, base + 3);
     /* face winding: outward */

@@ -5,7 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <stdio.h>
+
 #include "cartwheel/core.h"
+#include "cartwheel/resource.h"
 
 static uint32_t hash2(int x, int y, uint32_t seed)
 {
@@ -130,32 +133,6 @@ tt_surface tt_tex_leather(int n, uint32_t tint)
   return s;
 }
 
-/* walnut: long figured grain (along u), dark and warm, with pores */
-tt_surface tt_tex_walnut(int n)
-{
-  static const float DARK[3] = {0.10f, 0.050f, 0.026f}, LIGHT[3] = {0.30f, 0.165f, 0.085f};
-  uint8_t *px = malloc((size_t)n * (size_t)n * 4);
-  float *h = malloc(sizeof(float) * (size_t)n * (size_t)n), *r = malloc(sizeof(float) * (size_t)n * (size_t)n);
-  for (int y = 0; y < n; y++)
-    for (int x = 0; x < n; x++) {
-      float u = (float)x / (float)n, v = (float)y / (float)n;
-      float warp = tt_fbm(u * 3, v * 5, 3, 5, 4, 41);
-      float rings = 0.5f + 0.5f * sinf((v * 26 + warp * 6) * 6.2831853f);
-      rings = powf(rings, 1.6f);
-      float fine = tt_fbm(u * 2, v * 140, 2, 140, 2, 43);
-      float pore = tt_noise(u * 220, v * 60, 220, 60, 47) > 0.86f ? 1.0f : 0.0f;
-      float t = rings * 0.65f + fine * 0.35f;
-      uint8_t *p = px + 4 * ((size_t)y * (size_t)n + (size_t)x);
-      for (int c = 0; c < 3; c++) p[c] = u8((DARK[c] + (LIGHT[c] - DARK[c]) * t) * (1 - pore * 0.35f));
-      p[3] = 255;
-      h[y * n + x] = -pore * 0.5f + fine * 0.2f;
-      r[y * n + x] = 0.42f + pore * 0.25f;
-    }
-  tt_surface s = { make_tex(n, px, true), normal_from(h, n, 1.0f), rough_from(r, n) };
-  free(h), free(r);
-  return s;
-}
-
 /* wallpaper: a deep green damask stripe, a fine gold pinstripe between, printed on paper (matte) */
 tt_surface tt_tex_wallpaper(int n)
 {
@@ -187,51 +164,33 @@ tt_surface tt_tex_wallpaper(int n)
   return s;
 }
 
-/* oak floor: four boards a tile, each its own tone and grain, dark seams between, a worn satin finish */
-tt_surface tt_tex_floor(int n)
-{
-  static const float D[3] = {0.16f, 0.090f, 0.045f}, L[3] = {0.36f, 0.215f, 0.11f};
-  uint8_t *px = malloc((size_t)n * (size_t)n * 4);
-  float *h = malloc(sizeof(float) * (size_t)n * (size_t)n), *r = malloc(sizeof(float) * (size_t)n * (size_t)n);
-  for (int y = 0; y < n; y++)
-    for (int x = 0; x < n; x++) {
-      float u = (float)x / (float)n, v = (float)y / (float)n;
-      int board = (int)(u * 4);
-      float bu = u * 4 - (float)board;
-      float shift = rnd2(board, 0, 71);
-      float vv = fmodf(v + shift, 1.0f);
-      float end = fabsf(vv - 0.5f) < 0.002f ? 1.0f : 0.0f; /* a butt joint half way */
-      float seam = (bu < 0.012f || bu > 0.988f) ? 1.0f : end;
-      float grain = tt_fbm(bu * 2 + (float)board * 3, vv * 30, 0, 30, 3, 73 + (uint32_t)board);
-      float tone = 0.35f + 0.4f * rnd2(board, (int)(vv * 2), 79) + (grain - 0.5f) * 0.6f;
-      uint8_t *p = px + 4 * ((size_t)y * (size_t)n + (size_t)x);
-      for (int c = 0; c < 3; c++) p[c] = u8((D[c] + (L[c] - D[c]) * tone) * (1 - seam * 0.7f));
-      p[3] = 255;
-      h[y * n + x] = -seam + grain * 0.15f;
-      r[y * n + x] = 0.5f + seam * 0.3f + (grain - 0.5f) * 0.1f;
-    }
-  tt_surface s = { make_tex(n, px, true), normal_from(h, n, 2.0f), rough_from(r, n) };
-  free(h), free(r);
-  return s;
-}
-
-/* brushed brass: fine streaks along u */
-tt_surface tt_tex_brass(int n)
-{
-  float *r = malloc(sizeof(float) * (size_t)n * (size_t)n);
-  for (int y = 0; y < n; y++)
-    for (int x = 0; x < n; x++) {
-      float u = (float)x / (float)n, v = (float)y / (float)n;
-      r[y * n + x] = 0.28f + (tt_fbm(u * 2, v * 200, 2, 200, 2, 91) - 0.5f) * 0.2f;
-    }
-  tt_surface s = { NULL, NULL, rough_from(r, n) };
-  free(r);
-  return s;
-}
-
 void tt_tex_repeat(tt_surface *s, float rx, float ry)
 {
   t3_texture *t[3] = { s->color, s->normal, s->rough };
   for (int i = 0; i < 3; i++)
     if (t[i]) t[i]->repeat = (t3_vec2){ rx, ry };
+}
+
+static t3_texture *tex_file(const char *path, bool srgb)
+{
+  /* a JPEG loads as data unless the game says it is a colour picture before the first load (the KTX2 the pack makes
+   * of it says the same in its file) */
+  if (!cw_res_texture_set_srgb(path, srgb)) CW_FATAL("tricktable: %s was loaded the other way before it could be marked", path);
+  cw_res r = cw_res_load(path, CW_RES_TEXTURE);
+  if (cw_res_wait(r) != CW_RES_STATE_READY) CW_FATAL("tricktable: the texture %s did not load", path);
+  t3_texture *t = cw_res_texture(r);
+  if (!t) CW_FATAL("tricktable: %s is not a texture", path);
+  t->anisotropy = 8; /* the walls and the floor are seen at a slant */
+  t->wrap_s = t->wrap_t = T3_REPEAT;
+  return t; /* (the resource stays loaded for the cart's life: its handle is never released) */
+}
+
+tt_surface tt_tex_file(const char *name)
+{
+  char c[64], n[64], r[64];
+  snprintf(c, sizeof c, "textures/%s_c.jpg", name);
+  snprintf(n, sizeof n, "textures/%s_n.jpg", name);
+  snprintf(r, sizeof r, "textures/%s_r.jpg", name);
+  tt_surface s = { tex_file(c, true), tex_file(n, false), tex_file(r, false), true };
+  return s;
 }

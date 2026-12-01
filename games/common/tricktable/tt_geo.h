@@ -13,7 +13,10 @@ typedef struct gb {
 } gb;
 
 void gb_free(gb *b);
-/* a box: centre, half sizes (x, y, z), turned yaw radians about y */
+/* a box: centre, half sizes (x, y, z), turned yaw radians about y. Each face's uv runs 0..1 across it, unless
+ * gb_uv_tile set a tile size: then a face's uv is its position in metres over the tile, u along the box's longer side
+ * on that face (a wood grain along u runs along each board, rail and post) */
+void gb_uv_tile(float metres);
 void gb_box(gb *b, float cx, float cy, float cz, float hx, float hy, float hz, float yaw);
 /* a cylinder standing on (cx, y0, cz) to y1, radius r, segs sides, capped top */
 void gb_cyl(gb *b, float cx, float y0, float cz, float y1, float r, int segs, bool cap);

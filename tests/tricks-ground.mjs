@@ -7,11 +7,12 @@
 // 2. The picture: the camera goes low beside a prop's base (TT_VIEW=k: 0 a chair leg, 1 a table leg, 2 the sideboard's
 //    foot, 3 the deck on the baize) and the frame is read at native scale round the point where the base meets its
 //    surface (tt.probe): the base must fill the column just above that point (no lit floor under it), and the surface
-//    right beside the base must be darker than open surface a little further out (the shadow touches the base). Each
-//    crop is written to out/tricks-ground/ to look at.
+//    right beside the base must be darker than open surface a little further out (the shadow touches the base). The
+//    probe view turns ambient occlusion off (tt_table.c): it darkens the ground beside a base whatever the shadow map
+//    does, so only the lamp's own shadow can pass. Each crop is written to out/tricks-ground/ to look at.
 //
-// Controls, each must fail: TT_TEST_RAISE=1 (the probed props lifted 5 cm), TT_TEST_BIAS=1 (the lamp's shadow bias
-// and normal bias at 4 cm, so the shadows start away from the bases).
+// Controls, each must fail at EVERY probe: TT_TEST_RAISE=1 (the probed props lifted 5 cm), TT_TEST_BIAS=1 (the lamp's
+// shadow bias and normal bias at 4 cm, so the shadows start away from the bases).
 //
 //   node tests/tricks-ground.mjs [--gpu gl|webgpu] [--no-controls]
 import { mkdirSync } from 'node:fs';
@@ -92,14 +93,17 @@ for (const gpu of gpusArg()) {
 if (!argv.includes('--no-controls')) {
   const gpu = gpusArg()[0];
   for (const env of ['TT_TEST_RAISE=1', 'TT_TEST_BIAS=1']) {
-    const caught = [];
+    const caught = [], missed = [];
     for (let k = 0; k < PROBES.length; k++) {
       const r = await probe(gpu, k, env);
       if (r.bad.length) caught.push(`${PROBES[k]}: ${r.bad[0]}`);
+      else missed.push(`${PROBES[k]} (beside ${(r.pic.ratio * 100).toFixed(0)}%, beyond ${(r.pic.band * 100).toFixed(0)}%)`);
     }
-    console.log(`${caught.length ? 'ok  ' : 'FAIL'} control ${env}: ${caught.length ? `caught at ${caught.length} of ${PROBES.length} probes (${caught[0]})` : 'NOT caught'}`);
-    if (!caught.length) failed++;
+    const all = caught.length === PROBES.length;
+    console.log(`${all ? 'ok  ' : 'FAIL'} control ${env}: caught at ${caught.length} of ${PROBES.length} probes${missed.length ? `, NOT at ${missed.join(', ')}` : ''}`);
+    for (const c of caught) console.log(`       ${c}`);
+    if (!all) failed++;
   }
 }
-console.log(failed ? `FAIL ${failed}` : 'ok   every prop grounded, every probed base in its shadow, both controls caught');
+console.log(failed ? `FAIL ${failed}` : 'ok   every prop grounded, every probed base in its shadow, both controls caught at every probe');
 process.exit(failed ? 1 : 0);

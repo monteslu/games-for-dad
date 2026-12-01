@@ -11,11 +11,13 @@
 #include "cartwheel/debug.h"
 #include "cartwheel/pick3d.h"
 #include "tt_cards.h"
+#include "tt_hud.h"
 
 #define PI_F 3.14159265f
 
 /* the camera: your eyes in the south chair, looking down the table */
-static const t3_vec3 EYE = {0, 1.22f, 0.86f}, AT = {0, 0.69f, -0.07f};
+/* (tipped up enough to show the panelled wall and the sideboard behind the table) */
+static const t3_vec3 EYE = {0, 1.22f, 0.86f}, AT = {0, 0.732f, -0.07f};
 
 /* your hand on screen (canvas px): the card's height, where its middle sits, the lift and the widest fan */
 #define HAND_PX 322.0f
@@ -50,6 +52,7 @@ static struct {
   float depth;     /* how far in front of your eyes your hand is held */
   tt_table_stats st;
   float speed;
+  t3_color gold, blue; /* the rings' colours: the HUD's gold and blue, in the scene's light (see ring_colours) */
   bool float_test; /* TT_TEST_FLOAT=1 (or TT_TEST_RAISE=1): the piles and the deck hang over the baize (the grounding controls) */
   int32_t props_bad, props, probe[3];
   char props_worst[48];
@@ -252,7 +255,6 @@ static cw_node overlay(cw_node parent, const char *name, t3_geometry *g, t3_mate
 {
   t3_material *m = t3_mesh_basic_material_new(0xffffff);
   m->transparent = true, m->depth_write = false, m->opacity = 0;
-  m->tone_mapped = false; /* the rings keep their exact gold and blue (the tone curve would bleach them) */
   m->side = T3_DOUBLE_SIDE;
   cw_node n = cw_node_new("Node3D", name);
   cw_node_add_child(parent, n);
@@ -268,6 +270,22 @@ static cw_node overlay(cw_node parent, const char *name, t3_geometry *g, t3_mate
   return n;
 }
 
+/* The rings are drawn in the scene, so the post chain's exposure and tone curve reach them: give each the linear value
+ * that comes out as the HUD's own colour (sRGB decoded, over the exposure; the neutral tone curve leaves colours under
+ * its knee as they are), so gold on a card is the gold of the cursor everywhere else. */
+static float srgb_to_linear(float c) { return c <= 0.04045f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); }
+static t3_color ring_colour(cw_color c, float exposure)
+{
+  return (t3_color){srgb_to_linear(c.r) / exposure, srgb_to_linear(c.g) / exposure, srgb_to_linear(c.b) / exposure};
+}
+static void ring_colours(cw_node world)
+{
+  cw_node post = cw_node_get(world, "Post");
+  cw_value e = {0};
+  if (!cw_node_valid(post) || !cw_node_get_prop(post, "exposure", &e) || !(e.f > 0)) CW_FATAL("tricktable: the scene has no Post with an exposure");
+  T.gold = ring_colour(TT_GOLD, e.f), T.blue = ring_colour(TT_WIN_RING, e.f);
+}
+
 /* ── setup ── */
 void tt_table_init(cw_tree *tree, cw_node world, const tt_table_desc *d)
 {
@@ -278,6 +296,7 @@ void tt_table_init(cw_tree *tree, cw_node world, const tt_table_desc *d)
   T.cam = cw_node_get(world, "Camera");
   if (!cw_node_valid(T.cam)) CW_FATAL("tricktable: the scene has no Camera under its root");
   aim_camera();
+  ring_colours(world);
   tt_room_build(world, &d->room);
   bk_cards_init(tree, paint, NULL);
   bk_cards_mipmapped(true);
@@ -391,6 +410,15 @@ static void probe_view(void)
   const char *e = cw_test_env("TT_VIEW");
   if (!e) return;
   int k = atoi(e);
+  /* ambient occlusion off: it darkens the ground beside any base whatever the shadow map does, so with it on a shadow
+   * pushed off its caster still looked like contact; the probe reads the lamp's shadow alone */
+  static bool no_ao;
+  if (!no_ao) {
+    cw_node post = cw_node_get(T.world, "Post");
+    if (!cw_node_valid(post)) CW_FATAL("tricktable: the scene has no Post");
+    cw_node_set(post, "ssao", cw_val_bool(false));
+    no_ao = true;
+  }
   t3_vec3 base, from;
   float hw;
   if (k == 3) base = v3(0, TT_FELT_Y, DECK_Z), hw = TT_CARD_H * 0.5f, from = v3(1, 0, 0);
@@ -445,7 +473,10 @@ void tt_table_update(float dt)
     }
     /* the rings and the dim swell and fade (never a blink) */
     float rw = v->ring > 0 ? 1.0f : 0.0f;
-    v->ring_amt += (rw - v->ring_amt) * (1 - expf(-dt * 10.0f));
+    /* the gold ring swells in and, once the cursor moves on, is gone in a few frames (a slow fade left a trail of old
+     * rings behind a moving cursor, two cards outlined at once); a blue ring fades as it came */
+    float rate = v->ring == -TT_RING_GOLD ? 45.0f : 10.0f;
+    v->ring_amt += (rw - v->ring_amt) * (1 - expf(-dt * rate));
     if (v->ring_amt < 0.01f && v->ring <= 0) v->ring_amt = 0;
     /* on the table a ring is seen from three times as far as in your hand: the wider one */
     bool near = v->where == TT_AT_HAND && v->seat == TT_SOUTH;
@@ -453,9 +484,8 @@ void tt_table_update(float dt)
     cw_node_set(v->ring_far, "visible", cw_val_bool(!near && v->ring_amt > 0.01f));
     if (v->ring_amt > 0.01f) {
       int r = v->ring < 0 ? -v->ring : v->ring;
-      float k = 1.0f;
       t3_material *m = near ? v->ring_mat : v->ring_far_mat;
-      m->color = r == TT_RING_BLUE ? (t3_color){0.30f * k, 0.62f * k, 1.0f * k} : (t3_color){0.95f * k, 0.78f * k, 0.25f * k};
+      m->color = r == TT_RING_BLUE ? T.blue : T.gold;
       m->opacity = v->ring_amt;
     }
     float dw = v->dimmed ? 1.0f : 0.0f;

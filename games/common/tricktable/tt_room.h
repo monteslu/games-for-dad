@@ -1,7 +1,7 @@
 /* tt_room: the card room the trick games are played in, built in code at load. A square card table at real size
- * (an 86 cm baize field inside a padded leather rail on a walnut frame, on turned legs), three empty chairs for the
- * CPU seats, an oak floor, green damask walls over walnut wainscoting, a sideboard and a picture on the far wall, a
- * brass pendant lamp over the table and two wall sconces. The lights, the camera and the post chain are in the game's
+ * (an 86 cm baize field inside a padded leather rail on a polished wooden frame, on turned legs), three empty chairs
+ * for the CPU seats, a parquet floor, green damask walls over raised-panel wainscoting, a sideboard and a picture on
+ * the far wall, a brass pendant lamp over the table and two wall sconces. The lights, the camera and the post chain are in the game's
  * scene file (scenes/table.cwscene).
  *
  * World units are metres, y up, the table's centre at the origin of the floor plan, you (south) toward +z. */

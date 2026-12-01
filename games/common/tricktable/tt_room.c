@@ -1,6 +1,6 @@
-/* tt_room: see tt_room.h. Everything is built here at load from the painters in tt_tex.c and the mesh builder in
- * tt_geo.c; nothing is an image file. Sizes are a real card table's: a 86 cm square of baize at 74.5 cm, a padded
- * rail 7.5 cm wide, chairs with their seats at 46 cm. */
+/* tt_room: see tt_room.h. Everything is built here at load with the mesh builder in tt_geo.c, dressed in the
+ * surfaces of tt_tex.c (painted ones, and photographed wood). Sizes are a real card table's: a 86 cm square of baize
+ * at 74.5 cm, a padded rail 7.5 cm wide, chairs with their seats at 46 cm. */
 #include "tt_room.h"
 
 #include <math.h>
@@ -32,11 +32,13 @@ static t3_material *mat_surface(const tt_surface *s, t3_color tint, float rough,
   if (s->color) t3_material_set_texture(m, T3_MAP, s->color);
   if (s->normal) t3_material_set_texture(m, T3_NORMAL_MAP, s->normal);
   if (s->rough) t3_material_set_texture(m, T3_ROUGHNESS_MAP, s->rough);
+  if (s->shared) m->roughness = 1.0f; /* (a photographed roughness map is the roughness: three multiplies the two) */
   return m;
 }
 
 static void surface_release(tt_surface *s)
 {
+  if (s->shared) return; /* the resources keep them */
   if (s->color) t3_release(s->color);
   if (s->normal) t3_release(s->normal);
   if (s->rough) t3_release(s->rough);
@@ -220,6 +222,25 @@ static t3_geometry *lathe(const float (*p)[2], int n, int segs)
   return g;
 }
 
+/* a lathe's uv in metres over `tile`: u along the profile (the grain runs up a turned leg, as it does in the
+ * blank it was turned from), v round it */
+static void lathe_retile(t3_geometry *g, const float (*p)[2], int n, int segs, float tile)
+{
+  float *len = malloc(sizeof(float) * (size_t)n), rmax = 0;
+  len[0] = 0;
+  for (int j = 1; j < n; j++) len[j] = len[j - 1] + hypotf(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]);
+  for (int j = 0; j < n; j++) rmax = fmaxf(rmax, p[j][0]);
+  t3_attribute *uv = g->attributes[T3_ATTR_UV];
+  if (uv->count != (segs + 1) * n) CW_FATAL("tricktable: a lathe of %d points and %d sides has %d vertices", n, segs, uv->count);
+  float *f = (float *)uv->array;
+  for (int i = 0; i <= segs; i++)
+    for (int j = 0; j < n; j++) {
+      f[(i * n + j) * 2] = len[j] / tile;
+      f[(i * n + j) * 2 + 1] = (float)i / (float)segs * 2 * PI_F * rmax / tile;
+    }
+  free(len);
+}
+
 static t3_geometry *plane_y(float w, float d, float uv_w, float uv_d)
 {
   t3_geometry *g = t3_plane_geometry_new(w, d, 1, 1);
@@ -251,24 +272,25 @@ static cw_node place(cw_node n, float x, float y, float z, float yaw)
 /* ── the room ── */
 
 #define ROOM_W 3.2f   /* half width (x) */
-#define ROOM_N 3.0f   /* the north wall's distance */
+#define ROOM_N 2.4f   /* the north wall's distance */
 #define ROOM_S 2.6f   /* the south wall (behind you) */
 #define ROOM_H 3.0f
-#define WAINSCOT 0.95f
+#define WAINSCOT 0.95f  /* the chair rail */
+#define PANEL_Y0 0.12f  /* the baseboard's top */
 
 static void build_shell(cw_node w)
 {
-  /* oak floor */
-  tt_surface fl = tt_tex_floor(1024);
-  tt_tex_repeat(&fl, 1, 1);
+  /* a herringbone parquet floor (the photograph is 3.4 m square) */
+  tt_surface fl = tt_tex_file("parquet");
   float fw = 2 * ROOM_W, fd = ROOM_N + ROOM_S;
-  t3_geometry *g = plane_y(fw, fd, fw / 0.9f, fd / 1.6f); /* four boards 22 cm wide a tile, 1.6 m long */
+  t3_geometry *g = plane_y(fw, fd, fw / 3.4f, fd / 3.4f);
   t3_geometry_translate(g, 0, 0, (ROOM_S - ROOM_N) * 0.5f);
-  gpiece(w, "Floor", g, mat_surface(&fl, (t3_color){1, 1, 1}, 0.55f, 0, false), false, true, G_BOTTOM, 0, 0);
+  /* (stained darker and warmer than the bare oak photographed) */
+  gpiece(w, "Floor", g, mat_surface(&fl, (t3_color){0.62f, 0.5f, 0.42f}, 1, 0, false), false, true, G_BOTTOM, 0, 0);
   surface_release(&fl);
 
-  /* walls: damask paper over walnut wainscoting, a chair rail between, a baseboard at the foot */
-  tt_surface paper = tt_tex_wallpaper(512), wal = tt_tex_walnut(512);
+  /* walls: damask paper over raised-panel wainscoting, a chair rail between, a baseboard at the foot */
+  tt_surface paper = tt_tex_wallpaper(512), panels = tt_tex_file("panels"), wal = tt_tex_file("wood");
   struct { float x, z, yaw, len; } W[3] = {
     {0, -ROOM_N, 0, 2 * ROOM_W},                            /* north, facing +z */
     {-ROOM_W, (ROOM_S - ROOM_N) * 0.5f, PI_F * 0.5f, fd},   /* west, facing +x */
@@ -279,15 +301,21 @@ static void build_shell(cw_node w)
     cw_node_add_child(w, wall);
     place(wall, W[i].x, 0, W[i].z, W[i].yaw);
     tt_piece(wall, "Paper", wall_plane(W[i].len, WAINSCOT + 0.05f, ROOM_H, 1.0f / 0.7f), mat_surface(&paper, (t3_color){1, 1, 1}, 0.9f, 0, false), false, true);
-    /* the wainscot: a flat panel field with raised stiles every 0.8 m */
+    /* the wainscot: two rows of raised panels (the photograph is 2.1 m square, five rows of two panels: two rows here,
+     * from the baseboard to the chair rail, at that size) */
+    t3_geometry *pg = wall_plane(W[i].len, PANEL_Y0, WAINSCOT, 0.4f / (WAINSCOT - PANEL_Y0));
+    t3_geometry_translate(pg, 0, 0, 0.012f);
+    t3_material *pm = mat_surface(&panels, (t3_color){1, 1, 1}, 1, 0, true);
+    pm->clearcoat = 0.35f, pm->clearcoat_roughness = 0.3f; /* an old waxed finish */
+    tt_piece(wall, "Panels", pg, pm, false, true);
     gb b = {0};
-    gb_box(&b, 0, WAINSCOT * 0.5f, 0.006f, W[i].len * 0.5f, WAINSCOT * 0.5f, 0.006f, 0);
-    for (float x = -W[i].len * 0.5f; x <= W[i].len * 0.5f + 0.01f; x += 0.8f) gb_box(&b, x, WAINSCOT * 0.5f, 0.016f, 0.045f, WAINSCOT * 0.5f, 0.008f, 0);
-    gb_box(&b, 0, 0.08f, 0.02f, W[i].len * 0.5f, 0.08f, 0.012f, 0);                  /* baseboard */
-    gb_box(&b, 0, WAINSCOT - 0.06f, 0.016f, W[i].len * 0.5f, 0.04f, 0.008f, 0);      /* top rail */
-    gb_box(&b, 0, WAINSCOT + 0.02f, 0.03f, W[i].len * 0.5f, 0.03f, 0.03f, 0);        /* the chair rail's cap */
-    tt_tex_repeat(&wal, 10, 1.5f); /* (each box takes the whole picture: this puts the grain at a real board's scale) */
-    gpiece(wall, "Wainscot", gb_geometry(&b), mat_surface(&wal, (t3_color){1, 1, 1}, 0.45f, 0, true), true, true, G_BOTTOM, 0, 0);
+    gb_uv_tile(2.0f); /* (the furniture wood's photograph is 2 m square) */
+    gb_box(&b, 0, PANEL_Y0 * 0.5f, 0.02f, W[i].len * 0.5f, PANEL_Y0 * 0.5f, 0.012f, 0); /* baseboard */
+    gb_box(&b, 0, WAINSCOT + 0.02f, 0.03f, W[i].len * 0.5f, 0.03f, 0.03f, 0);          /* the chair rail's cap */
+    gb_uv_tile(0);
+    t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 1, 0, true);
+    wm->clearcoat = 0.5f, wm->clearcoat_roughness = 0.25f;
+    gpiece(wall, "Wainscot", gb_geometry(&b), wm, true, true, G_BOTTOM, 0, 0);
   }
   /* the ceiling: warm plaster, dark at this distance from the lamp */
   t3_geometry *cg = plane_y(fw, fd, 1, 1);
@@ -295,23 +323,24 @@ static void build_shell(cw_node w)
   t3_geometry_translate(cg, 0, ROOM_H, (ROOM_S - ROOM_N) * 0.5f);
   tt_piece(w, "Ceiling", cg, mat_std(0x8a7f72, 0.95f, 0), false, true);
 
-  /* a sideboard against the north wall: walnut, a marble-free oiled top, brass pulls */
+  /* a sideboard against the north wall: polished dark wood, brass pulls */
   {
     cw_node sb = cw_node_new("Node3D", "Sideboard");
     cw_node_add_child(w, sb);
     place(sb, 0.0f, 0, -ROOM_N + 0.236f, 0);
     RAISE[NRAISE++] = sb;
     gb b = {0};
+    gb_uv_tile(2.0f);
     gb_box(&b, 0, 0.47f, 0, 0.80f, 0.36f, 0.22f, 0);          /* the case */
     gb_box(&b, 0, 0.845f, 0.005f, 0.83f, 0.015f, 0.235f, 0);  /* the top, overhanging */
     for (int i = -1; i <= 1; i++) gb_box(&b, (float)i * 0.53f, 0.47f, 0.224f, 0.25f, 0.32f, 0.006f, 0); /* doors */
     for (int i = 0; i < 4; i++) gb_box(&b, i < 2 ? -0.74f : 0.74f, 0.055f, i & 1 ? 0.18f : -0.18f, 0.025f, 0.055f, 0.025f, 0); /* feet */
-    tt_surface sbw = tt_tex_walnut(512);
-    tt_tex_repeat(&sbw, 2.5f, 1.2f);
-    gpiece(sb, "Sideboard", gb_geometry(&b), mat_surface(&sbw, (t3_color){1, 1, 1}, 0.32f, 0, true), true, true, G_BOTTOM, 0, 0);
+    gb_uv_tile(0);
+    t3_material *sm = mat_surface(&wal, (t3_color){1, 1, 1}, 1, 0, true);
+    sm->clearcoat = 0.7f, sm->clearcoat_roughness = 0.18f; /* french polish */
+    gpiece(sb, "Sideboard", gb_geometry(&b), sm, true, true, G_BOTTOM, 0, 0);
     gb p = {0};
     for (int i = -1; i <= 1; i++) gb_box(&p, (float)i * 0.53f + 0.17f, 0.52f, 0.236f, 0.006f, 0.04f, 0.008f, 0);
-    surface_release(&sbw);
     tt_piece(sb, "Pulls", gb_geometry(&p), mat_std(0xc9a05a, 0.3f, 1), true, true);
     /* a decanter and two glasses on it: clear glass, amber in the decanter */
     const float dec[][2] = {{0, 0}, {0.05f, 0}, {0.055f, 0.01f}, {0.058f, 0.10f}, {0.045f, 0.15f}, {0.018f, 0.19f}, {0.016f, 0.23f}, {0.022f, 0.24f}, {0, 0.245f}};
@@ -374,7 +403,7 @@ static void build_shell(cw_node w)
     gb_box(&f, 0.495f, 0, 0.02f, 0.045f, 0.30f, 0.02f, 0);
     gpiece(pic, "PictureFrame", gb_geometry(&f), mat_std(0xb08a3c, 0.35f, 1), true, true, G_BACK, -ROOM_N, 0);
   }
-  surface_release(&paper), surface_release(&wal);
+  surface_release(&paper);
 }
 
 /* the lamp over the table: a brass cone shade on a rod from the ceiling, a frosted bulb in it; and two sconces */
@@ -444,34 +473,37 @@ static void build_table(cw_node w, const tt_room_desc *d)
   const float rail[][2] = {{-0.002f, -0.004f}, {0.000f, 0.006f}, {0.004f, 0.018f}, {0.013f, 0.028f}, {0.030f, TT_RAIL_H},
                            {0.048f, TT_RAIL_H - 0.002f}, {0.064f, 0.024f}, {0.073f, 0.012f}, {TT_RAIL_W, 0.0f}, {TT_RAIL_W, -0.012f}};
   tt_surface lea = tt_tex_leather(512, d->leather);
-  t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 0.5f, 0, true);
+  t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 1, 0, true); /* (the map is the roughness, 0.38 to 0.68: satin) */
   lm->clearcoat = 0.35f, lm->clearcoat_roughness = 0.35f;
   gpiece(t, "TableRail", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, rail, 10, 8, TT_FELT_Y, 6.0f), lm, true, true, G_BOTTOM, TT_FELT_Y - 0.012f, 0.002f);
   surface_release(&lea);
-  /* the walnut frame under the rail and the apron */
+  /* the wooden frame under the rail and the apron */
   const float frame[][2] = {{TT_RAIL_W - 0.002f, -0.012f}, {TT_RAIL_W + 0.006f, -0.014f}, {TT_RAIL_W + 0.008f, -0.024f}, {TT_RAIL_W + 0.004f, -0.032f},
                             {TT_RAIL_W - 0.004f, -0.036f}, {TT_RAIL_W - 0.006f, -0.115f}, {TT_RAIL_W - 0.010f, -0.12f}, {0.03f, -0.12f}};
-  tt_surface wal = tt_tex_walnut(512);
-  t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 0.35f, 0, true);
+  tt_surface wal = tt_tex_file("wood");
+  t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 1, 0, true);
   wm->clearcoat = 0.6f, wm->clearcoat_roughness = 0.2f;
-  gpiece(t, "TableFrame", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, frame, 8, 8, TT_FELT_Y, 4.0f), wm, true, true, G_BOTTOM, TT_FELT_Y - 0.12f, 0);
+  gpiece(t, "TableFrame", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, frame, 8, 8, TT_FELT_Y, 0.5f), wm, true, true, G_BOTTOM, TT_FELT_Y - 0.12f, 0);
   /* turned legs at the corners */
   const float leg[][2] = {{0.022f, 0}, {0.026f, 0.02f}, {0.020f, 0.05f}, {0.018f, 0.25f}, {0.026f, 0.32f}, {0.018f, 0.36f},
                           {0.024f, 0.42f}, {0.032f, 0.47f}, {0.032f, 0.62f}, {0.0f, 0.625f}};
   float lx = TT_FELT_HALF + TT_RAIL_W - 0.05f, ly = 0; /* on the floor; the profile's top (0.625) meets the apron's foot */
   for (int i = 0; i < 4; i++) {
     t3_material *m = t3_material_clone(wm);
-    cw_node lg = gpiece(t, "TableLeg", lathe(leg, 10, 24), m, true, true, G_BOTTOM, 0, 0);
+    t3_geometry *lgeo = lathe(leg, 10, 24);
+    lathe_retile(lgeo, leg, 10, 24, 2.0f);
+    cw_node lg = gpiece(t, "TableLeg", lgeo, m, true, true, G_BOTTOM, 0, 0);
     cw_node3d_set_position(lg, (t3_vec3){i & 1 ? lx : -lx, ly, i & 2 ? lx : -lx});
   }
   t3_release(wm);
   surface_release(&wal);
 }
 
-/* a chair: walnut frame, a buttoned leather seat, a back with a curved top rail; built facing +z (its front) */
+/* a chair: a polished wood frame, a buttoned leather seat, a back with a curved top rail; built facing +z */
 static t3_geometry *chair_wood(void)
 {
   gb b = {0};
+  gb_uv_tile(2.0f);
   const float sx = 0.22f, sz = 0.21f, sh = 0.43f;
   for (int i = 0; i < 4; i++) {
     float x = i & 1 ? sx - 0.02f : -sx + 0.02f, z = i & 2 ? sz - 0.02f : -sz + 0.02f;
@@ -490,16 +522,17 @@ static t3_geometry *chair_wood(void)
   }
   gb_box(&b, 0, sh + 0.26f, -sz + 0.0f, 0.07f, 0.18f, 0.01f, 0);
   gb_box(&b, 0, sh + 0.07f, -sz + 0.005f, sx - 0.03f, 0.02f, 0.012f, 0);
+  gb_uv_tile(0);
   return gb_geometry(&b);
 }
 
 static const float CHAIR_TURN[3] = {-0.06f, 0.04f, 0.07f};
 static void build_chairs(cw_node w, const tt_room_desc *d)
 {
-  tt_surface wal = tt_tex_walnut(256), lea = tt_tex_leather(256, d->chair_leather ? d->chair_leather : 0x4a2416);
-  t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 0.38f, 0, true);
+  tt_surface wal = tt_tex_file("wood"), lea = tt_tex_leather(256, d->chair_leather ? d->chair_leather : 0x4a2416);
+  t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 1, 0, true);
   wm->clearcoat = 0.5f, wm->clearcoat_roughness = 0.25f;
-  t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 0.48f, 0, true);
+  t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 1, 0, true);
   lm->clearcoat = 0.3f, lm->clearcoat_roughness = 0.35f;
   /* the seat cushion: a rounded pad */
   const float pad[][2] = {{-0.02f, -0.01f}, {-0.018f, 0.02f}, {-0.012f, 0.038f}, {-0.004f, 0.046f}, {0.0f, 0.048f}};

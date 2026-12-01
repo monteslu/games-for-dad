@@ -37,7 +37,7 @@ touch or mouse (tap two stones, or drag one).
 
 ### Spades
 
-Partnership spades in a warm card room: you sit south with your partner across the table against West and East, a
+Partnership spades in a warm, wood-panelled card room: you sit south with your partner across the table against West and East, a
 lamp over the green baize and three empty chairs pulled up. Bid your books (nil if you dare) with every other bid
 already on the table, then play: the cursor only stops on cards you may play, your cards fly from your hand to the
 middle, each trick's winner rings blue and the book slides to the taker's pile. Bags count, nothing is timed, first
