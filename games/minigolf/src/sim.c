@@ -437,6 +437,17 @@ golf_events golf_sim_tick(golf_sim *g) {
   return ev;
 }
 
+/* the bot's planning world: the ball put down at (x, y), at rest, the spinner at its angle */
+void golf_sim_test_place(golf_sim *g, float x, float y, float spin) {
+  place_ball(g, x, y);
+  g->state = GS_AIM;
+  g->has_last_v = false;
+  if (g->has_spinner) {
+    g->spin_angle = spin;
+    b3Body_SetTransform(g->spinner, (b3Pos){ m(g->spin_x), m(GOLF_WALL_H / 2), m(g->spin_y) }, b3MakeQuatFromAxisAngle((b3Vec3){ 0, 1, 0 }, spin));
+  }
+}
+
 int golf_sim_hole(const golf_sim *g) { return g->hole; }
 golf_state golf_sim_state(const golf_sim *g) { return g->state; }
 int golf_sim_strokes(const golf_sim *g) { return g->strokes; }

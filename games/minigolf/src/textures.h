@@ -18,7 +18,10 @@ typedef struct {
   mg_surface bark;    /* tree trunks */
   mg_surface paving;  /* the path and the terrace round the course */
   mg_surface soil;    /* planter tops */
-  mg_surface cloth;   /* the flag: woven, with its number */
+  mg_surface lawn;    /* the mown lawn round the course: blades, clover, the mower's stripes come from the mesh */
+  mg_surface leaf;    /* boxwood and groundcover: small glossy leaves packed tight */
+  mg_surface pebble;  /* the pond bed: rounded river pebbles in silt */
+  t3_texture *ripple; /* the pond surface: a tangent-space normal map of wind ripples */
 } mg_textures;
 
 /* build them all (a few hundred ms of CPU, under the loading screen) */

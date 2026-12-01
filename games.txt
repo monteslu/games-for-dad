@@ -5,3 +5,4 @@
 jewels
 spades
 pinochle
+minigolf

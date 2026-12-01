@@ -13,4 +13,7 @@ int golf_triangulate(const float *p, int n, int *tris);
 golf_frame golf_hole_frame(int hole);
 bool golf_zone_hit(const golf_entity *e, float bx, float by, bool faithful);
 
+/* the bot plans on a second world: the ball put down at rest at (x, y), the spinner at angle spin */
+void golf_sim_test_place(golf_sim *g, float x, float y, float spin);
+
 #endif

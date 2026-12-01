@@ -1,0 +1,45 @@
+[scene format=1]
+
+; minigolf's garden: the late afternoon sun over a lawn, the sky that lights it, the camera. The course and the garden
+; round it are built in code under Course (src/course.c), the effects too (src/fx.c).
+[node name="Garden" type="Node3D"]
+
+[node name="Camera" parent="." type="Camera3D"]
+position = vec3(1.8, 2.5, 1.9)
+fov = 52
+near = 0.05
+far = 40
+
+[node name="Course" parent="." type="Node3D"]
+
+; the sun, low in the west: long shadows off the rails and the beds
+[node name="Sky" parent="." type="ProceduralSky"]
+sun = "../Sun"
+time_of_day = 16.9
+latitude = 38
+declination = 16
+north = 20
+sun_energy = 6.5
+environment = true
+
+[node name="Sun" parent="." type="DirectionalLight3D"]
+shadow = true
+shadow_extent = 4.5
+shadow_size = 4096
+shadow_bias = -0.00005
+shadow_far = 12
+shadow_normal_bias = 0.001
+
+[node name="Post" parent="." type="PostProcess"]
+msaa = 4
+tonemap = AGX
+exposure = 1.25
+bloom = true
+bloom_intensity = 0.05
+bloom_threshold = 1.4
+ssao = true
+ssao_radius = 0.03
+ssao_intensity = 1.5
+vignette = true
+vignette_intensity = 0.3
+vignette_smoothness = 0.6

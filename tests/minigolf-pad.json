@@ -1,0 +1,12 @@
+[{"frame":20,"buttons":["south"]},
+ {"frame":24},
+ {"frame":64,"buttons":["down"]},
+ {"frame":120},
+ {"frame":130,"buttons":["south"]},
+ {"frame":133},
+ {"frame":520,"buttons":["right"]},
+ {"frame":540},
+ {"frame":560,"buttons":["down"]},
+ {"frame":588},
+ {"frame":620,"buttons":["east"]},
+ {"frame":623}]

@@ -1,0 +1,18 @@
+minigolf: credits and licences
+
+Code: this repository (MIT, see LICENSE). The rules, controls and putting physics are a port of the same author's
+earlier Lua game (https://github.com/monteslu/games-for-dad).
+
+Hole layouts: the 22 layouts are from frozenjs/minigolf (https://github.com/frozenjs/minigolf), MIT licence,
+copyright Iced Development LLC, converted from that game's own level data (tools/convert-levels.mjs reads the
+original cart's levels.lua; src/holes_data.c is generated from it).
+
+Sounds: assets/sounds/clack.ogg, hole.ogg and laugh.ogg are frozenjs/minigolf's own (MIT, Iced Development LLC).
+
+Font: Atkinson Hyperlegible Bold (assets/fonts/AtkinsonBold.ttf), copyright 2020 Braille Institute of America, SIL
+Open Font License 1.1 (assets/fonts/AtkinsonHyperlegible-OFL.txt).
+
+Every surface of the course and the garden (carpet, timber, stone, sand, lawn, leaves, pebbles, water ripples, the
+ball's dimples, the flags) and every model is made by code in this repository (src/textures.c, src/course.c,
+src/fx.c); no third-party art is shipped. The launcher art (art/) is made from the game's own frames by
+tools/make-art.sh.

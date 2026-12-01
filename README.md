@@ -21,7 +21,7 @@ playable on a gamepad alone (touch and mouse work too).
 | Eight Ball | `games/eightball` | Eight-ball against the house on a real-physics table | in progress |
 | Combo | `games/combo` | Shoot marbles; two of a colour merge into the next colour up | in progress |
 | Bowling | `games/bowling` | Ten frames of ten-pin, pins knocking each other down | in progress |
-| Minigolf | `games/minigolf` | Twenty-two holes of 3D mini golf | in progress |
+| Minigolf | `games/minigolf` | Twenty-two holes of mini golf on a garden course | ported |
 
 ### Jewels
 
@@ -51,6 +51,18 @@ twelve tricks follow. Cards you may not play are dimmed, never hidden. First tea
 the pass, confirm picks a card and up sends the four.
 
 <img src="docs/screenshots/pinochle.jpg" alt="Pinochle: your hand with the card under the gold cursor lifted, a card led on the wine-red baize, trump and the bid under the score" width="640">
+
+### Minigolf
+
+Twenty-two holes laid out in a garden in the late afternoon sun: carpet greens edged with oiled timber sleepers,
+raised stone beds planted with box and flowers, ponds with stone copings and lily pads, bunkers, chevron carpet that
+pushes the ball along, brass pegs and a spinning gate. The ball is a real sphere rolling on the original game's
+physics. There is no clock, no stroke limit and no way to lose: par is shown, water costs a stroke and the putt is
+played again from where it was struck. Pad (turn the putter, draw it back for power, putt), touch or mouse (press
+anywhere, drag back, let go). The hole layouts and the three sounds are
+[frozenjs/minigolf](https://github.com/frozenjs/minigolf)'s (MIT, Iced Development LLC).
+
+<img src="docs/screenshots/minigolf.jpg" alt="Minigolf: a carpet green between timber sleepers with a spinning gate, the putter drawn back behind the ball, planted beds in the corners" width="640">
 
 ## Playing
 

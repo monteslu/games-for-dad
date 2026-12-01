@@ -1,0 +1,125 @@
+[
+  {
+    "name": "minigolf-pad",
+    "app": "minigolf",
+    "frames": 900,
+    "input": "minigolf-pad.json",
+    "controlInput": "minigolf-pad-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.hole",
+      "game.strokes",
+      "game.total",
+      "game.holes_done",
+      "game.putts_pad",
+      "game.putts_touch",
+      "game.putts_mouse",
+      "game.ball_x",
+      "game.ball_y",
+      "game.nudges",
+      "game.aim_x1000"
+    ],
+    "expect": {
+      "game.hole": 2,
+      "game.holes_done": 1,
+      "game.putts_pad": 2,
+      "game.putts_touch": 0,
+      "game.putts_mouse": 0,
+      "game.strokes": 1,
+      "game.nudges": 0
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "A round on the pad alone (tests/minigolf-inputs.mjs writes it): Play, the putter drawn back to full power and putted straight at hole 1's cup (a hole in one), then on hole 2 the putter turned and drawn back halfway and putted with the other face button. The control never draws the putter back, so both presses are nudges, no stroke is played and the round stays on hole 1.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "minigolf-touch",
+    "app": "minigolf",
+    "frames": 800,
+    "input": "minigolf-touch.json",
+    "controlInput": "minigolf-touch-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.hole",
+      "game.strokes",
+      "game.total",
+      "game.putts_pad",
+      "game.putts_touch",
+      "game.putts_mouse",
+      "game.ball_x",
+      "game.ball_y",
+      "game.aim_x1000",
+      "game.holes_done"
+    ],
+    "expect": {
+      "game.hole": 2,
+      "game.holes_done": 1,
+      "game.strokes": 0,
+      "game.putts_touch": 1,
+      "game.putts_mouse": 1,
+      "game.putts_pad": 0
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "Putts by touch and the mouse (the pad only presses Play): a finger pressed in the middle of the screen, away from the ball, and dragged back to the left, let go (the ball runs right along hole 1 to the far rail); then the mouse dragged back up and left from lower down, let go: the ball runs down the green into the cup, a birdie, and hole 2 is built. The control's drags are 5 px, inside the 8 px dead zone, so neither putts and the round stays on hole 1.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "minigolf-play",
+    "app": "minigolf_auto",
+    "frames": 2400,
+    "maxGt16": 0.02,
+    "fields": [
+      "game.hole",
+      "game.strokes",
+      "game.total",
+      "game.holes_done",
+      "game.putts_pad",
+      "game.putts_touch",
+      "game.putts_mouse",
+      "game.waters",
+      "game.rail_hits",
+      "game.holes_done",
+      "fx.alive"
+    ],
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "The bot plays through the controls (the pad, touch drags and mouse drags in turn), planning each putt on a second physics world: holes are sunk and every device putts. The control stops 600 frames short, a different place in the round.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    },
+    "controlFrames": 1800
+  },
+  {
+    "name": "minigolf-grounding",
+    "script": "tests/minigolf-grounding.mjs",
+    "webgpu": {},
+    "note": "Every prop and fixture on all 22 holes stands on the surface drawn under it (within 2 mm), measured from what draws; controls: a flower clump raised 5 cm, a fixture raised 5 cm, and the old fixed-height placement, each caught on every hole. Runs through romdev on GL and WebGPU."
+  },
+  {
+    "name": "minigolf-shadows",
+    "script": "tests/minigolf-shadows.mjs",
+    "webgpu": {},
+    "note": "Low-angle frames at the feet of sleepers, planters and pegs on several holes: nothing shows under a foot and the shadow starts at the foot (the ground just outside the shaded side darker than outside the lit side); controls: the fixture lifted 5 cm, a large shadow bias. Runs through romdev on GL and WebGPU."
+  }
+]

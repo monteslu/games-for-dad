@@ -181,6 +181,83 @@ static void soil(canvas *c) {
     }
 }
 
+
+/* ── the lawn: fine blades in every direction, a little clover, thatch showing between ── */
+static void lawn(canvas *c) {
+  for (int y = 0; y < c->h; y++)
+    for (int x = 0; x < c->w; x++) {
+      float u = (float)x / c->w, v = (float)y / c->h;
+      float blade = rnd(x, y / 3, 111) * 0.6f + rnd(x / 3, y, 113) * 0.4f;
+      float patch = fbm(u, v, 4, 4, 115), clover = fbm(u, v, 16, 2, 117);
+      float thatch = rnd(x, y, 119) > 0.93f ? 1.0f : 0.0f;
+      float k = 0.70f + 0.36f * blade + 0.20f * (patch - 0.5f);
+      float r = 0.19f * k, g = 0.40f * k, b = 0.11f * k;
+      if (clover > 0.68f) r *= 0.85f, g *= 1.08f, b *= 1.2f;
+      if (thatch > 0) r = 0.36f * k, g = 0.32f * k, b = 0.16f * k;
+      put(c, x, y, r, g, b, blade * 0.9f + patch * 0.3f, 0.88f + 0.08f * blade);
+    }
+}
+
+/* ── leaves: small overlapping ovals (a cell noise), each lit across its own dome ── */
+static void leaf(canvas *c) {
+  const int cells = 24;
+  for (int y = 0; y < c->h; y++)
+    for (int x = 0; x < c->w; x++) {
+      float u = (float)x / c->w * cells, v = (float)y / c->h * cells;
+      int cu = (int)floorf(u), cv = (int)floorf(v);
+      float best = 9, tone = 0;
+      for (int j = -1; j <= 1; j++)
+        for (int i = -1; i <= 1; i++) {
+          int a = ((cu + i) % cells + cells) % cells, b = ((cv + j) % cells + cells) % cells;
+          float px = (float)(cu + i) + rnd(a, b, 121), py = (float)(cv + j) + rnd(a, b, 123);
+          float ang = rnd(a, b, 125) * PI;
+          float dx = u - px, dy = v - py;
+          float ex = dx * cosf(ang) + dy * sinf(ang), ey = -dx * sinf(ang) + dy * cosf(ang);
+          float d = ex * ex * 1.0f + ey * ey * 3.2f;
+          if (d < best) best = d, tone = rnd(a, b, 127);
+        }
+      float dome = fmaxf(0, 1 - best * 1.4f);
+      float k = 0.55f + 0.35f * dome + 0.18f * (tone - 0.5f);
+      put(c, x, y, 0.13f * k, 0.30f * k, 0.08f * k, dome, 0.48f + 0.3f * (1 - dome));
+    }
+}
+
+/* ── the pond bed: pebbles (cells) in dark silt ── */
+static void pebble(canvas *c) {
+  const int cells = 14;
+  for (int y = 0; y < c->h; y++)
+    for (int x = 0; x < c->w; x++) {
+      float u = (float)x / c->w * cells, v = (float)y / c->h * cells;
+      int cu = (int)floorf(u), cv = (int)floorf(v);
+      float d1 = 9, d2 = 9, tone = 0;
+      for (int j = -1; j <= 1; j++)
+        for (int i = -1; i <= 1; i++) {
+          int a = ((cu + i) % cells + cells) % cells, b = ((cv + j) % cells + cells) % cells;
+          float dx = u - ((float)(cu + i) + rnd(a, b, 131)), dy = v - ((float)(cv + j) + rnd(a, b, 133));
+          float d = dx * dx + dy * dy;
+          if (d < d1) d2 = d1, d1 = d, tone = rnd(a, b, 135);
+          else if (d < d2) d2 = d;
+        }
+      float edge = fminf(1, (sqrtf(d2) - sqrtf(d1)) * 5.0f);
+      float k = (0.45f + 0.4f * tone) * (0.35f + 0.65f * edge);
+      put(c, x, y, 0.50f * k, 0.46f * k, 0.38f * k, edge * (0.6f + 0.4f * tone), 0.5f + 0.4f * (1 - edge));
+    }
+}
+
+/* ── ripples: two octaves of stretched noise as a height field ── */
+static t3_texture *ripples(int n) {
+  canvas c = cv_new(n, n);
+  for (int y = 0; y < n; y++)
+    for (int x = 0; x < n; x++) {
+      float u = (float)x / n, v = (float)y / n;
+      float h = fbm(u, v, 4, 5, 141) + 0.5f * fbm(u, v, 8, 3, 143);
+      c.hgt[y * n + x] = h;
+    }
+  t3_texture *t = normals_of(&c, 6.0f);
+  cv_free(&c);
+  return t;
+}
+
 /* ── the ball's dimples: ~330 shallow cups spread evenly (a Fibonacci sphere), as a normal map over the sphere's
  * longitude (u) and latitude (v) ── */
 static t3_texture *dimples(int w, int h) {
@@ -244,6 +321,10 @@ void mg_textures_build(mg_textures *t) {
   c = cv_new(256, 256), sand(&c), t->sand = finish(&c, 1.2f);
   c = cv_new(256, 256), bark(&c), t->bark = finish(&c, 2.5f);
   c = cv_new(256, 256), soil(&c), t->soil = finish(&c, 2.0f);
+  c = cv_new(512, 512), lawn(&c), t->lawn = finish(&c, 1.6f);
+  c = cv_new(256, 256), leaf(&c), t->leaf = finish(&c, 3.0f);
+  c = cv_new(256, 256), pebble(&c), t->pebble = finish(&c, 3.0f);
+  t->ripple = ripples(256);
   t->ball.normal = dimples(1024, 512);
 }
 
