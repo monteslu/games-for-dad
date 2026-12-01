@@ -188,8 +188,20 @@ local CAM_FIT_SLACK  = 1.10        -- breathing room, see the fit in love.draw
 --
 -- 180 opens that start band from 346px to 526px, and a shorter stroke is
 -- the right direction anyway for a hand that should never have to reach.
-local MAX_PULL  = 180
+-- 180 -> 300. There is real room on the approach behind the foul line, and
+-- a short throw of the stroke makes power a twitchy thing to set: every
+-- pixel was worth 0.55% of full speed, so the difference between a soft
+-- roll and a hard one was a couple of centimetres of finger travel. A
+-- longer pull spends that range over a distance the hand can actually
+-- meter, and the drag no longer has to start high on the screen because
+-- direction and power now share one gesture rather than fighting for room.
+local MAX_PULL  = 300
 local MAX_SPEED = 1500
+-- How far BACK UP THE LANE the ball is drawn at full power, in world units.
+-- Purely a display distance -- the ball is thrown from the foul line either
+-- way -- and sized to the approach behind the line so a full pull reads
+-- clearly without leaving the frame.
+local PULL_WORLD = 760
 -- ── THE HOOK ──────────────────────────────────────────────────────────
 --
 -- A real hook is not the ball spinning like a top. It is SIDE ROLL: the
@@ -221,10 +233,45 @@ local MAX_SPIN     = 3.2            -- rad/s of side rotation at a full sweep
 -- The first value, 0.62, worked out to 23 boards: measured on screen, a
 -- dead-centre aim with full spin hooked clean off the edge of the lane
 -- into the gutter.
-local HOOK_FORCE   = 0.27
+--
+-- 0.27 -> 0.45 -> 0.80. Ten boards is a textbook league hook and it read as
+-- decorative: full curve versus straight barely moved where the ball
+-- finished. Sixteen boards was better but still polite.
+--
+-- 0.80 is about THIRTY boards -- most of the lane's width. That is more
+-- than any real bowler hooks, and it is the right call for this game: the
+-- curve is one of only three things the player sets, so it has to be a
+-- decision you can SEE from the couch. A big arc is legible; a subtle one
+-- is indistinguishable from luck. (Displacement scales linearly with
+-- HOOK_FORCE, so 0.80/0.27 * 10 boards.)
+-- 0.80 -> 0.58 -> 0.38. Once the spin was actually kept alive (see the re-assert
+-- in love.update) the SAME force produced far more curve than it had when
+-- it was fighting a rotation that had already decayed to nothing -- the
+-- measured spread went 1956 -> 8565 px without touching this number. 0.80
+-- was tuned against a dead ball; against a live one it hooks off the lane.
+-- 0.58 still gutter-balled a full-spin shot before it reached the rack, so
+-- the sustained spin is worth roughly half what the old fake shove was.
+-- 0.62 -> 0.34. Only tunable once the aim bug was out of the way: every
+-- earlier value was measured against shots that gutter-balled at 17 deg of
+-- phantom aim, so the curve looked weak and the number kept going up. With
+-- a straight pull actually going straight, 0.62 swung the ball 201px --
+-- more than the lane's 172px half-width. 0.34 lands it near 110px, which
+-- is a big, clearly visible arc that still finishes on the boards.
+local HOOK_FORCE   = 0.34
 -- Where down the lane the hook starts to bite, as a fraction of the run.
 -- Real oil patterns run about 40ft of a 60ft lane.
-local HOOK_START   = 0.55
+-- 0.55 -> 0.18. MEASURED: with the old value the ball sat dead straight
+-- until 77% of the way down the lane, then swung 400px in the last
+-- stretch. That is a jerk at the end, not a hook -- and it is why the
+-- curve "barely affected the ball" no matter how high HOOK_FORCE went. The
+-- force was fine; it simply had almost no lane left to act over.
+--
+-- Real oil covers 40ft of a 60ft lane, but this is a game read from a
+-- couch: the curve has to be visible as a PATH, not just as a different
+-- final position. Biting from 18% gives the ball most of the lane to bend
+-- across, so it leaves the hand, tracks, and turns -- and you can see
+-- which way it is going while it still matters.
+local HOOK_START   = 0.18
 
 -- ── THE SPIN DIAL ─────────────────────────────────────────────────────
 --
@@ -259,12 +306,35 @@ local HOOK_START   = 0.55
 -- and the middle is WIDE (see SPIN_DEAD): a tap anywhere near the centre
 -- is a straight ball, so someone who just taps without watching gets the
 -- simple game and never knows the meter was doing anything.
-local SPIN_SWEEP  = 2.6            -- seconds for one end-to-end pass
+-- 1.7, not 2.6. The slow sweep was chosen to be unhurried, but in the hand
+-- it reads as WAITING rather than as a choice -- you have already decided
+-- where you want it long before the marker gets there. Quicker feels like a
+-- meter you are playing rather than one you are sitting through, and the
+-- wide dead zone (SPIN_DEAD) still means a tap without watching is straight.
+local SPIN_SWEEP  = 1.7            -- seconds for one end-to-end pass
 local SPIN_DEAD   = 0.16           -- fraction of the bar that reads as straight
 local spinPos     = 0              -- -1..1, where the marker is right now
 local spinDir     = 1              -- which way it is travelling
 local spinSet     = false          -- has it been stopped for this ball?
 local aimSpinVal  = 0              -- the spin the stop chose
+
+-- THREE PHYSICS INPUTS, TWO GESTURES.
+--
+-- Bowling is direction, power and curve -- the last being real spin, which
+-- Box3D turns into a late hook down the dry end of the lane.
+--
+--   1. THE PULLBACK sets DIRECTION AND POWER together, exactly like the
+--      cue in Eight Ball and Minigolf: the drag is a vector, its angle is
+--      the line and its length is how hard, and the ball goes opposite it.
+--      One motion, because that is one decision -- "roll it there, that
+--      hard" -- and it is the motion every cue sport already taught him.
+--   2. THE CURVE METER then sweeps for a single tap.
+--
+-- Direction was briefly its own step. That was wrong: it made the player do
+-- two gestures for a thing they describe in one breath, and it did not
+-- match the other games in the collection.
+local powerSet    = false          -- has the pull been locked in for this ball?
+local powerVal    = 0              -- 0..1, the power that pull chose
 
 -- Where the dial sits. Big and low, well clear of the throw drag.
 --
@@ -279,8 +349,12 @@ local aimSpinVal  = 0              -- the spin the stop chose
 -- is entitled to. A floor is a floor, not a target.
 local SPIN_UI_W = 1080
 local SPIN_UI_X = (1920 - SPIN_UI_W) / 2
-local SPIN_UI_Y = 906
-local SPIN_UI_H = 96
+-- TALLER. At 96px the bar read as a thin strip under a big 3D scene, and
+-- the marker inside it was a sliver -- the one moving thing in the game
+-- should not be the smallest. 150 gives the track real presence and the
+-- marker room to be seen crossing it from across a room.
+local SPIN_UI_Y = 876
+local SPIN_UI_H = 150
 
 -- ── AIM ───────────────────────────────────────────────────────────────
 --
@@ -306,11 +380,32 @@ local SPIN_UI_H = 96
 -- the boards, exactly as a real bad line does. Everything between is a
 -- real choice, and the pocket is a target you can miss on either side.
 local AIM_TRAVEL  = PIN_ROW_Z - FOUL_Z              -- foul line to headpin
-local MAX_AIM     = math.atan((LANE_W / 2 + GUTTER_W * 0.5) / AIM_TRAVEL)
+-- THE AIM GOES WHERE YOU POINT IT, gutter included.
+--
+-- The geometric answer -- the angle that just reaches the gutter centre --
+-- is about 4 degrees, because a lane is 3120 long and 344 wide. That is
+-- honest physics and terrible feel: the line barely leaves centre however
+-- far the cursor moves, so the gesture reads as ignored.
+--
+-- 30 degrees instead. Far more than the boards can hold, and that is the
+-- point: if someone wants a sharp angle that gutters immediately, that is
+-- their shot to take. Restricting the range to only the lines that CAN
+-- work does not make the game easier, it makes it feel broken -- the aim
+-- has to answer the finger, and missing has to be possible.
+local MAX_AIM     = math.rad(30)
 -- How much finger travel spends the whole aim range. A deliberate, gentle
 -- sweep -- this is a game for someone who should not have to be precise,
 -- and the whole span is only 1.7 degrees.
 local AIM_DRAG_PX = 260
+-- How far off straight-back the DRAG may point before the aim is at full
+-- swing, in radians. 35 degrees: a comfortable wedge either side of
+-- straight, so the whole aim range is reachable without contorting the
+-- stroke, and a drag that wanders a few degrees does not lurch the line.
+-- The drag's angle maps STRAIGHT THROUGH to the ball's line, 1:1, up to
+-- this much off straight-back. No compression: point the pull 20 degrees
+-- off and the ball leaves 20 degrees off. That is what "follows the
+-- cursor" means, and it is how the pool games behave.
+local AIM_SPREAD  = math.rad(30)
 
 -- ── state ─────────────────────────────────────────────────────────────
 
@@ -439,6 +534,36 @@ local function setProjection(eye, target, fov)
 end
 
 local U = 120                       -- px per world unit, shared with dbg
+
+-- THE INVERSE of toScreen: put a screen pixel back on the lane.
+--
+-- Ported from Eight Ball, which learned this the hard way -- and the lesson
+-- is worth repeating because I got it wrong here twice. A pull-back gesture
+-- is a VECTOR NEGATION: the ball goes opposite the drag. A negation is only
+-- meaningful in a space where both axes mean the same kind of thing, so it
+-- has to happen in WORLD coordinates. Doing it on screen deltas means
+-- reasoning about which of screen-x and screen-y agrees with the lane's
+-- axes through the projection, and negating only one component MIRRORS the
+-- vector instead of reversing it. Both of my earlier attempts did exactly
+-- that, which is why aiming looked dead: the angle was computed from a
+-- sideways pixel distance against a fixed constant, so it barely moved.
+--
+-- Casts the pixel's ray and intersects it with the horizontal plane at the
+-- ball's centre height, which is the plane the ball rolls on.
+local function screenToWorld(sx, sy)
+  if not projR then return nil end
+  -- pixel -> normalised device coords -> a direction in world space
+  local ndx = (sx / 1920 - 0.5) * 2 * projTanX
+  local ndy = (0.5 - sy / 1080) * 2 * projTanY
+  local dx = projF.x + projR.x * ndx + projU.x * ndy
+  local dy = projF.y + projR.y * ndx + projU.y * ndy
+  local dz = projF.z + projR.z * ndx + projU.z * ndy
+  if math.abs(dy) < 1e-9 then return nil end
+  -- how far along that ray until it reaches the ball's plane
+  local t = ((BALL_R / U) - projEye.y) / dy
+  if t <= 0 then return nil end
+  return (projEye.x + dx * t) * U, (projEye.z + dz * t) * U
+end
 
 local function toScreen(px, py, pz)
   if not projR then return px, py end
@@ -803,6 +928,7 @@ local function placeBall()
   -- made per throw, not a setting -- which is also what keeps the tenth
   -- frame's fill balls from inheriting whatever the last one used.
   spinSet, aimSpinVal = false, 0
+  powerSet, powerVal = false, 0
   local standing = 0
   for _, p in ipairs(pins) do
     if not p.down then standing = standing + 1 end
@@ -880,8 +1006,14 @@ local function readPointers()
 end
 
 local function throw()
-  local sp = (aimPull / MAX_PULL) * MAX_SPEED
+  -- THE LOCKED POWER, not the live pull. Power is chosen in its own step
+  -- now, and the drag that set it has long since ended -- reading aimPull
+  -- here made the throw depend on whatever the finger happened to leave
+  -- behind, which was usually zero, and the shot silently never fired.
+  local frac = powerSet and powerVal or (aimPull / MAX_PULL)
+  local sp = frac * MAX_SPEED
   if sp < 200 then return end
+  aimPull = frac * MAX_PULL
   -- Down the lane is +z. The aim angle tilts that, and the sideways part
   -- of the drag becomes SPIN -- a hook, which is the whole craft of the
   -- game and the reason a straight ball is not the only option.
@@ -1067,7 +1199,9 @@ function love.update(dt)
   if state == "aim" then
     -- THE SPIN METER. The marker sweeps until it is stopped; once stopped
     -- it stays put and its position is the spin for this ball.
-    if not spinSet then
+    -- The marker only sweeps once the power is in. Before that there is
+    -- nothing to tap and nothing moving to distract from the pull.
+    if powerSet and not spinSet then
       spinPos = spinPos + spinDir * (dt / SPIN_SWEEP) * 2
       if spinPos >= 1 then spinPos = 1; spinDir = -1
       elseif spinPos <= -1 then spinPos = -1; spinDir = 1 end
@@ -1088,17 +1222,25 @@ function love.update(dt)
     -- 1080x176 target -- there is nothing to hit precisely, only a moment
     -- to choose. A gamepad press does the same thing, so the timing is
     -- reachable without a touchscreen.
-    if not spinSet then
+    if powerSet and not spinSet then
       -- The meter claims ITS OWN BAND and no more. It used to take 60px
       -- of margin above and below, which ate into the space a throw drag
       -- has to start in -- and the throw is the more important gesture.
-      local tapped = (click and click.y > SPIN_UI_Y - 16
-                            and click.y < SPIN_UI_Y + SPIN_UI_H + 40)
+      -- ANY TAP STOPS IT, not just one inside the bar. Once the power is
+      -- locked there is nothing else on screen to touch, so a small target
+      -- is a target that can only be missed -- and docs/DESIGN.md's whole
+      -- point is removing precision from the input. The meter is still
+      -- where you LOOK; it just is not where you have to hit.
+      local tapped = (click ~= nil)
       if tapped or edges.x then
         spinSet = true
         aimSpinVal = s
         sounds.play("clack", 0.4, 1.25)
         if tapped then click = nil end     -- consumed; not also a throw
+        -- THE TAP IS THE THROW. Power is already set, so once the curve is
+        -- chosen there is nothing left to decide -- asking for a further
+        -- confirm would be a third press that says nothing new.
+        throw()
       end
     end
 
@@ -1112,13 +1254,42 @@ function love.update(dt)
       -- the entire useful aim of a bowling lane in sixty milliseconds and
       -- then keeps going until the ball is thrown at the side wall.
       local rate = MAX_AIM / 1.0
-      if love.pad.isDown("left")  then aimAngle = math.max(-MAX_AIM, aimAngle - dt * rate) end
-      if love.pad.isDown("right") then aimAngle = math.min( MAX_AIM, aimAngle + dt * rate) end
+      -- ON A PAD the same one decision is two axes of the SAME stage:
+      -- left/right is the line, down/up is how hard. Both stay live until
+      -- confirm locks the shot -- the pad equivalent of holding a drag.
+      if not powerSet then
+        if love.pad.isDown("left")  then aimAngle = math.max(-MAX_AIM, aimAngle - dt * rate) end
+        if love.pad.isDown("right") then aimAngle = math.min( MAX_AIM, aimAngle + dt * rate) end
+      end
       -- A full second from empty to full, derived from MAX_PULL rather
       -- than a literal 300 that happened to match it once.
-      if love.pad.isDown("down")  then aimPull = math.min(MAX_PULL, aimPull + dt * MAX_PULL) end
-      if love.pad.isDown("up")    then aimPull = math.max(0, aimPull - dt * MAX_PULL) end
-      if edges.a or edges.b then throw() end
+      -- Same two steps as the drag: set the power, confirm it, then stop
+      -- the curve meter. On a pad both confirms are the same button, which
+      -- keeps the whole game on d-pad + one button.
+      if not powerSet then
+        -- Down pulls the ball back, up eases it off.
+        if love.pad.isDown("down")  then aimPull = math.min(MAX_PULL, aimPull + dt * MAX_PULL) end
+        if love.pad.isDown("up")    then aimPull = math.max(0, aimPull - dt * MAX_PULL) end
+        -- CONFIRM WITH NOTHING PULLED IS A MEDIUM BALL, not a dead press.
+        -- A pad user who just presses A -- which is what someone does when
+        -- they do not yet know the controls -- would otherwise get no
+        -- response at all and no clue why. Half power rolls a perfectly
+        -- decent ball, so the naive press plays the game.
+        if edges.a or edges.b then
+          powerSet = true
+          powerVal = aimPull > 0 and (aimPull / MAX_PULL) or 0.5
+          aimPull = powerVal * MAX_PULL
+          sounds.play("clack", 0.35, 0.9)
+        end
+      elseif powerSet and not spinSet then
+        -- Then the CURVE: confirm stops the marker and rolls the ball.
+        if edges.a or edges.b then
+          spinSet = true
+          aimSpinVal = s
+          sounds.play("clack", 0.4, 1.25)
+          throw()
+        end
+      end
       -- (Y used to toggle the physics view. The default renderer IS the
       -- graphics in this game, so that toggle only ever blanked the
       -- screen; the button is better spent on the spin dial.)
@@ -1128,29 +1299,115 @@ function love.update(dt)
     -- the hook. Measured from where the finger went down, never from the
     -- ball -- measuring from the ball makes the power random, since the
     -- distance to it counts as pull the instant you touch anywhere.
-    if held then
+    -- ONE PULLBACK SETS DIRECTION AND POWER, exactly like the pool games.
+    -- The drag is a VECTOR: its angle is the line you will roll and its
+    -- length is how hard. The ball goes OPPOSITE the drag, the way a cue
+    -- does -- pull back and to the side, and it rolls forward and the other
+    -- way.
+    --
+    -- These were briefly two separate steps (aim, then load) and that was
+    -- wrong: it is one motion in every cue sport and in every other game in
+    -- this collection, and splitting it made the player do twice the work
+    -- for a shot they already knew how to describe.
+    -- THE POOL GESTURE, ported rather than reinvented.
+    --
+    -- The pull is measured FROM THE BALL to the finger, in WORLD space, and
+    -- the shot is simply its opposite: `atan(-dz, -dx)`. Distance from the
+    -- ball is the power. That is all Eight Ball does, and it is what makes
+    -- a cue feel like a cue -- the stick lands under your thumb and
+    -- stretches back as you drag away.
+    --
+    -- Two earlier attempts here measured the drag from WHERE THE FINGER
+    -- WENT DOWN and derived the angle from a sideways pixel distance over a
+    -- fixed constant. Both aimed almost not at all, because a lane is long
+    -- and narrow: the usable swing is about 8 degrees, so a screen-space
+    -- approximation either did nothing or slammed to one edge. Working in
+    -- world space removes the guesswork entirely.
+    if held and not powerSet then
+      -- THE SCREEN DRAG, RESOLVED ONTO THE LANE'S OWN AXES.
+      --
+      -- This is the thing three earlier attempts got wrong. The drag is a
+      -- 2D gesture and the launch is a 3D direction, and the lane is NOT
+      -- axis-aligned on screen. Measured with the game's own projection:
+      --
+      --     down-lane (+z) runs at    0.0 deg on screen (horizontal)
+      --     across    (+x) runs at  -67.6 deg on screen (up and right)
+      --
+      -- So across-lane is NOT screen-vertical -- it is skewed by more than
+      -- twenty degrees. Treating screen-y as "across" (which every earlier
+      -- version did) mixes a large amount of down-lane into what should be
+      -- pure sideways, and the aim comes out wrong in a way that is hard to
+      -- see and impossible to tune away.
+      --
+      -- The fix is to stop guessing: project the drag onto the two lane
+      -- directions AS THEY APPEAR ON SCREEN, and read off how much of each
+      -- it contains. Those two numbers are lane coordinates, and the launch
+      -- angle is just atan of them.
       if not dragFrom then dragFrom = { x = held.x, y = held.y } end
-      local dx, dy = held.x - dragFrom.x, held.y - dragFrom.y
-      local d = math.sqrt(dx * dx + dy * dy)
-      if d > 10 then
-        aimPull  = math.min(MAX_PULL, math.max(0, dy))
-        -- SIDEWAYS IS AIM ONLY. It used to be aim AND spin at once, off
-        -- the same dx, which meant he could not aim right without also
-        -- hooking right -- two of the three things a bowler controls
-        -- welded to one axis. Worse, spin saturated further out than aim
-        -- did, so a full hook was only reachable from a line already in
-        -- the gutter, and the measured result was that every shot got
-        -- worse the further he aimed (9, 7, 6, 1 pins).
+      local dx = held.x - dragFrom.x
+      local dy = held.y - dragFrom.y
+
+      -- The lane's axes as screen vectors, taken from the live projection
+      -- so they stay correct if the camera is ever reframed.
+      local b0x, b0y = toScreen(0, BALL_R, FOUL_Z + BALL_R)
+      local zx, zy   = toScreen(0, BALL_R, FOUL_Z + BALL_R + 900)
+      local ax, ay   = toScreen(200, BALL_R, FOUL_Z + BALL_R)
+      local zux, zuy = zx - b0x, zy - b0y
+      local aux, auy = ax - b0x, ay - b0y
+      local zl = math.sqrt(zux * zux + zuy * zuy)
+      local al = math.sqrt(aux * aux + auy * auy)
+      if zl > 0.001 and al > 0.001 then
+        zux, zuy = zux / zl, zuy / zl
+        aux, auy = aux / al, auy / al
+
+        -- How much of the drag lies along each lane axis.
+        -- SOLVE, DON'T PROJECT. The two lane axes are NOT perpendicular on
+        -- screen -- down-lane sits at 0 degrees and across-lane at -67.6 --
+        -- so a dot product against each one is not a coordinate, it is a
+        -- shadow. Measured: a perfectly horizontal "straight back" drag
+        -- came out as 17.1 degrees of aim, which threw the ball into the
+        -- gutter before the hook had any lane left to act on. That is why
+        -- the curve looked dead no matter how it was tuned.
         --
-        -- Spin now has its own control, set before the throw. See
-        -- SPIN_STEP and the spin dial.
-        local f = math.max(-1, math.min(1, dx / AIM_DRAG_PX))
-        aimAngle = f * MAX_AIM
-      else
-        aimPull = 0
+        -- Inverting the 2x2 basis gives the true components: how much
+        -- down-lane and how much across-lane the drag ACTUALLY contains.
+        local det = zux * auy - zuy * aux
+        -- A degenerate basis (camera edge-on) skips the AIM, never the
+        -- frame: a bare `return` here would abort love.update and with it
+        -- the physics step.
+        local alongZ, alongX = 0, 0
+        if math.abs(det) > 1e-6 then
+          alongZ = ( dx * auy - dy * aux) / det   -- +ve = toward the pins
+          alongX = (-dx * zuy + dy * zux) / det   -- +ve = across the lane
+        end
+
+        -- PULLING BACK is negative down-lane. Only that counts as power;
+        -- dragging toward the pins is not a stroke and reads as zero.
+        local back = -alongZ
+        if back > 6 then
+          aimPull = math.min(MAX_PULL, back)
+          -- The ball leaves OPPOSITE the pull, so the sideways component
+          -- flips too: pull back-and-left, roll forward-and-right.
+          aimAngle = math.max(-MAX_AIM, math.min(MAX_AIM, math.atan(-alongX, back)))
+        else
+          aimPull = 0
+        end
       end
-    else
-      if aimPull > 0 and not padUsed then throw() end
+    elseif not powerSet then
+      -- RELEASE LOCKS DIRECTION AND POWER TOGETHER; it does not throw. The throw waits for the
+      -- curve meter, so letting go is the end of step one rather than the
+      -- end of the shot.
+      -- A RELEASE WITH NO BACKWARD PULL IS NOT A SHOT. Dragging toward the
+      -- pins, or letting go without moving, leaves the power at zero -- and
+      -- locking that in would strand the player at a curve meter for a ball
+      -- that can never roll (throw() refuses anything under its minimum
+      -- speed). So the stage simply does not advance: the arrow stays away
+      -- and they can pull again.
+      if aimPull > 0 and not padUsed then
+        powerSet = true
+        powerVal = aimPull / MAX_PULL
+        sounds.play("clack", 0.35, 0.9)
+      end
       dragFrom = nil
     end
   end
@@ -1178,7 +1435,44 @@ function love.update(dt)
         -- first pass hooked a right-spin ball to the LEFT, straight off
         -- the edge of the lane, because the sign was never checked against
         -- the screen.
-        local force = -throwSpin * HOOK_FORCE * mass * math.abs(GRAVITY) * bite
+        -- DERIVED FROM THE BALL'S ACTUAL ROTATION, not from the value the
+        -- meter was set to.
+        --
+        -- The curve IS the spin: a ball released with side roll grips the
+        -- dry back end of the lane and that rotation becomes sideways
+        -- travel. So read the live angular velocity out of Box3D and turn
+        -- THAT into force, which means the hook decays as the roll decays
+        -- -- exactly like a real ball -- instead of shoving with a constant
+        -- that has nothing to do with what the solver is doing.
+        --
+        -- THE SPIN HAS TO BE KEPT ALIVE TO DRIVE ANYTHING.
+        --
+        -- Measured: the release sets 3.2 rad/s about the travel axis and
+        -- Box3D has it down to 0.04 within a few frames -- the lane contact
+        -- plus angular damping bleed side roll off almost immediately. So
+        -- reading the live angular velocity and deriving force from it gave
+        -- a force of -2, and the ball travelled straight. That is the real
+        -- reason the curve "barely affected the ball" whatever HOOK_FORCE
+        -- was set to.
+        --
+        -- A real ball keeps its side roll because it is 7kg of resin whose
+        -- core resists exactly this. Rather than model that, the throw's
+        -- spin is RE-ASSERTED each step while the ball is on the boards,
+        -- decaying on its own schedule -- so the rotation you SEE is the
+        -- rotation doing the work, and the hook is the consequence of it.
+        -- DECAYS TO NOTHING BY THE PINS. Holding 45% of the release spin
+        -- all the way down was the actual over-curve: the force constant
+        -- barely mattered next to it, and dropping HOOK_FORCE from 0.80 to
+        -- 0.38 still gutter-balled a full-spin shot. A real ball's side
+        -- roll is spent by the time it arrives; so is this one.
+        -- Measured: a quadratic decay left only 38px of lateral travel on a
+        -- full-spin shot -- the ball may as well have been straight. A
+        -- gentle linear taper keeps the roll working across the whole bite
+        -- instead of spending it in the first few frames.
+        local spinLeft = throwSpin * (1 - bite * 0.35)
+        local _, _, wz = b3.body_angular_velocity(ballBody)
+        b3.body_set_angular_velocity(ballBody, 0, 0, -spinLeft * MAX_SPIN)
+        local force = -spinLeft * HOOK_FORCE * mass * math.abs(GRAVITY) * bite
         b3.body_apply_force(ballBody, force, 0, 0)
       end
     end
@@ -1704,7 +1998,82 @@ local function drawHUD()
   -- THE SPIN DIAL. Only while aiming -- it is a choice about the next
   -- throw, and leaving it on screen during the roll implies it can still
   -- be changed.
+  -- POWER IS THE BALL DRAWN BACK, not a bar. Eight Ball says it outright:
+  -- "No power meter and no shoot button: the cue stick already shows the
+  -- power as both a length and a colour." A bar under the lane is a second
+  -- description of a number the gesture already shows, and it is the thing
+  -- the eye has to leave the ball to read.
+  --
+  -- A THICK ARROW, not a hairline. The first version drew a 6px line and it
+  -- read as a scratch on the screen rather than as the shot -- at TV
+  -- distance a thin stroke is nearly invisible and carries no weight. This
+  -- is a wide tapered shaft with a real arrowhead pointing DOWN THE LANE
+  -- (the way the ball is about to go), fading cream -> red with power. It
+  -- does not have to look like a cue; it has to read from the couch.
   if state == "aim" then
+    local frac = powerSet and powerVal or (aimPull / MAX_PULL)
+    if frac > 0.001 then
+      local bx, by = toScreen(0, BALL_R, FOUL_Z + BALL_R)
+      -- THE TAIL FOLLOWS THE AIM. This was `x = 0` -- a fixed point straight
+      -- back up the lane -- so the arrow could only ever point along the
+      -- lane's axis no matter what the aim angle was. It looked like aiming
+      -- did nothing, because the one thing on screen that shows the shot
+      -- was nailed to the centre line.
+      --
+      -- The tail now sits OPPOSITE the shot direction, the way a drawn cue
+      -- does: the ball leaves along +aimAngle, so the pull comes from
+      -- -aimAngle. Same sin/cos convention as the velocity in throw().
+      local back = frac * PULL_WORLD
+      local px, py = toScreen(-math.sin(aimAngle) * back, BALL_R,
+                              FOUL_Z + BALL_R - math.cos(aimAngle) * back)
+      if bx and px then
+        local cr = 1
+        local cg = 0.97 - 0.62 * frac
+        local cb = 0.82 - 0.72 * frac
+
+        -- Direction from the drawn-back point toward the ball: that is the
+        -- way it will travel, so that is the way the head points.
+        local ux, uy = bx - px, by - py
+        local ul = math.sqrt(ux * ux + uy * uy)
+        if ul > 1 then
+          ux, uy = ux / ul, uy / ul
+          local nx, ny = -uy, ux                    -- perpendicular
+
+          local headL = math.min(ul * 0.34, 78)     -- arrowhead length
+          local headW = 30                          -- half-width at the barbs
+          local shaftW = 13                         -- half-width of the shaft
+          local jx, jy = bx - ux * headL, by - uy * headL   -- shaft/head join
+
+          g.setColor(cr, cg, cb, powerSet and 0.95 or 0.85)
+          -- shaft, as a quad so the width is real (setLineWidth is capped
+          -- by the GL path -- the same trap the pool cue documents)
+          g.polygon("fill",
+            px + nx * shaftW, py + ny * shaftW,
+            jx + nx * shaftW, jy + ny * shaftW,
+            jx - nx * shaftW, jy - ny * shaftW,
+            px - nx * shaftW, py - ny * shaftW)
+          -- head
+          g.polygon("fill",
+            bx, by,
+            jx + nx * headW, jy + ny * headW,
+            jx - nx * headW, jy - ny * headW)
+
+          -- a dark outline so it survives against pale lane wood
+          g.setColor(0, 0, 0, 0.55)
+          g.setLineWidth(3)
+          g.polygon("line",
+            bx, by,
+            jx + nx * headW, jy + ny * headW,
+            jx - nx * headW, jy - ny * headW)
+        end
+      end
+    end
+  end
+
+  -- THE CURVE METER, only once the power is in. Before that there is
+  -- nothing to tap, and showing a dead meter invites a tap that does
+  -- nothing -- which reads as the game ignoring you.
+  if state == "aim" and powerSet then
     local X, Y, W, H = SPIN_UI_X, SPIN_UI_Y, SPIN_UI_W, SPIN_UI_H
     -- and solid ground under the meter, so the coloured track is read
     -- against black rather than against carpet
@@ -1762,10 +2131,12 @@ local function drawHUD()
     local mx = X + (spinPos * 0.5 + 0.5) * W
     -- a soft glow under it, so a moving white bar on a coloured track
     -- still reads as the thing to watch
+    -- Scaled up with the taller track: a marker that was right for a 96px
+    -- bar is a sliver in a 150px one.
     g.setColor(1, 1, 1, 0.18)
-    g.rectangle("fill", mx - 19, Y - 16, 38, H + 32)
+    g.rectangle("fill", mx - 30, Y - 18, 60, H + 36)
     g.setColor(spinSet and theme.gold or { 1, 1, 1 })
-    g.rectangle("fill", mx - 9, Y - 12, 18, H + 24)
+    g.rectangle("fill", mx - 15, Y - 14, 30, H + 28)
     if spinSet then
       g.setColor(theme.gold)
       g.setLineWidth(4)
@@ -1786,9 +2157,19 @@ local function drawHUD()
   elseif state == "aim" then
     g.setFont(ui.font(theme.fontSmall))
     g.setColor(theme.quiet)
-    g.printf(spinSet and "drag back to load, sideways to aim, let go to throw"
-                      or "tap to set the spin, then drag back and let go to throw",
-             0, 1044, 1920, "center")
+    -- The line says the CURRENT step, not the whole sequence. One
+    -- instruction at a time is the point of doing power before curve.
+    -- The line names the CURRENT stage only. Three steps means three
+    -- instructions, one at a time, never a paragraph of all of them.
+    -- Two steps, not three: the pullback IS the aim and the power, so it
+    -- gets one line, and the curve gets the other.
+    local line
+    if not powerSet then
+      line = "pull back from the ball: angle aims, distance is power"
+    else
+      line = "curve: tap when the marker is where you want it"
+    end
+    g.printf(line, 0, 1044, 1920, "center")
   elseif state == "done" then
     g.setFont(ui.font(theme.fontMid))
     g.setColor(theme.quiet)

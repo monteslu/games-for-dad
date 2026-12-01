@@ -1,0 +1,29 @@
+{
+  "name": "games-for-dad-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "carts:build": "node tools/build-carts.mjs",
+    "carts:stage": "node tools/stage-carts.mjs",
+    "carts": "npm run carts:build && npm run carts:stage",
+    "dev": "npm run carts:stage && vite",
+    "build": "npm run carts && vite build",
+    "build:site": "npm run carts:stage && vite build",
+    "preview": "vite preview",
+    "control": "node tools/with-display.mjs node tools/control.mjs",
+    "test": "npm run build:site && npm run play && npm run pointer && npm run control && npm run romdev",
+    "play": "node tools/with-display.mjs node tools/play.mjs",
+    "pointer": "node tools/with-display.mjs node tools/pointer.mjs",
+    "romdev": "node tools/romdev-play.mjs",
+    "longplay": "node tools/with-display.mjs node tools/longall.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "wasmcart": "file:../../wasmcart"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1",
+    "vite": "^7.3.1"
+  }
+}

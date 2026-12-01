@@ -1,0 +1,14 @@
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+const vite=spawn('npx',['vite','--port','5192','--strictPort'],{cwd:'/home/monteslu/code/cliemu/games-for-dad/web',stdio:'ignore'});
+await new Promise(r=>setTimeout(r,6000));
+const b=await chromium.launch({headless:true,args:['--use-angle=gl','--use-gl=angle','--ignore-gpu-blocklist','--enable-gpu']});
+const pg=await b.newPage({viewport:{width:1280,height:800}});
+pg.on('console',m=>console.log(`[${m.type()}]`, m.text().slice(0,200)));
+pg.on('pageerror',e=>console.log('[THROW]', e.message.slice(0,300)));
+await pg.goto(`http://127.0.0.1:5192/#/play/${process.argv[2]||'bowling'}`);
+await pg.click('#start');
+await pg.waitForTimeout(12000);
+const overlay = await pg.locator('#overlay').textContent().catch(()=>'(gone)');
+console.log('OVERLAY:', (overlay||'').slice(0,300));
+await b.close(); vite.kill('SIGTERM'); process.exit(0);

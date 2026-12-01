@@ -1,0 +1,86 @@
+# Netlify config for the games site.
+#
+# NO COOP/COEP HEADERS, deliberately. Cross-origin isolation is only needed
+# for SharedArrayBuffer, which CartHostWeb uses solely for THREADED carts --
+# and all ten of these are single-threaded (verified against each cart's wasm
+# import/export section: none imports `wasi.thread-spawn`). Setting
+# `require-corp` anyway would be a real cost: every cross-origin subresource
+# would then need a CORP header, which is a constraint to inherit only when
+# something actually needs it.
+#
+# If a threaded cart is ever added here, that changes and both headers go on.
+
+# `npm run build` is the WHOLE pipeline: pack every cart from source, stage
+# them into public/carts/<game>/<version>/, then build the site. It is one
+# command on purpose -- a deploy that only bundled the site would ship four
+# of the ten games, because the other six are gitignored build artifacts.
+#
+# WASMCART_LUA must point at a wasmcart-lua checkout: it carries the prebuilt
+# engine.wasm that every cart is packed around. NOTHING COMPILES -- packing is
+# zipping the engine together with the game's Lua, about 0.13s per cart.
+#
+# Netlify does not clone a second repo on its own, so fetch it in the build
+# command. Adjust the ref if this site should track a specific engine build.
+[build]
+  base = "web"
+  command = """
+    git clone --depth 1 https://github.com/wasmcart/wasmcart-lua ../../wasmcart-lua \
+      || echo 'wasmcart-lua already present';
+    npm run build
+  """
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  WASMCART_LUA = "../../wasmcart-lua"
+
+# Carts live at version-stamped paths (/carts/<game>/<version>/<game>.wasc),
+# so a given URL's bytes can never change -- which is exactly what
+# `immutable` promises. A browser that has one never revalidates it. This is
+# also why a new release gets a NEW path rather than overwriting: overwriting
+# would make this header a lie.
+[[headers]]
+  for = "/carts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Content-Type = "application/octet-stream"
+
+# Vite fingerprints its own output, so the same reasoning applies.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Icons are NOT fingerprinted and can be re-cut, so they revalidate.
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, must-revalidate"
+
+# A MISSING CART MUST 404, and this rule has to come FIRST -- Netlify applies
+# the first matching redirect top to bottom, so the catch-all below would
+# otherwise hand back index.html with a 200 for /carts/anything. The player
+# would then get HTML where it expected a cart and fail further along, with a
+# message about the wrong thing entirely. (Caught by tools/control.mjs, whose
+# missing-cart control quietly "passed" until the same fallback was removed
+# from its own test server.)
+#
+# NO `force = true`. Netlify's shadowing rule means a redirect does not apply
+# when a real file exists at that path, so this fires ONLY for carts that were
+# never deployed; the ten real ones are served as ordinary static files and
+# never reach it. Adding `force` would invert that and 404 every real cart.
+#
+# If a `_redirects` file is ever added, BOTH rules must move into it: every
+# `_redirects` rule is processed before any netlify.toml rule, so a `/*` there
+# would swallow this one no matter how things are ordered here.
+[[redirects]]
+  from = "/carts/*"
+  to = "/404.html"
+  status = 404
+
+# Single page: every other route falls through to index.html so a deep link
+# like /#/play/pinochle works on a cold load.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Carts are STAGED here from each game's build output by tools/stage-carts.mjs.
+# They are build artifacts twice over -- never commit them.
+public/carts/
+# Screenshots from tools/smoke.mjs; evidence for a run, not source.
+test-shots/

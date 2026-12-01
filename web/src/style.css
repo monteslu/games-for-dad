@@ -1,0 +1,218 @@
+/* The site follows the games' own design rules where they apply to a page:
+   big readable type, generous targets, one meaning per colour, and nothing
+   that moves or times out. Gold is selection/emphasis, never a result. */
+
+:root {
+  --bg: #10131a;
+  --panel: #1a1f2b;
+  --panel-hi: #232939;
+  --ink: #f2f4f8;
+  --ink-dim: #a8b0c0;
+  --gold: #f0c040;
+  --line: #2c3345;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+#app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+/* The player view goes edge to edge; the catalog stays a readable column. */
+body.playing #app {
+  max-width: none;
+  padding: 0;
+  height: 100%;
+}
+
+/* ── catalog ─────────────────────────────────────────────────────────── */
+
+.masthead h1 {
+  margin: 0 0 8px;
+  font-size: 40px;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0 0 32px;
+  color: var(--ink-dim);
+  max-width: 60ch;
+}
+
+.catalog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.game {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: inherit;
+}
+
+.game:hover,
+.game:focus-visible {
+  background: var(--panel-hi);
+  border-color: var(--gold);
+  outline: none;
+}
+
+.icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  flex: none;
+  background: #000;
+}
+
+.game-text { display: grid; gap: 2px; min-width: 0; }
+.game-title { font-size: 21px; font-weight: 650; }
+.game-blurb { color: var(--ink-dim); font-size: 16px; }
+
+.footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: 16px;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 1px;
+  background: var(--panel-hi);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 14px;
+}
+
+/* ── player ──────────────────────────────────────────────────────────── */
+
+.stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+
+/* The canvas box takes all the height the controls do not. min-height:0 is
+   load-bearing in a flex column -- without it the box refuses to shrink and
+   the control row is pushed off the bottom of the screen. */
+.screen-box {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen { display: block; image-rendering: auto; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+
+.overlay h2 { margin: 0; font-size: 30px; }
+.note { margin: 0; color: var(--ink-dim); max-width: 46ch; }
+.hint { margin: 0; color: var(--gold); min-height: 1.5em; font-size: 16px; }
+.loading { margin: 0; font-size: 21px; color: var(--ink-dim); }
+
+.primary {
+  margin-top: 8px;
+  padding: 14px 40px;
+  font: inherit;
+  font-size: 21px;
+  font-weight: 650;
+  color: #10131a;
+  background: var(--gold);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--panel-hi);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover,
+.btn:focus-visible { border-color: var(--gold); outline: none; }
+
+.status {
+  margin-left: auto;
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The CANVAS goes fullscreen, not the stage. _scaleCanvas() sets inline
+   width/height for the letterbox, and those inline styles would otherwise
+   keep the canvas at its windowed size on a full screen -- so override them
+   here. `contain` fills the screen without cropping or stretching, which is
+   the letterbox done by the browser instead of by arithmetic. */
+.screen:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  object-fit: contain;
+  background: #000;
+}
+
+@media (max-width: 560px) {
+  #app { padding: 20px 14px 40px; }
+  .masthead h1 { font-size: 32px; }
+  .icon { width: 52px; height: 52px; }
+  .status { display: none; }
+}
