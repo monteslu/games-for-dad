@@ -303,7 +303,7 @@ bool view_build_step(void) {
      * lacquered composite in deep teal with a satin coat; the kickbacks: walnut-stained panels */
     M_gut = standard(0.13f, 0.135f, 0.15f, 0.58f, 0.5f);
     M_cap = lacquer(NULL, 0.035f, 0.17f, 0.19f, 0.42f, 0.8f, 0.22f);
-    M_kick = lacquer(texture(bw_tex_kick(), BW_KICK_TEX_W, BW_KICK_TEX_H, false), 0.42f, 0.26f, 0.18f, 0.45f, 0.6f, 0.25f);
+    M_kick = lacquer(texture(bw_tex_kick(), BW_KICK_TEX_W, BW_KICK_TEX_H, false), 0.42f, 0.26f, 0.18f, 0.5f, 0.3f, 0.45f);
     M_pit = standard(0.012f, 0.012f, 0.014f, 0.95f, 0);
     M_curtain = t3_mesh_physical_material_new(0xffffff);
     M_curtain->color = (t3_color){ 0.008f, 0.008f, 0.01f }, M_curtain->roughness = 1, M_curtain->sheen = 1;

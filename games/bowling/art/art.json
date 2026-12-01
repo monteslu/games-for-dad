@@ -6,8 +6,8 @@
   "title": "title.jpg",
   "screenshots": [
     { "path": "shot-1.jpg", "label": "Aiming: the ball drawn back on the approach and the curve meter sweeping under the lane" },
-    { "path": "shot-2.jpg", "label": "A ball rolling down the polished maple toward the rack, lanes either side under their lamps" },
-    { "path": "shot-3.jpg", "label": "The crash: pins knocking each other down on the deck" },
+    { "path": "shot-2.jpg", "label": "A ball rolling down the polished maple, the camera riding along with it" },
+    { "path": "shot-3.jpg", "label": "The crash, close up: the ball meeting the rack on the lit deck" },
     { "path": "shot-4.jpg", "label": "Later in the game, the score sheet filling in across the top" }
   ]
 }

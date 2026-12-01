@@ -2,8 +2,8 @@
 // bowling played as a person plays it, through romdev, on the shipping cart (build/cart-wgpu/carts/bowling.wasc):
 //
 //   pad      a whole game on the pad alone: from the title (the throw button on Play), every ball drawn back with the
-//            d-pad's down, the line nudged with left or right (the original game's pad), locked with the throw button, the curve meter left to
-//            sweep a while and stopped with the throw button. The game must finish (ten frames, 11 to 21 balls), every
+//            d-pad's down, the line nudged with left or right (the original game's pad), locked with the throw button, the curve meter
+//            watched as it sweeps and stopped in its straight middle with the throw button. The game must finish (ten frames, 11 to 21 balls), every
 //            ball thrown on the pad, pins must fall, the score must be the sum of its frames, and the roll and the
 //            crash must sound. Control: the same script without the lock press (the meter never starts, no ball goes):
 //            it must fail.
@@ -43,9 +43,18 @@ async function padGame(gpu, lock) {
       const f = h.frame;
       const steer = ball % 3 === 0 ? [] : [{ frame: f + 70, button: ball % 2 ? 'right' : 'left', until: f + 71 + (ball % 2) }];
       const tl = [{ frame: f + 4, button: 'down', until: f + 4 + 44 + (ball * 7) % 16 }, ...steer];
-      if (lock) tl.push({ frame: f + 80, button: 'south', until: f + 83 }, { frame: f + 100 + (ball * 13) % 50, button: 'south', until: f + 103 + (ball * 13) % 50 });
-      await h.timeline(tl, f + 170);
-      if (!lock) break;
+      if (!lock) { await h.timeline(tl, f + 170); break; }
+      // lock the pull, then watch the meter sweep and stop it in its straight middle, as a player aiming straight does
+      // (the original's curve below full power runs the ball into the gutter: a meter stopped anywhere would test luck)
+      tl.push({ frame: f + 80, button: 'south', until: f + 83 });
+      await h.timeline(tl, f + 86);
+      const m1 = (await h.state())['shot.meter_x100'];
+      await h.step(1);
+      const m2 = (await h.state())['shot.meter_x100'];
+      let pos = m2 / 100, dir = Math.sign(m2 - m1) || 1, n = 0;
+      while (Math.abs(pos) > 0.05 && n < 300) { pos += dir * 2 / (1.7 * 60); if (pos >= 1) pos = 1, dir = -1; else if (pos <= -1) pos = -1, dir = 1; n++; }
+      const at = h.frame + Math.max(1, n);
+      await h.timeline([{ frame: at, button: 'south', until: at + 3 }], at + 60);
       if (!(await stepUntil(h, 'game.state', 1, BALL_MAX))) {
         if ((await h.state())['game.done']) break;
         throw new Error('a ball never came to rest');

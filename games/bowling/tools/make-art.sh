@@ -17,10 +17,10 @@ if [ "${1:-}" != --compose-only ]; then
   # play frames (the HUD on): aiming with the meter up, the ball on its way, the crash, a later frame
   shot "${SHOT_AIM:-115}" "$OUT/play-0.png"
   shot "${SHOT_ROLL:-262}" "$OUT/play-1.png"
-  shot "${SHOT_HIT:-368}" "$OUT/play-2.png"
+  shot "${SHOT_HIT:-848}" "$OUT/play-2.png"
   shot "${SHOT_LATE:-3600}" "$OUT/play-3.png"
   # key frames without the HUD, at 4K: the crash, for the cover and the backgrounds
-  shot "${SHOT_HIT:-368}" "$OUT/key-0.png" --size 3840x2160 BOWLING_NO_HUD=1
+  shot "${SHOT_HIT:-848}" "$OUT/key-0.png" --size 3840x2160 BOWLING_NO_HUD=1
 fi
 [ "${1:-}" = --shots-only ] && exit 0
 convert -size 2400x720 xc:none -font "$FONT" -pointsize 400 -gravity center \
@@ -30,13 +30,13 @@ convert -size 2400x720 xc:none -font "$FONT" -pointsize 400 -gravity center \
   -fill "#fff4e2" -stroke "#fff4e2" -strokewidth 4 -annotate +0+0 BOWLING \
   -trim +repage -bordercolor none -border 24 "$ART/logo.png"
 for i in 0 1 2 3; do convert "$OUT/play-$i.png" -resize 1920x1080! -quality 90 "$ART/shot-$((i + 1)).jpg"; done
-# the cover: a tall crop round the rack, the name across the top
-convert "$OUT/key-0.png" -crop "${COVER_CROP:-1440x2160+2400+0}" +repage -resize 1200x1800! -quality 92 "$ART/cover.jpg"
+# the cover: a tall crop of the ball meeting the rack (the camera has closed in on it), the name across the top
+convert "$OUT/key-0.png" -crop "${COVER_CROP:-1440x2160+1880+0}" +repage -resize 1200x1800! -quality 92 "$ART/cover.jpg"
 "$ROOT/scripts/cover-name.sh" "$ART/cover.jpg" "$ART/logo.png"
 convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -20x-5 -quality 90 "$ART/background.jpg"
 convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "rgba(0,0,0,0.55)" -draw "rectangle 0,360 1920,720" \
   \( "$ART/logo.png" -resize 1400x \) -gravity center -composite -quality 92 "$ART/title.jpg"
 # the icon: the rack, close
-convert "$OUT/key-0.png" -crop "${ICON_CROP:-800x800+3020+860}" +repage -resize 512x512! "$ART/icon.png"
-convert "$OUT/play-1.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/bowling.jpg"
+convert "$OUT/key-0.png" -crop "${ICON_CROP:-880x880+2060+820}" +repage -resize 512x512! "$ART/icon.png"
+convert "$OUT/play-2.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/bowling.jpg"
 ls -la "$ART"

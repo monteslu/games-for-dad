@@ -64,7 +64,7 @@ meter. Nothing is timed, the pins knock
 each other down in real physics, and a pinsetter sweeps the deadwood and resets the rack while the next ball is
 aimed. The rules, throw and hook keep the original game's tuning.
 
-<img src="docs/screenshots/bowling.jpg" alt="Bowling: a ball rolling down a polished maple lane toward a rack of white pins, lanes either side, the score sheet across the top" width="640">
+<img src="docs/screenshots/bowling.jpg" alt="Bowling: the camera closed in on the rack as the ball meets the pins, red stripes round their necks, the score sheet across the top" width="640">
 
 ### Minigolf
 
