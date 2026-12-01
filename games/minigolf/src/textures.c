@@ -108,17 +108,69 @@ static float chevrons(float u, float v) {
   return band * edge;
 }
 
-/* ── hardwood: grain along u, growth rings, a few knots; oiled ── */
+/* value noise with its own period along each axis (px cells across u, py down v), wrapping */
+static float vnoise2(float x, float y, int px, int py, int seed) {
+  int x0 = (int)floorf(x), y0 = (int)floorf(y);
+  float fx = smooth(x - (float)x0), fy = smooth(y - (float)y0);
+  int a = ((x0 % px) + px) % px, b = ((y0 % py) + py) % py, a1 = (a + 1) % px, b1 = (b + 1) % py;
+  float v00 = rnd(a, b, seed), v10 = rnd(a1, b, seed), v01 = rnd(a, b1, seed), v11 = rnd(a1, b1, seed);
+  float top = v00 + (v10 - v00) * fx, bot = v01 + (v11 - v01) * fx;
+  return top + (bot - top) * fy;
+}
+static float sstep(float a, float b, float x) { float t = fminf(1, fmaxf(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+/* ── oiled hardwood, the long faces: the map is 800 cart px along the grain (u) by 200 across (v), so a growth ring
+ * is about 3 px (6 mm) wide as in a real sleeper. Rings wander slowly along the length, each a pale earlywood band
+ * and a darker, harder latewood edge; open pores run as fine dark streaks along the grain; the colour drifts board
+ * by board; the oil leaves it a satin sheen, duller in the pores. Periodic both ways. */
 static void timber(canvas *c) {
   for (int y = 0; y < c->h; y++)
     for (int x = 0; x < c->w; x++) {
       float u = (float)x / c->w, v = (float)y / c->h;
-      float warp = fbm(u * 0.25f, v, 2, 3, 41) * 3.0f;
-      float ring = sinf((v * 9.0f + warp) * 2 * PI);
-      float streak = fbm(u, v * 0.0625f * 16, 1, 1, 0) * 0 + rnd(0, y, 43) * 0.5f + fbm(u * 0.5f, v, 1, 4, 47) * 0.5f;
-      float fine = rnd(x / 6, y, 45);
-      float k = 0.72f + 0.12f * ring + 0.14f * (streak - 0.5f) + 0.05f * (fine - 0.5f);
-      put(c, x, y, 0.46f * k, 0.27f * k, 0.14f * k, ring * 0.3f + fine * 0.4f, 0.42f + 0.12f * fine + 0.06f * (1 - ring));
+      /* the rings: 64 across the map, bent by slow waves along the length and a little faster wobble */
+      float bend = 4.5f * vnoise2(u * 3, v * 2, 3, 2, 41) + 1.8f * vnoise2(u * 7, v * 5, 7, 5, 42) + 0.35f * vnoise2(u * 20, v * 24, 20, 24, 43);
+      float r = v * 64.0f + bend;
+      float t = r - floorf(r);
+      float late = sstep(0.58f, 0.74f, t) * (1 - sstep(0.90f, 1.0f, t));
+      /* pores: short dark dashes along u */
+      float pore = vnoise2(u * 90, v * 520, 90, 520, 44);
+      pore = sstep(0.70f, 0.86f, pore);
+      /* fine figure along the grain, and the board's tone */
+      float fig = vnoise2(u * 30, v * 160, 30, 160, 45);
+      float tone = vnoise2(u * 2, v * 3, 2, 3, 46) * 0.6f + vnoise2(u * 5, v * 6, 5, 6, 47) * 0.4f;
+      float k = 0.88f + 0.22f * (tone - 0.5f) + 0.06f * (fig - 0.5f);
+      float er = 0.60f, eg = 0.37f, eb = 0.20f; /* earlywood: warm honey brown */
+      float lr = 0.47f, lg = 0.27f, lb = 0.135f; /* latewood */
+      float rr = (er + (lr - er) * late) * k, gg = (eg + (lg - eg) * late) * k, bb = (eb + (lb - eb) * late) * k;
+      float pd = 1 - 0.35f * pore;
+      put(c, x, y, rr * pd, gg * pd, bb * pd, late * 0.55f - pore * 0.35f + fig * 0.08f, 0.40f + 0.10f * (1 - late) + 0.25f * pore);
+    }
+}
+
+/* ── the sawn end of a sleeper: rings round a pith below the map (arcs across the face), darker than the long faces
+ * (end grain drinks the oil), radial checks from the heart, rougher. Not periodic: each end shows a part of it. */
+static void endgrain(canvas *c) {
+  for (int y = 0; y < c->h; y++)
+    for (int x = 0; x < c->w; x++) {
+      float u = (float)x / c->w, v = (float)y / c->h;
+      float dx = u - 0.45f, dy = v - 1.55f; /* the pith, below the face */
+      float d = sqrtf(dx * dx + dy * dy), ang = atan2f(dy, dx);
+      float r = d * 52.0f + 0.9f * fbm(u, v, 4, 3, 151) + 0.25f * sinf(ang * 9 + d * 4);
+      float t = r - floorf(r);
+      float late = sstep(0.62f, 0.76f, t) * (1 - sstep(0.92f, 1.0f, t));
+      /* checks: a few radial cracks, open toward the outside */
+      float check = 0;
+      for (int k = 0; k < 3; k++) {
+        float ca = -PI * 0.5f + (rnd(k, 0, 153) - 0.5f) * 1.1f;
+        float da = fabsf(remainderf(ang - ca, 2 * PI)) * d * c->w;
+        float w = 0.6f + 1.6f * sstep(1.0f, 1.6f, d);
+        check = fmaxf(check, 1 - sstep(w * 0.4f, w, da));
+      }
+      float pore = rnd(x, y, 155) > 0.86f ? 1.0f : 0.0f;
+      float k = 0.90f + 0.10f * (fbm(u, v, 3, 3, 157) - 0.5f);
+      float rr = (0.58f - 0.14f * late) * k, gg = (0.35f - 0.09f * late) * k, bb = (0.19f - 0.05f * late) * k;
+      float dark = 1 - 0.6f * check - 0.18f * pore;
+      put(c, x, y, rr * dark, gg * dark, bb * dark, late * 0.4f - check * 1.2f - pore * 0.2f, 0.72f + 0.12f * late + 0.1f * check);
     }
 }
 
@@ -222,6 +274,96 @@ static void leaf(canvas *c) {
     }
 }
 
+/* ── a box sprig for a leaf card: a twig up the middle (from the bottom edge, v = 1, to near the top) with pairs of
+ * small oval leaves along it, every other pair turned toward the eye (shorter, wider), a little cluster at the tip.
+ * Leaves are dark glossy green, the young ones at the tip lighter; each is domed with a faint midrib. Alpha is the
+ * leaf's coverage with a soft edge; outside the leaves the colour is the leaves' average so mip levels never darken
+ * the cut-out's rim. Not periodic (clamped). */
+typedef struct { float x, y, a, l, w, tone, young; } sleaf;
+static t3_texture *rgba_tex(int w, int h, const uint8_t *px, bool srgb) {
+  t3_texture *t = tex(w, h, px, srgb);
+  t->wrap_s = t->wrap_t = T3_CLAMP_TO_EDGE;
+  return t;
+}
+static mg_surface sprig(int n) {
+  sleaf L[40];
+  int nl = 0;
+  const float tx = 0.5f;
+  /* pairs along the twig: t from base to tip */
+  const float ts[8] = { 0.22f, 0.32f, 0.41f, 0.50f, 0.58f, 0.66f, 0.73f, 0.80f };
+  for (int i = 0; i < 8; i++) {
+    float t = ts[i], y = 1.0f - t * 0.92f, x = tx + 0.03f * sinf(t * 5.0f);
+    bool face = i % 2 == 1; /* this pair turned toward the eye: foreshortened along its length */
+    float len = (0.15f - 0.04f * t) * (face ? 0.72f : 1.0f), wid = (0.068f - 0.015f * t) * (face ? 1.15f : 1.0f);
+    for (int sd = -1; sd <= 1; sd += 2) {
+      float ang = -PI * 0.5f + (float)sd * (0.95f + 0.25f * rnd(i, sd + 2, 161)); /* up the twig, out to the side */
+      float cx = x + cosf(ang) * len * 0.85f, cy = y + sinf(ang) * len * 0.85f;
+      L[nl++] = (sleaf){ cx, cy, ang, len, wid, rnd(i, sd + 5, 163), t };
+    }
+  }
+  /* the tip: three young leaves */
+  for (int k = -1; k <= 1; k++) {
+    float ang = -PI * 0.5f + (float)k * 0.45f, len = 0.10f;
+    L[nl++] = (sleaf){ tx + cosf(ang) * len * 0.8f + 0.02f, 0.10f + 0.06f + sinf(ang) * len * 0.8f, ang, len, 0.045f, rnd(k + 9, 1, 165), 1.0f };
+  }
+  canvas c = cv_new(n, n);
+  float sum[3] = { 0 }, cnt = 0;
+  float *alpha = calloc((size_t)n * n, sizeof(float));
+  if (!alpha) abort();
+  for (int y = 0; y < n; y++)
+    for (int x = 0; x < n; x++) {
+      float u = ((float)x + 0.5f) / n, v = ((float)y + 0.5f) / n;
+      float r = 0.20f, g = 0.30f, b = 0.10f, h = 0, a = 0, rough = 0.55f;
+      /* the twig */
+      float twx = tx + 0.03f * sinf((1.0f - v) / 0.92f * 5.0f), dt = fabsf(u - twx);
+      if (v > 0.12f && dt < 0.012f) {
+        float k = 1 - dt / 0.012f;
+        r = 0.30f, g = 0.24f, b = 0.13f, h = 0.3f * k, a = fminf(1, k * 3.0f), rough = 0.7f;
+      }
+      /* the leaves, later ones over earlier */
+      for (int i = 0; i < nl; i++) {
+        const sleaf *l = &L[i];
+        float dx = u - l->x, dy = v - l->y;
+        float ex = dx * cosf(l->a) + dy * sinf(l->a), ey = -dx * sinf(l->a) + dy * cosf(l->a);
+        /* an oval a little narrower toward its tip, a notch-free rounded end (box leaves are blunt) */
+        float wl = l->w * (1.0f - 0.18f * (ex / l->l));
+        float d = (ex / l->l) * (ex / l->l) + (ey / wl) * (ey / wl);
+        if (d >= 1.0f) continue;
+        float edge = (1 - sqrtf(d)) * l->w * n * 0.9f; /* texels in from the edge */
+        float cov = fminf(1, edge);
+        float dome = sqrtf(1 - d);
+        float rib = expf(-(ey / wl) * (ey / wl) * 60.0f) * (fabsf(ex) < l->l * 0.85f ? 1.0f : 0.0f);
+        float lr = 0.08f + 0.05f * l->tone, lg = 0.19f + 0.07f * l->tone, lb = 0.05f + 0.02f * l->tone;
+        float yg = sstep(0.70f, 1.0f, l->young);
+        lr += (0.22f - lr) * yg * 0.6f, lg += (0.33f - lg) * yg * 0.6f, lb += (0.08f - lb) * yg * 0.6f;
+        float shade = 0.80f + 0.25f * dome + 0.10f * rib + 0.10f * (-ey / wl) * 0.5f;
+        float nr = lr * shade, ng = lg * shade, nb = lb * shade;
+        r = r + (nr - r) * cov, g = g + (ng - g) * cov, b = b + (nb - b) * cov;
+        h = h + (dome * 0.8f - rib * 0.25f + 0.5f - h) * cov;
+        rough = rough + ((0.55f + 0.15f * (1 - dome)) - rough) * cov;
+        a = fmaxf(a, cov);
+      }
+      if (a > 0.5f) sum[0] += r, sum[1] += g, sum[2] += b, cnt++;
+      size_t i = (size_t)y * n + x;
+      alpha[i] = a, c.hgt[i] = h;
+      c.alb[i * 4] = u8(r), c.alb[i * 4 + 1] = u8(g), c.alb[i * 4 + 2] = u8(b);
+      c.rgh[i * 4] = 0, c.rgh[i * 4 + 1] = u8(rough), c.rgh[i * 4 + 2] = 0, c.rgh[i * 4 + 3] = 255;
+    }
+  /* outside the leaves: their average colour, alpha 0 */
+  for (int i = 0; i < n * n; i++) {
+    if (alpha[i] <= 0) {
+      c.alb[i * 4] = u8(sum[0] / cnt), c.alb[i * 4 + 1] = u8(sum[1] / cnt), c.alb[i * 4 + 2] = u8(sum[2] / cnt);
+      c.hgt[i] = 0.5f;
+    }
+    c.alb[i * 4 + 3] = u8(alpha[i]);
+  }
+  free(alpha);
+  mg_surface s = { rgba_tex(n, n, c.alb, true), normals_of(&c, 2.2f), rgba_tex(n, n, c.rgh, false) };
+  s.normal->wrap_s = s.normal->wrap_t = T3_CLAMP_TO_EDGE;
+  cv_free(&c);
+  return s;
+}
+
 /* ── the pond bed: pebbles (cells) in dark silt ── */
 static void pebble(canvas *c) {
   const int cells = 14;
@@ -315,7 +457,8 @@ void mg_textures_build(mg_textures *t) {
   canvas c;
   c = cv_new(512, 512), carpet(&c, 0.16f, 0.42f, 0.13f, 3, NULL), t->turf = finish(&c, 1.4f);
   c = cv_new(512, 512), carpet(&c, 0.16f, 0.42f, 0.13f, 3, chevrons), t->chevron = finish(&c, 1.4f);
-  c = cv_new(512, 256), timber(&c), t->timber = finish(&c, 1.0f);
+  c = cv_new(2048, 512), timber(&c), t->timber = finish(&c, 0.35f);
+  c = cv_new(512, 512), endgrain(&c), t->endgrain = finish(&c, 1.6f);
   c = cv_new(512, 512), stone(&c, false), t->stone = finish(&c, 2.2f);
   c = cv_new(512, 512), stone(&c, true), t->paving = finish(&c, 2.0f);
   c = cv_new(256, 256), sand(&c), t->sand = finish(&c, 1.2f);
@@ -323,6 +466,7 @@ void mg_textures_build(mg_textures *t) {
   c = cv_new(256, 256), soil(&c), t->soil = finish(&c, 2.0f);
   c = cv_new(512, 512), lawn(&c), t->lawn = finish(&c, 1.6f);
   c = cv_new(256, 256), leaf(&c), t->leaf = finish(&c, 3.0f);
+  t->sprig = sprig(512);
   c = cv_new(256, 256), pebble(&c), t->pebble = finish(&c, 3.0f);
   t->ripple = ripples(256);
   t->ball.normal = dimples(1024, 512);

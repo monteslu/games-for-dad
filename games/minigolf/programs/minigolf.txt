@@ -44,3 +44,15 @@ standard+instbig+shadow+senv+l1100+s100+xplain
 standard+shadow+senv+ds+l1100+s100
 # closure (tools/programs.mjs): 1 state(s), the surveyed materials in the environments surveyed for their class
 standard+shadow+senv+ds+l1100+s100+xplain
+# surveyed (tools/programs.mjs): 3 state(s) the runs drew
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_plain
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_skinshade
+# closure (tools/programs.mjs): 1 state(s), the surveyed materials in the environments surveyed for their class
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_plain_skinshade
+# surveyed (tools/programs.mjs): 3 state(s) the runs drew
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_plain
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_skinshade
+# closure (tools/programs.mjs): 1 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_plain_skinshade

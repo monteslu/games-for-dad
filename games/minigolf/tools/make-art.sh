@@ -15,8 +15,9 @@ if [ "${1:-}" != --compose-only ]; then
   $SHOT "$CART" 150 "$OUT/play-1.png" MINIGOLF_HOLE=14      # ponds with stone copings, the bunker
   $SHOT "$CART" 150 "$OUT/play-2.png" MINIGOLF_HOLE=22      # the garden maze of raised beds
   $SHOT "$CART" 150 "$OUT/play-3.png" MINIGOLF_HOLE=20      # sand and the push zones
-  $SHOT "$CART" 150 "$OUT/key-0.png" --size 3840x2160 MINIGOLF_HOLE=18 MINIGOLF_NO_HUD=1
-  $SHOT "$CART" 150 "$OUT/key-1.png" --size 3840x2160 MINIGOLF_HOLE=3 MINIGOLF_NO_HUD=1
+  # the cover: low and close at hole 14's cup, the ball at rest beside it (MINIGOLF_BALL), the flag, the lily pond and
+  # the planter of flowers behind, the hedge on the horizon
+  $SHOT "$CART" 60 "$OUT/key-0.png" --size 3840x2160 MINIGOLF_HOLE=14 MINIGOLF_NO_HUD=1 MINIGOLF_BALL=1355,610 MINIGOLF_LOWCAM=1660,1000,260,1300,470,90
   # the icon: hole 1's cup and flag from low across the carpet
   $SHOT "$CART" 40 "$OUT/icon-0.png" --size 2160x2160 MINIGOLF_NO_HUD=1 MINIGOLF_LOWCAM=1250,860,150,1548,690,85
 fi
@@ -30,10 +31,12 @@ convert -size 2600x720 xc:none -font "$FONT" -pointsize 400 -gravity center \
   -fill "#fbf7e8" -stroke "#fbf7e8" -strokewidth 4 -annotate +0+0 MINIGOLF \
   -trim +repage -bordercolor none -border 24 "$ART/logo.png"
 for i in 0 1 2 3; do convert "$OUT/play-$i.png" -resize 1920x1080! -quality 90 "$ART/shot-$((i + 1)).jpg"; done
-convert "$OUT/key-0.png" -gravity center -crop 1440x2160+0+0 +repage -resize 1200x1800! -quality 92 "$ART/cover.jpg"
+# a touch warmer than the frame (late afternoon), cut to the cover's 2:3 round the cup and flag
+convert "$OUT/key-0.png" -gravity center -crop 1440x2160+0+0 +repage -resize 1200x1800! \
+  -channel R -evaluate multiply 1.05 -channel B -evaluate multiply 0.93 +channel -quality 92 "$ART/cover.jpg"
 "$ROOT/scripts/cover-name.sh" "$ART/cover.jpg" "$ART/logo.png"
-convert "$OUT/key-1.png" -resize 1920x1080! -brightness-contrast -20x-5 -quality 90 "$ART/background.jpg"
-convert "$OUT/key-1.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "rgba(0,0,0,0.55)" -draw "rectangle 0,380 1920,700" \
+convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -20x-5 -quality 90 "$ART/background.jpg"
+convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "rgba(0,0,0,0.55)" -draw "rectangle 0,380 1920,700" \
   \( "$ART/logo.png" -resize 1400x \) -gravity center -composite -quality 92 "$ART/title.jpg"
 # the icon: the cup and its flag, close
 convert "$OUT/icon-0.png" -crop 1215x1215+500+0 +repage -resize 512x512! "$ART/icon.png" # the frame is 16:9: the square round the pin

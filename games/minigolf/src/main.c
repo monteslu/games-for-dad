@@ -131,7 +131,9 @@ static void probe_update(void) {
     t = p.shade_y, p.shade_y = p.lit_y, p.lit_y = t;
   }
   float dfx = p.front_x - p.cx, dfz = p.front_y - p.cy, reach = sqrtf(dfx * dfx + dfz * dfz);
-  t3_vec3 eye = mg_world(p.cx + px * (reach + 170), p.cy + pz * (reach + 170), gh + 60), at = mg_world(p.cx, p.cy, gh + 10);
+  /* a planter stands among the rails: its camera looks over them (60 px up it would stand in the rail between) */
+  float lift = type == 2 ? 105.0f : 60.0f;
+  t3_vec3 eye = mg_world(p.cx + px * (reach + 170), p.cy + pz * (reach + 170), gh + lift), at = mg_world(p.cx, p.cy, gh + 10);
   cw_node3d_set_position(G.camera, eye);
   cw_node3d_look_at(G.camera, at, (t3_vec3){ 0, 1, 0 });
   /* the camera-facing samples sit 8 px in from the front corner, on the face rather than its silhouette */
@@ -369,6 +371,7 @@ static void bot_filter(cw_raw_input *in, uint64_t frame, void *u) {
   in->mouse_buttons &= ~1u, in->mouse_pressed &= ~1u;
   if (!G.built || !G.in_match || cw_shell_screen_now() != CW_SHELL_PLAY) return;
   if (cw_debug_paused() && !cw_debug_steps_left()) return;
+  if (getenv("MINIGOLF_BALL")) return; /* an art pose: the ball stays where it was put */
   golf_state st = golf_sim_state(G.sim);
   if (st == GS_DONE) { /* round over: putt to go again */
     static int wait;
@@ -516,6 +519,12 @@ static void fixed_update(void *u, double dt) {
     new_hole_view();
   }
   G.test_hole = 0;
+  /* MINIGOLF_BALL="x,y" (the art script's hero shots): the ball put down at rest there once the hole is up, the
+   * putter and guide hidden, the bot idle */
+  const char *bp = getenv("MINIGOLF_BALL");
+  float bxy[2];
+  if (bp && G.built && G.in_match && sscanf(bp, "%f,%f", &bxy[0], &bxy[1]) == 2)
+    golf_sim_test_place(G.sim, bxy[0], bxy[1], golf_sim_spinner_angle(G.sim)); /* every frame: it stays put */
   if (!G.in_match) {
     mg_fx_update(step);
     publish();
@@ -593,7 +602,7 @@ static void pose(void) {
   p.spinner_angle = golf_sim_spinner_angle(G.sim);
   p.time = G.time;
   golf_state st = golf_sim_state(G.sim);
-  p.aim_on = G.in_match && st == GS_AIM && G.swing == 0 && cw_shell_screen_now() == CW_SHELL_PLAY;
+  p.aim_on = G.in_match && st == GS_AIM && G.swing == 0 && cw_shell_screen_now() == CW_SHELL_PLAY && !getenv("MINIGOLF_BALL");
   p.aim_angle = G.aim, p.aim_pull = G.pull;
   p.swing = G.swing;
   p.sink = (st == GS_SUNK || st == GS_DONE) ? fmaxf(G.sink, 0.001f) : 0;

@@ -16,6 +16,8 @@
 
 #include "cartwheel/foliage.h"
 #include "geom.h"
+#include "plants.h"
+#include "cartwheel/skin_shading.h"
 #include "sim_internal.h"
 
 #define PI 3.14159265358979f
@@ -24,7 +26,7 @@
 #define COP_IN 12.0f   /* and ends this far inside it, where the water starts */
 #define COP_H 1.6f     /* the coping's height over the carpet */
 #define WATER_Y -9.0f
-#define BED_Y -38.0f
+#define BED_Y -26.0f /* the pond bed: shallow, so the low sun lights most of it through the water */
 #define SAND_Y -1.4f
 #define CHAMFER 3.0f
 /* px every fixture reaches below the surface it stands on: no seam of light under a wall. MINIGOLF_OLD_FIXTURES=1
@@ -47,8 +49,9 @@ static struct {
   t3_object *root, *hole;
   const mg_textures *tx;
   t3_material *turf, *push, *timber, *stone, *coping, *sand, *soil, *water, *bed, *ball_mat, *liner, *cupdark, *pole,
-      *brass, *leaf, *mound, *flowers[4], *tee, *steel, *face, *chrome, *grip, *dot, *lily, *flag, *lawn[2], *grass, *kerb;
-  t3_geometry *g_grass, *g_box, *g_mound, *g_flower[4], *g_dot, *g_lily;
+      *brass, *leaf, *mound, *flowers[4], *tee, *steel, *face, *chrome, *grip, *dot, *lily, *flag, *lawn[2], *grass, *kerb,
+      *boxcard, *moundcard, *endgrain, *wear;
+  t3_geometry *g_grass, *g_box, *g_box_core, *g_mound, *g_mound_core, *g_flower[4], *g_dot, *g_lily, *g_hedge, *g_hedge_core;
   int hole_n;
   golf_frame f;
   int nx, ny;
@@ -68,7 +71,7 @@ static struct {
   int nplants, cap_plants;
 } C;
 
-enum { P_BOX, P_MOUND, P_FLOWER0, P_LILY = P_FLOWER0 + 4, P_GRASS, P_KINDS };
+enum { P_BOX, P_MOUND, P_FLOWER0, P_LILY = P_FLOWER0 + 4, P_GRASS, P_HEDGE, P_KINDS };
 
 /* ── small helpers ──────────────────────────────────────────────────── */
 
@@ -518,12 +521,16 @@ static void plant_bed(const float *q, int n, float h, int seed) {
 
 /* the fixtures (walls, beds, planters, pegs, the spinning gate, the plinth, the kerbs): each one's vertices in the
  * mesh it was merged into, so the grounding check reads its bottom from what draws */
-enum { FX_SLEEPER, FX_BED, FX_PLANTER, FX_PEG, FX_SPINNER, FX_PLINTH, FX_KERB, FX_TYPES };
-typedef struct { int type; const mg_mb *mb; t3_mesh *mesh; int v0, v1; } fixture;
+enum { FX_SLEEPER, FX_BED, FX_PLANTER, FX_PEG, FX_SPINNER, FX_PLINTH, FX_KERB, FX_PART, FX_TYPES };
+/* FX_PART: a piece of another fixture drawn in another mesh (a sleeper's sawn ends and worn arrises); parent names it */
+typedef struct { int type; const mg_mb *mb; t3_mesh *mesh; int v0, v1, parent; } fixture;
 static struct { fixture f[512]; int n; } FXS;
 static int fixture_begin(const mg_mb *mb) { return mb->nv; }
 static void fixture_end(int type, const mg_mb *mb, int v0) {
-  if (FXS.n < 512 && mb->nv > v0) FXS.f[FXS.n++] = (fixture){ type, mb, NULL, v0, mb->nv };
+  if (FXS.n < 512 && mb->nv > v0) FXS.f[FXS.n++] = (fixture){ type, mb, NULL, v0, mb->nv, -1 };
+}
+static void fixture_part(const mg_mb *mb, int v0, int parent) {
+  if (FXS.n < 512 && mb->nv > v0 && parent >= 0) FXS.f[FXS.n++] = (fixture){ FX_PART, mb, NULL, v0, mb->nv, parent };
 }
 /* a fixture mesh: not ground (nothing stands on it), its fixtures told which mesh they are in */
 static t3_mesh *fmesh(mg_mb *m, t3_material *mat, t3_object *parent, bool cast, bool receive) {
@@ -557,7 +564,76 @@ static void plant_shut(void) {
 
 /* ── one wall ──────────────────────────────────────────────────────── */
 
-typedef struct { mg_mb timber, stone, coping, soil, brass; } wall_mbs;
+typedef struct { mg_mb timber, endg, wear, stone, coping, soil, brass; } wall_mbs;
+
+/* ── a timber sleeper ──────────────────────────────────────────────────
+ * Polygon p (cart px) from h0 to h1: its long faces and top in tm with the grain along each face at real scale (the
+ * timber map is 800 px along by 200 across; each sleeper starts at its own place in it, so no two show the same
+ * figure), its short faces (sawn ends, no longer than the sleeper is thick) in em on the end-grain map, the top's edges
+ * cut by the chamfer in wm, the worn arrises (a bevel on the vertical corners too is here, off: at a corner it split
+ * the shadow check's foot sample between the long face and the darker end). em and wm may be tm
+ * (the spinning gate: one mesh). Returns nothing; the caller registers tm's range as the fixture. */
+#define BEVEL 1.6f
+static int sleeper(mg_mb *tm, mg_mb *em, mg_mb *wm, const float *p, int n, float h0, float h1, float thick, int seed) {
+  float pb[512];
+  signed char kind[256]; /* each edge of pb: 0 long, 1 end, 2 bevel */
+  int nb = 0;
+  bool bev = false; /* vertical arrises left sharp: the chamfer along the top carries the wear */
+  float endlen = fminf(thick, 60.0f) * 1.15f;
+  for (int i = 0; i < n; i++) {
+    int j = (i + 1) % n, h = (i + n - 1) % n;
+    float ex = p[2 * j] - p[2 * i], ey = p[2 * j + 1] - p[2 * i + 1], l = hypotf(ex, ey);
+    if (bev) {
+      float px = p[2 * i] - p[2 * h], py = p[2 * i + 1] - p[2 * h + 1], pl = hypotf(px, py);
+      float bp = fminf(BEVEL, pl * 0.2f), bn = fminf(BEVEL, l * 0.2f);
+      pb[2 * nb] = p[2 * i] - px / fmaxf(pl, 1e-3f) * bp, pb[2 * nb + 1] = p[2 * i + 1] - py / fmaxf(pl, 1e-3f) * bp, kind[nb++] = 2;
+      pb[2 * nb] = p[2 * i] + ex / fmaxf(l, 1e-3f) * bn, pb[2 * nb + 1] = p[2 * i + 1] + ey / fmaxf(l, 1e-3f) * bn;
+      kind[nb++] = l <= endlen ? 1 : 0;
+    } else {
+      pb[2 * nb] = p[2 * i], pb[2 * nb + 1] = p[2 * i + 1], kind[nb++] = 0;
+    }
+  }
+  float s = poly_area(pb, nb) > 0 ? 1.0f : -1.0f;
+  float q[512];
+  inset(pb, nb, CHAMFER, q);
+  float ou = hrnd(seed, 1, 201), ov = hrnd(seed, 2, 203), oe = hrnd(seed, 3, 205) * 0.3f, run = 0;
+  float dx = 1, dy = 0, best = 0;
+  for (int i = 0; i < nb; i++) {
+    int j = (i + 1) % nb;
+    float ex = pb[2 * j] - pb[2 * i], ey = pb[2 * j + 1] - pb[2 * i + 1], l = hypotf(ex, ey);
+    if (l > best) best = l, dx = ex / l, dy = ey / l;
+    if (l < 1e-3f) continue;
+    float nx = s * ey / l, ny = -s * ex / l;
+    float a[3] = { pb[2 * i], pb[2 * i + 1], h1 - CHAMFER }, b[3] = { pb[2 * j], pb[2 * j + 1], h1 - CHAMFER };
+    float c[3] = { pb[2 * j], pb[2 * j + 1], h0 }, d[3] = { pb[2 * i], pb[2 * i + 1], h0 };
+    float u0 = ou + run / 800, u1 = ou + (run + l) / 800, vt = ov + (h1 - CHAMFER - h0) / 200, vb = ov;
+    mg_mb *m = kind[i] == 1 ? em : kind[i] == 2 ? wm : tm;
+    if (kind[i] == 1 && em != tm) {
+      float e0 = 0.25f + oe, e1 = e0 + l / 160;
+      float uv[8] = { e0, 0.12f + (h1 - CHAMFER - h0) / 160, e1, 0.12f + (h1 - CHAMFER - h0) / 160, e1, 0.12f, e0, 0.12f };
+      quad(m, a, b, c, d, nx, 0, ny, uv);
+    } else {
+      float uv[8] = { u0, vt, u1, vt, u1, vb, u0, vb };
+      quad(m, a, b, c, d, nx, 0, ny, uv);
+    }
+    /* the chamfer: worn paler than the faces */
+    float e[3] = { q[2 * i], q[2 * i + 1], h1 }, f[3] = { q[2 * j], q[2 * j + 1], h1 };
+    float cuv[8] = { u0, vt, u1, vt, u1, vt + CHAMFER * 1.4f / 200, u0, vt + CHAMFER * 1.4f / 200 };
+    float k = 0.7071f;
+    quad(wm, a, b, f, e, nx * k, k, ny * k, cuv);
+    run += l;
+  }
+  int tris[256 * 3];
+  int nt = golf_triangulate(pb, nb, tris);
+  int base = tm->nv;
+  float tu = hrnd(seed, 4, 207), tv = hrnd(seed, 5, 209);
+  for (int i = 0; i < nb; i++) {
+    float u = tu + (q[2 * i] * dx + q[2 * i + 1] * dy) / 800, v = tv + (-q[2 * i] * dy + q[2 * i + 1] * dx) / 200;
+    vtx(tm, q[2 * i], q[2 * i + 1], h1, 0, 1, 0, u, v);
+  }
+  for (int t = 0; t < nt; t++) tri_facing(tm, base + tris[t * 3], base + tris[t * 3 + 1], base + tris[t * 3 + 2], 0, 1, 0);
+  return nb;
+}
 
 static void circle_pts(float cx, float cy, float r, int segs, float *out) {
   for (int i = 0; i < segs; i++) {
@@ -626,9 +702,11 @@ static void build_wall(wall_mbs *w, const golf_entity *e, int idx) {
     if (sd_role(C.hole_n, GE_WATER, qx, qy) < COP_OUT) base = BED_Y;
   }
   if (thick <= 100) { /* a timber sleeper */
-    int fv = fixture_begin(&w->timber);
-    prism(&w->timber, &w->timber, pts, n, base, GOLF_WALL_H, CHAMFER, 150);
+    int fv = fixture_begin(&w->timber), ev = fixture_begin(&w->endg), wv = fixture_begin(&w->wear);
+    sleeper(&w->timber, &w->endg, &w->wear, pts, n, base, GOLF_WALL_H, thick, C.hole_n * 97 + idx);
     fixture_end(FX_SLEEPER, &w->timber, fv);
+    int parent = FXS.n - 1;
+    fixture_part(&w->endg, ev, parent), fixture_part(&w->wear, wv, parent);
     return;
   }
   /* a raised stone bed: stone sides, a coping round the top, soil inside, planted */
@@ -675,111 +753,26 @@ static void push_zone(mg_mb *m, const golf_entity *e) {
 
 /* ── shared geometries (made once) ─────────────────────────────────── */
 
-/* a lumpy ball of small leaves: an icosphere pushed in and out by noise, radius 1 m (scaled per plant), its foot at 0 */
-static t3_geometry *box_geometry(void) {
-  t3_geometry *g = t3_icosahedron_geometry_new(1.0f, 3);
-  t3_attribute *p = g->attributes[T3_ATTR_POSITION], *nr = g->attributes[T3_ATTR_NORMAL];
-  float *v = t3_attribute_f32(p), *nv = nr ? t3_attribute_f32(nr) : NULL;
-  for (int i = 0; i < p->count; i++) {
-    float x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
-    /* the sphere's own normal: a smooth ball of leaves (the bumps come from the leaf normal map) */
-    if (nv) { float l = sqrtf(x * x + y * y + z * z); nv[i * 3] = x / l, nv[i * 3 + 1] = y / l, nv[i * 3 + 2] = z / l; }
-    float k = 1.0f + 0.07f * sinf(x * 9 + y * 4) * sinf(z * 8 - y * 5) + 0.05f * sinf(x * 17 + z * 13);
-    v[i * 3] = x * k, v[i * 3 + 1] = y * k * 0.86f + 0.80f, v[i * 3 + 2] = z * k;
-  }
-  if (!nv) t3_geometry_compute_vertex_normals(g);
-  t3_geometry_compute_bounding_sphere(g);
-  t3_geometry_compute_bounding_box(g);
-  return g;
-}
-
-/* a low mound of groundcover leaves, radius 1 m */
-static t3_geometry *mound_geometry(void) {
-  t3_geometry *g = t3_sphere_geometry_new_ex(1.0f, 16, 8, 0, 2 * PI, 0, PI * 0.5f);
-  t3_attribute *p = g->attributes[T3_ATTR_POSITION];
-  float *v = t3_attribute_f32(p);
-  for (int i = 0; i < p->count; i++) {
-    float x = v[i * 3], z = v[i * 3 + 2];
-    float k = 1.0f + 0.12f * sinf(x * 7 + z * 3) * sinf(z * 6 - x * 4);
-    v[i * 3] *= k, v[i * 3 + 1] *= 0.55f * k, v[i * 3 + 2] *= k;
-  }
-  t3_geometry_compute_vertex_normals(g);
-  t3_geometry_compute_bounding_sphere(g);
-  t3_geometry_compute_bounding_box(g);
-  return g;
-}
-
-/* a clump of five flowers on stems (metres, foot at 0): green stems and leaves, the heads in `col` (vertex colours) */
-static t3_geometry *flower_geometry(float r, float g, float b, int seed) {
-  enum { MAXV = 4096 };
-  float *pos = malloc(sizeof(float) * 3 * MAXV), *nrm = malloc(sizeof(float) * 3 * MAXV), *colr = malloc(sizeof(float) * 3 * MAXV);
-  uint32_t *idx = malloc(sizeof(uint32_t) * MAXV * 3);
-  if (!pos || !nrm || !colr || !idx) abort();
-  int nv = 0, ni = 0;
-#define FV(px, py, pz, qx, qy, qz, cr, cg, cb) \
-  (pos[nv * 3] = (px), pos[nv * 3 + 1] = (py), pos[nv * 3 + 2] = (pz), nrm[nv * 3] = (qx), nrm[nv * 3 + 1] = (qy), nrm[nv * 3 + 2] = (qz), \
-   colr[nv * 3] = (cr), colr[nv * 3 + 1] = (cg), colr[nv * 3 + 2] = (cb), nv++)
-  const float S = MG_S;
-  for (int f = 0; f < 5; f++) {
-    float a = (float)f * 1.2566f + hrnd(f, seed, 1), d = (f == 0 ? 0 : 5.5f) * S;
-    float bx = cosf(a) * d, bz = sinf(a) * d;
-    float hgt = (24 + 12 * hrnd(f, seed, 2)) * S, lean = 3 * S;
-    float tx = bx + cosf(a) * lean, tz = bz + sinf(a) * lean;
-    /* the stem: a thin four-sided tube */
-    float sw = 0.6f * S;
-    for (int k = 0; k < 4; k++) {
-      float c0 = cosf((float)k * PI * 0.5f), s0 = sinf((float)k * PI * 0.5f), c1 = cosf((float)(k + 1) * PI * 0.5f), s1 = sinf((float)(k + 1) * PI * 0.5f);
-      int i0 = nv;
-      FV(bx + c0 * sw, 0, bz + s0 * sw, c0, 0, s0, 0.16f, 0.32f, 0.10f);
-      FV(bx + c1 * sw, 0, bz + s1 * sw, c1, 0, s1, 0.16f, 0.32f, 0.10f);
-      FV(tx + c1 * sw, hgt, tz + s1 * sw, c1, 0, s1, 0.22f, 0.42f, 0.13f);
-      FV(tx + c0 * sw, hgt, tz + s0 * sw, c0, 0, s0, 0.22f, 0.42f, 0.13f);
-      idx[ni++] = i0, idx[ni++] = i0 + 2, idx[ni++] = i0 + 1, idx[ni++] = i0, idx[ni++] = i0 + 3, idx[ni++] = i0 + 2;
-    }
-    /* the head: six petals round a centre, tipped up a little */
-    float pr = (4.2f + 1.5f * hrnd(f, seed, 3)) * S;
-    int centre = nv;
-    FV(tx, hgt + 0.8f * S, tz, 0, 1, 0, 0.95f, 0.78f, 0.25f);
-    for (int k = 0; k <= 12; k++) {
-      float pa = (float)k / 12 * 2 * PI + a, rr = pr * (k % 2 ? 0.55f : 1.0f);
-      float nx = cosf(pa) * 0.25f, nz = sinf(pa) * 0.25f;
-      FV(tx + cosf(pa) * rr, hgt + 1.6f * S * (k % 2 ? 0.3f : 1.0f), tz + sinf(pa) * rr, nx, 0.97f, nz, r, g, b);
-    }
-    for (int k = 0; k < 12; k++) idx[ni++] = centre, idx[ni++] = centre + 2 + k, idx[ni++] = centre + 1 + k;
-    /* two leaves at the stem's foot */
-    for (int l = 0; l < 2; l++) {
-      float la = a + (l ? 2.4f : -0.9f), ll = 9 * S, lw = 2.2f * S;
-      float ex = cosf(la), ez = sinf(la);
-      int i0 = nv;
-      FV(bx, 1 * S, bz, 0, 1, 0, 0.14f, 0.34f, 0.10f);
-      FV(bx + ex * ll * 0.5f - ez * lw, 4 * S, bz + ez * ll * 0.5f + ex * lw, 0, 1, 0, 0.18f, 0.40f, 0.12f);
-      FV(bx + ex * ll, 2.5f * S, bz + ez * ll, 0, 1, 0, 0.18f, 0.40f, 0.12f);
-      FV(bx + ex * ll * 0.5f + ez * lw, 4 * S, bz + ez * ll * 0.5f - ex * lw, 0, 1, 0, 0.18f, 0.40f, 0.12f);
-      idx[ni++] = i0, idx[ni++] = i0 + 2, idx[ni++] = i0 + 1, idx[ni++] = i0, idx[ni++] = i0 + 3, idx[ni++] = i0 + 2;
-    }
-  }
-#undef FV
-  t3_geometry *geo = t3_geometry_new();
-  t3_geometry_set_attribute(geo, T3_ATTR_POSITION, t3_attribute_new(T3_FLOAT32, pos, nv, 3));
-  t3_geometry_set_attribute(geo, T3_ATTR_NORMAL, t3_attribute_new(T3_FLOAT32, nrm, nv, 3));
-  t3_geometry_set_attribute(geo, T3_ATTR_COLOR, t3_attribute_new(T3_FLOAT32, colr, nv, 3));
-  t3_geometry_set_index(geo, t3_attribute_new(T3_UINT32, idx, ni, 1));
-  t3_geometry_compute_bounding_sphere(geo);
-  t3_geometry_compute_bounding_box(geo);
-  free(pos), free(nrm), free(colr), free(idx);
-  return geo;
-}
-
-/* a lily pad: a disc with its notch, radius 1 m, flat at 0 */
+/* a lily pad: a disc with its notch, radius 1 m, floating: its underside at 0 (the water's surface) and its top a
+ * little above it with a rim between, so the water never draws over the pad (a pad flat on the surface fought it for
+ * depth and showed smeared under the ripples) */
 static t3_geometry *lily_geometry(void) {
   mg_mb m;
   mb_init(&m);
-  int c = mb_vert(&m, 0, 0, 0, 0, 1, 0, 0.5f, 0.5f);
+  const float T = 0.06f;
+  int c = mb_vert(&m, 0, T * 1.3f, 0, 0, 1, 0, 0.5f, 0.5f);
   for (int i = 0; i <= 28; i++) {
     float a = 0.22f + (float)i / 28 * (2 * PI - 0.44f);
-    mb_vert(&m, cosf(a), 0, sinf(a), 0, 1, 0, 0.5f + cosf(a) * 0.5f, 0.5f + sinf(a) * 0.5f);
+    mb_vert(&m, cosf(a), T, sinf(a), 0, 1, 0, 0.5f + cosf(a) * 0.5f, 0.5f + sinf(a) * 0.5f);
   }
   for (int i = 0; i < 28; i++) tri_facing(&m, c, c + 1 + i, c + 2 + i, 0, 1, 0);
+  for (int i = 0; i < 28; i++) {
+    float a0 = 0.22f + (float)i / 28 * (2 * PI - 0.44f), a1 = 0.22f + (float)(i + 1) / 28 * (2 * PI - 0.44f), am = (a0 + a1) * 0.5f;
+    float p0[3] = { cosf(a0), T, sinf(a0) }, p1[3] = { cosf(a1), T, sinf(a1) }, p2[3] = { cosf(a1), 0, sinf(a1) }, p3[3] = { cosf(a0), 0, sinf(a0) };
+    int v0 = mb_vert(&m, p0[0], p0[1], p0[2], cosf(a0), 0, sinf(a0), 0, 0), v1 = mb_vert(&m, p1[0], p1[1], p1[2], cosf(a1), 0, sinf(a1), 0, 0);
+    int v2 = mb_vert(&m, p2[0], p2[1], p2[2], cosf(a1), 0, sinf(a1), 0, 0), v3 = mb_vert(&m, p3[0], p3[1], p3[2], cosf(a0), 0, sinf(a0), 0, 0);
+    tri_facing(&m, v0, v1, v2, cosf(am), 0, sinf(am)), tri_facing(&m, v0, v2, v3, cosf(am), 0, sinf(am));
+  }
   t3_geometry *g = mb_geometry(&m);
   mb_free(&m);
   return g;
@@ -909,7 +902,7 @@ static bool ground_at(float x, float z, float *y) {
 }
 
 /* the instanced props of the hole being shown, for the grounding check */
-#define MAX_PROP_MESHES (P_KINDS + 1)
+#define MAX_PROP_MESHES (2 * P_KINDS + 1)
 static struct { t3_instanced_mesh *im[MAX_PROP_MESHES]; int kind[MAX_PROP_MESHES]; int n; t3_mesh *tee; } PR;
 static mg_grounding GRD;
 
@@ -956,9 +949,14 @@ static void build_garden(void) {
     float a[3] = { q[0], q[1], LAWN_Y + 4 }, b[3] = { q[2], q[3], LAWN_Y + 4 }, c[3] = { q[4], q[5], LAWN_Y + 4 }, d[3] = { q[6], q[7], LAWN_Y + 4 };
     float uv[8] = { q[0] / 80, q[1] / 80, q[2] / 80, q[3] / 80, q[4] / 80, q[5] / 80, q[6] / 80, q[7] / 80 };
     quad(&soil, a, b, c, d, 0, 1, 0, uv);
-    float bed[8] = { q[0], q[1] + 90, q[2], q[3] + 90, q[4], q[5], q[6], q[7] };
+    float bed[8] = { q[0], q[1] + 146, q[2], q[3] + 146, q[4], q[5], q[6], q[7] };
     plant_bed(bed, 4, LAWN_Y + 4, C.hole_n * 7 + 3);
-    for (float x = bx0 + 40; x < bx1; x += 52) plant(P_BOX, x + 10 * hrnd((int)x, 9, 1), by0 + 60 + 12 * hrnd((int)x, 9, 2), LAWN_Y + 4, 72 + 14 * hrnd((int)x, 9, 3), hrnd((int)x, 9, 4) * 6.28f);
+    /* the hedge: clipped box 150 px (28 cm) tall and 130 deep along the back of the border, its top rounded */
+    const float HL = bx1 - bx0 - 60, HD = 130, HH = 150, HR = 36;
+    if (C.g_hedge) t3_release(C.g_hedge), t3_release(C.g_hedge_core);
+    C.g_hedge = mg_hedge_cards(HL * MG_S, HD * MG_S, HH * MG_S, HR * MG_S, 13 * MG_S, C.hole_n + 3);
+    C.g_hedge_core = mg_hedge_core(HL * MG_S, HD * MG_S, HH * MG_S, HR * MG_S);
+    plant(P_HEDGE, (bx0 + bx1) * 0.5f, by0 + 14 + HD * 0.5f + 4, LAWN_Y + 4, 1.0f, 0);
   }
   /* box balls and flowers on the lawn either side of the course */
   for (int side = 0; side < 2; side++) {
@@ -1003,19 +1001,26 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
   C.coping = surface_mat(&tx->paving, 1.05f, 1.0f, 0.95f, 1);
   C.sand = surface_mat(&tx->sand, 1, 1, 1, 1);
   C.soil = surface_mat(&tx->soil, 1, 1, 1, 1);
-  C.bed = surface_mat(&tx->pebble, 0.75f, 0.8f, 0.75f, 1);
-  C.leaf = surface_mat(&tx->leaf, 1, 1, 1, 1);
-  C.mound = surface_mat(&tx->leaf, 0.9f, 1.15f, 0.85f, 1);
+  C.bed = surface_mat(&tx->pebble, 1.45f, 1.40f, 1.22f, 1);
+  /* the inside of a shrub, seen between its leaf cards: the same small leaves in shade */
+  C.leaf = surface_mat(&tx->leaf, 0.30f, 0.36f, 0.28f, 1);
+  C.mound = surface_mat(&tx->leaf, 0.30f, 0.38f, 0.26f, 1);
+  /* the sawn ends of the sleepers, and the worn arrises (the chamfers, rubbed paler and duller by hands and balls) */
+  C.endgrain = surface_mat(&tx->endgrain, 1, 1, 1, 1);
+  C.wear = surface_mat(&tx->timber, 1.08f, 1.06f, 1.02f, 1);
+  C.wear->normal_scale = (t3_vec2){ 0.6f, 0.6f };
   {
     /* the pond: clear water over the pebbles, tinted green with depth, rippled by the breeze */
     t3_material *m = t3_mesh_physical_material_new(0xffffff);
-    m->color = (t3_color){ 0.55f, 0.75f, 0.72f };
-    m->roughness = 0.04f, m->metalness = 0;
-    m->transmission = 1.0f, m->ior = 1.333f, m->thickness = 0.05f;
-    m->attenuation_color = (t3_color){ 0.45f, 0.72f, 0.68f }, m->attenuation_distance = 0.12f;
+    m->color = (t3_color){ 0.24f, 0.62f, 0.66f };
+    m->roughness = 0.05f, m->metalness = 0;
+    m->transmission = 0.93f, m->ior = 1.333f, m->thickness = 0.05f; /* a little body of its own: teal over the bed */
+    m->attenuation_color = (t3_color){ 0.52f, 0.80f, 0.84f }, m->attenuation_distance = 0.16f;
     t3_material_set_texture(m, T3_NORMAL_MAP, tx->ripple);
     m->normal_scale = (t3_vec2){ 1.0f, 1.0f };
-    m->specular_intensity = 1.0f;
+    /* the sky in it: a touch more than a flat mirror's 2 % at the gameplay camera's steep angle, so the pond reads as
+     * a lit surface over its bed rather than a hole */
+    m->specular_intensity = 1.0f, m->env_map_intensity = 3.0f;
     C.water = m;
   }
   {
@@ -1054,13 +1059,12 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
     m->side = T3_DOUBLE_SIDE;
     C.lily = m;
   }
-  static const float PET[4][3] = { { 0.85f, 0.12f, 0.16f }, { 0.98f, 0.80f, 0.18f }, { 0.55f, 0.30f, 0.80f }, { 0.97f, 0.95f, 0.92f } };
   cw_foliage_desc fd = cw_foliage_default();
   fd.wind = cw_wind_default();
   fd.wind.strength = 0.006f, fd.wind.frequency = 0.6f, fd.wind.gust = 0.5f, fd.wind.gust_scale = 3;
   fd.two_sided_lighting = true;
   for (int i = 0; i < 4; i++) {
-    C.g_flower[i] = flower_geometry(PET[i][0], PET[i][1], PET[i][2], 17 + i);
+    C.g_flower[i] = mg_flower_clump(i, 17 + i);
     t3_material *m = plain_mat(1, 1, 1, 0.65f, 0);
     m->vertex_colors = true, m->side = T3_DOUBLE_SIDE;
     cw_foliage_apply_mesh(m, C.g_flower[i], &fd);
@@ -1079,8 +1083,39 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
     cw_foliage_apply_mesh(m, C.g_grass, &gd);
     C.grass = m;
   }
-  C.g_box = box_geometry();
-  C.g_mound = mound_geometry();
+  /* clipped box and groundcover: leaf cards over a dark core. The cards are cut out of the sprig texture (alpha to
+   * coverage under the MSAA, so their edges are smooth and do not crawl), lit the same on both faces, and light
+   * through them from behind glows green (the skin shading part's translucency, a thin leaf's). The box barely moves
+   * in the breeze; the groundcover a little more. */
+  {
+    cw_foliage_desc fd = cw_foliage_default();
+    fd.wind = cw_wind_default();
+    fd.wind.strength = 0.0012f, fd.wind.frequency = 0.5f, fd.wind.gust = 0.4f, fd.wind.gust_scale = 3;
+    fd.smooth_alpha = true, fd.two_sided_lighting = true;
+    cw_skin_shading_desc sd = cw_skin_shading_default();
+    sd.scatter = (t3_color){ 0.45f, 0.85f, 0.20f };
+    sd.wrap = 0.25f, sd.translucency = 0.30f, sd.distortion = 0.2f, sd.power = 4.0f, sd.ambient = 0.02f;
+    for (int i = 0; i < 2; i++) {
+      /* physical for its specular intensity: a leaf's sheen is weak, so cards seen edge-on never flash white */
+      t3_material *m = t3_mesh_physical_material_new(0xffffff);
+      m->color = (t3_color){ i ? 0.96f : 1.0f, i ? 1.10f : 1.0f, i ? 0.82f : 1.0f };
+      m->roughness = 1, m->metalness = 0, m->specular_intensity = 0.35f;
+      t3_material_set_map(m, tx->sprig.map);
+      t3_material_set_texture(m, T3_NORMAL_MAP, tx->sprig.normal);
+      t3_material_set_texture(m, T3_ROUGHNESS_MAP, tx->sprig.rough);
+      m->alpha_test = 0.5f, m->side = T3_DOUBLE_SIDE, m->vertex_colors = true;
+      m->normal_scale = (t3_vec2){ 0.5f, 0.5f };
+      fd.height = i ? 0.03f : 0.12f;
+      if (!cw_foliage_apply(m, &fd)) CW_FATAL("minigolf: the leaf cards take no foliage");
+      if (!cw_skin_shading_apply(m, &sd)) CW_FATAL("minigolf: the leaf cards take no translucency");
+      if (i) C.moundcard = m;
+      else C.boxcard = m;
+    }
+  }
+  C.g_box = mg_leafball_cards(1.0f, 0.86f, 360, 0.30f, 5);
+  C.g_box_core = mg_leafball_core(1.0f, 0.86f);
+  C.g_mound = mg_leafball_cards(1.0f, 0.52f, 80, 0.50f, 9);
+  C.g_mound_core = mg_leafball_core(1.0f, 0.52f);
   C.g_lily = lily_geometry();
   C.g_dot = t3_circle_geometry_new(1.0f, 20);
   t3_mat4 rx = { { 1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1 } };
@@ -1207,11 +1242,13 @@ static void build_ball_and_putter(float tee_x, float tee_y) {
   t3_object_set_position(shaft, hx, hy, hz);
   t3_object_set_rotation(shaft, -lean, 0, 0.12f);
   g = t3_cylinder_geometry_new(2.4f * S, 2.4f * S, len * S, 12, 1, false);
-  m = mesh_of(shaft, g, C.chrome, true, true);
+  /* the shaft and grip cast no shadow: their top leaves the picture (no hands are drawn), and under the low sun their
+   * shadow was a long thin black line across the rails and the lawn with nothing in view to cast it. The head casts. */
+  m = mesh_of(shaft, g, C.chrome, false, true);
   t3_release(g);
   t3_object_set_position(m, 0, len * 0.5f * S, 0);
   g = t3_cylinder_geometry_new(4.6f * S, 3.6f * S, 150 * S, 12, 1, false);
-  m = mesh_of(shaft, g, C.grip, true, true);
+  m = mesh_of(shaft, g, C.grip, false, true);
   t3_release(g);
   t3_object_set_position(m, 0, (len - 75) * S, 0);
   /* the guide: dots along the line the putt starts on */
@@ -1231,7 +1268,7 @@ static void build_spinner(const golf_entity *e) {
   mb_init(&m);
   float p[8] = { -e->hw, -e->hh, e->hw, -e->hh, e->hw, e->hh, -e->hw, e->hh };
   int fv = fixture_begin(&m);
-  prism(&m, &m, p, 4, -2.0f, GOLF_WALL_H, CHAMFER, 150);
+  sleeper(&m, &m, &m, p, 4, -2.0f, GOLF_WALL_H, 2 * fminf(e->hw, e->hh), 777);
   fixture_end(FX_SPINNER, &m, fv);
   t3_mesh *mesh = fmesh(&m, C.timber, C.spinner, true, true);
   (void)mesh;
@@ -1246,6 +1283,9 @@ static void build_spinner(const golf_entity *e) {
 /* ── a hole ───────────────────────────────────────────────────────── */
 
 
+/* the plants gathered while building, as instanced meshes: one a kind, two for the shrubs (their leaf cards, which
+ * cast no shadow of their own, and the solid core inside them, which does: the shrub's shadow is its mass, its far
+ * side darkened by its own core) */
 static void flush_plants(void) {
   ground_index();
   PR.n = 0;
@@ -1253,36 +1293,47 @@ static void flush_plants(void) {
   for (int i = 0; i < C.nplants; i++) counts[C.plants[i].kind]++;
   for (int k = 0; k < P_KINDS; k++) {
     if (!counts[k]) continue;
-    t3_geometry *g = k == P_GRASS ? C.g_grass : k == P_BOX ? C.g_box : k == P_MOUND ? C.g_mound : k == P_LILY ? C.g_lily : C.g_flower[k - P_FLOWER0];
-    t3_material *m = k == P_GRASS ? C.grass : k == P_BOX ? C.leaf : k == P_MOUND ? C.mound : k == P_LILY ? C.lily : C.flowers[k - P_FLOWER0];
-    t3_instanced_mesh *im = t3_instanced_mesh_new(g, m, counts[k]);
-    T3_OBJ(im)->cast_shadow = k != P_LILY && k != P_GRASS, T3_OBJ(im)->receive_shadow = true;
-    int n = 0;
-    for (int i = 0; i < C.nplants; i++) {
-      const struct plant *p = &C.plants[i];
-      if (p->kind != k) continue;
-      t3_vec3 w = mg_world(p->x, p->y, p->h);
-      float s = ((k >= P_FLOWER0 && k < P_LILY) || k == P_GRASS) ? p->s : p->s * MG_S;
-      /* the foot on the surface under it: its geometry's bottom, scaled, exactly at that height */
-      float gy;
-      /* MINIGOLF_GROUND_FIXED (the grounding check's second control): the old placement, each origin at a fixed height */
-      static int fixed = -1;
-      if (fixed < 0) fixed = getenv("MINIGOLF_GROUND_FIXED") != NULL;
-      if (!fixed && ground_at(w.x, w.z, &gy)) w.y = gy - g->bounding_box.min.y * s;
-      t3_mat4 mat;
-      t3_mat4_compose(&mat, w, t3_quat_from_axis_angle((t3_vec3){ 0, 1, 0 }, p->rot), (t3_vec3){ s, s, s });
-      t3_instanced_mesh_set_matrix_at(im, n++, &mat);
+    t3_geometry *gs[2] = { NULL, NULL };
+    t3_material *ms[2] = { NULL, NULL };
+    bool cast[2] = { k != P_LILY && k != P_GRASS, true };
+    if (k == P_BOX) gs[0] = C.g_box, ms[0] = C.boxcard, gs[1] = C.g_box_core, ms[1] = C.leaf, cast[0] = false;
+    else if (k == P_MOUND) gs[0] = C.g_mound, ms[0] = C.moundcard, gs[1] = C.g_mound_core, ms[1] = C.mound, cast[0] = false;
+    else if (k == P_HEDGE) gs[0] = C.g_hedge, ms[0] = C.boxcard, gs[1] = C.g_hedge_core, ms[1] = C.leaf, cast[0] = false;
+    else if (k == P_GRASS) gs[0] = C.g_grass, ms[0] = C.grass;
+    else if (k == P_LILY) gs[0] = C.g_lily, ms[0] = C.lily;
+    else gs[0] = C.g_flower[k - P_FLOWER0], ms[0] = C.flowers[k - P_FLOWER0];
+    for (int layer = 0; layer < 2 && gs[layer]; layer++) {
+      t3_geometry *g = gs[layer];
+      t3_instanced_mesh *im = t3_instanced_mesh_new(g, ms[layer], counts[k]);
+      T3_OBJ(im)->cast_shadow = cast[layer], T3_OBJ(im)->receive_shadow = true;
+      int n = 0;
+      for (int i = 0; i < C.nplants; i++) {
+        const struct plant *p = &C.plants[i];
+        if (p->kind != k) continue;
+        t3_vec3 w = mg_world(p->x, p->y, p->h);
+        /* flowers, grass and the hedge are made in metres; the round shrubs and pads at unit size, scaled in px */
+        float s = ((k >= P_FLOWER0 && k < P_LILY) || k == P_GRASS || k == P_HEDGE) ? p->s : p->s * MG_S;
+        /* the foot on the surface under it: its geometry's bottom, scaled, exactly at that height */
+        float gy;
+        /* MINIGOLF_GROUND_FIXED (the grounding check's second control): the old placement, each origin at a fixed height */
+        static int fixed = -1;
+        if (fixed < 0) fixed = getenv("MINIGOLF_GROUND_FIXED") != NULL;
+        if (!fixed && ground_at(w.x, w.z, &gy)) w.y = gy - g->bounding_box.min.y * s;
+        t3_mat4 mat;
+        t3_mat4_compose(&mat, w, t3_quat_from_axis_angle((t3_vec3){ 0, 1, 0 }, p->rot), (t3_vec3){ s, s, s });
+        t3_instanced_mesh_set_matrix_at(im, n++, &mat);
+      }
+      PR.im[PR.n] = im, PR.kind[PR.n++] = k;
+      t3_object_add(C.hole, im);
+      t3_release(im);
     }
-    PR.im[PR.n] = im, PR.kind[PR.n++] = k;
-    t3_object_add(C.hole, im);
-    t3_release(im);
   }
   C.nplants = 0;
 }
 
 const char *mg_course_prop_name(int kind) {
-  static const char *N[P_KINDS] = { "box ball", "groundcover", "red flowers", "yellow flowers", "violet flowers", "white flowers", "lily pad", "grass tuft" };
-  static const char *F[FX_TYPES] = { "timber sleeper", "stone bed", "stone planter", "brass peg", "spinning gate", "plinth", "kerb" };
+  static const char *N[P_KINDS] = { "box ball", "groundcover", "red flowers", "yellow flowers", "violet flowers", "white flowers", "lily pad", "grass tuft", "hedge" };
+  static const char *F[FX_TYPES] = { "timber sleeper", "stone bed", "stone planter", "brass peg", "spinning gate", "plinth", "kerb", "sleeper end or arris" };
   return kind < 0 ? "tee mat" : kind >= 100 && kind - 100 < FX_TYPES ? F[kind - 100] : kind < P_KINDS ? N[kind] : "?";
 }
 const mg_grounding *mg_course_grounding(void) { return &GRD; }
@@ -1299,18 +1350,25 @@ bool mg_course_probe(int type, int nth, float sx, float sz, mg_probe *out) {
     float miny = 1e9f, maxy = -1e9f, cx = 0, cz = 0;
     for (int i = fx->v0; i < fx->v1; i++) miny = fminf(miny, v[i * 3 + 1]), maxy = fmaxf(maxy, v[i * 3 + 1]), cx += v[i * 3], cz += v[i * 3 + 2];
     cx /= (float)(fx->v1 - fx->v0), cz /= (float)(fx->v1 - fx->v0);
-    float best_s = -1e9f, best_l = -1e9f, best_f = -1e9f;
+    float best_s = -1e9f, best_l = -1e9f, best_f = -1e9f, reach_f = 0;
+    for (int i = fx->v0; i < fx->v1; i++)
+      if (v[i * 3 + 1] <= miny + 0.5f * MG_S) reach_f = fmaxf(reach_f, -(v[i * 3] - cx) * sz + (v[i * 3 + 2] - cz) * sx);
     for (int i = fx->v0; i < fx->v1; i++) {
       if (v[i * 3 + 1] > miny + 0.5f * MG_S) continue;
       float dx = v[i * 3] - cx, dz = v[i * 3 + 2] - cz, ds = -(dx * sx + dz * sz), dl = dx * sx + dz * sz;
+      /* a round planter's foot points furthest toward and away from the sun lie at its sides, behind its own curve
+       * from the probe's camera: take them from the half of the foot that faces the camera */
+      if (type == FX_PLANTER && -dx * sz + dz * sx < 0.5f * reach_f) ds = dl = -1e9f;
       if (ds > best_s) best_s = ds, out->shade_x = v[i * 3] / MG_S, out->shade_y = v[i * 3 + 2] / MG_S;
       if (dl > best_l) best_l = dl, out->lit_x = v[i * 3] / MG_S, out->lit_y = v[i * 3 + 2] / MG_S;
       float df = -dx * sz + dz * sx; /* across the sun: where the probe's camera stands */
       if (df > best_f) best_f = df, out->front_x = v[i * 3] / MG_S, out->front_y = v[i * 3 + 2] / MG_S;
     }
     out->cx = cx / MG_S, out->cy = cz / MG_S;
-    float gy = 0;
-    ground_at(cx, cz, &gy);
+    /* the ground the foot stands on, just outside its front point: at a planter's middle the highest surface is its
+     * own soil, which put the probe's foot points up on its rim */
+    float gy = 0, ox = out->front_x - out->cx, oz = out->front_y - out->cy, ol = sqrtf(ox * ox + oz * oz);
+    if (ol < 1e-3f || !ground_at((out->front_x + ox / ol * 4) * MG_S, (out->front_y + oz / ol * 4) * MG_S, &gy)) ground_at(cx, cz, &gy);
     out->ground_h = gy / MG_S, out->top_h = maxy / MG_S;
     return true;
   }
@@ -1346,7 +1404,9 @@ static void measure_grounding(void) {
    * vertices moved 2 px in toward its middle (inside its footprint) */
   for (int f = 0; f < FXS.n; f++) {
     const fixture *fx = &FXS.f[f];
-    if (!fx->mesh) continue;
+    /* a piece of a sleeper drawn in another mesh (its ends, its chamfers) stands and moves with the sleeper, which is
+     * measured; the chamfers have no foot of their own */
+    if (!fx->mesh || fx->type == FX_PART) continue;
     const float *v = t3_attribute_f32(fx->mesh->geometry->attributes[T3_ATTR_POSITION]);
     float ox = 0, oz = 0;
     if (fx->type == FX_SPINNER && C.spinner) ox = C.spinner->position.x, oz = C.spinner->position.z;
@@ -1437,7 +1497,7 @@ void mg_course_build(int hole) {
   /* the walls, the push zones and the spinner */
   wall_mbs w;
   memset(&w, 0, sizeof w);
-  mb_init(&w.timber), mb_init(&w.stone), mb_init(&w.coping), mb_init(&w.soil), mb_init(&w.brass);
+  mb_init(&w.timber), mb_init(&w.endg), mb_init(&w.wear), mb_init(&w.stone), mb_init(&w.coping), mb_init(&w.soil), mb_init(&w.brass);
   for (int i = 0; i < n; i++) {
     const golf_entity *e = &es[i];
     if (e->role == GE_WALL) build_wall(&w, e, i);
@@ -1463,12 +1523,14 @@ void mg_course_build(int hole) {
   mb_free(&mulch);
   gmesh(&push, C.push, C.hole, false, true);
   fmesh(&w.timber, C.timber, C.hole, true, true);
+  fmesh(&w.endg, C.endgrain, C.hole, true, true);
+  fmesh(&w.wear, C.wear, C.hole, true, true);
   fmesh(&w.stone, C.stone, C.hole, true, true);
   gmesh(&w.coping, C.coping, C.hole, true, true);
   gmesh(&w.soil, C.soil, C.hole, false, true);
   fmesh(&w.brass, C.brass, C.hole, true, true);
   mb_free(&turf), mb_free(&cop), mb_free(&water), mb_free(&bed), mb_free(&sand), mb_free(&push), mb_free(&stonew);
-  mb_free(&w.timber), mb_free(&w.stone), mb_free(&w.coping), mb_free(&w.soil), mb_free(&w.brass);
+  mb_free(&w.timber), mb_free(&w.endg), mb_free(&w.wear), mb_free(&w.stone), mb_free(&w.coping), mb_free(&w.soil), mb_free(&w.brass);
   build_garden();
   flush_plants();
   if (C.cup_x >= 0) build_cup_and_flag();
@@ -1496,6 +1558,14 @@ void mg_course_build(int hole) {
         float *v = t3_attribute_f32(pa);
         for (int i = FXS.f[f].v0; i < FXS.f[f].v1; i++) v[i * 3 + 1] += 0.05f;
         pa->version++;
+        /* and its pieces in the other meshes (a sleeper's ends and arrises): the whole sleeper rises */
+        for (int g = 0; g < FXS.n; g++)
+          if (FXS.f[g].parent == f && FXS.f[g].mesh) {
+            t3_attribute *qa = FXS.f[g].mesh->geometry->attributes[T3_ATTR_POSITION];
+            float *qv = t3_attribute_f32(qa);
+            for (int i = FXS.f[g].v0; i < FXS.f[g].v1; i++) qv[i * 3 + 1] += 0.05f;
+            qa->version++;
+          }
         break;
       }
   measure_grounding();
@@ -1528,8 +1598,26 @@ void mg_course_pose_set(const mg_course_pose *p) {
     float dx = cosf(p->aim_angle), dy = sinf(p->aim_angle);
     float back = 4 + p->aim_pull * 0.4f;
     if (p->swing > 0) back = p->swing <= 1 ? (4 + p->aim_pull * 0.4f) * (1 - p->swing) : -(p->swing - 1) * 60;
+    /* the head never goes into a rail: drawn back only as far as its whole sole stays clear of the walls; a ball
+     * against a rail behind it has the putter lifted over the rail's top instead */
+    float lift = 0;
+    if (back > 0) {
+      float want = back, got = -1;
+      for (float b = want; b >= 0; b -= 2.0f) {
+        bool clear = true;
+        for (int i = 0; i < 2 && clear; i++)
+          for (int j = -2; j <= 2 && clear; j++) {
+            float d = GOLF_BALL_R + b + (float)i * 17, l = (float)j * 14.5f;
+            float qx = p->ball_x - dx * d - dy * l, qy = p->ball_y - dy * d + dx * l;
+            if (mg_course_role_sd(GE_WALL, qx, qy) < 1.5f) clear = false;
+          }
+        if (clear) { got = b; break; }
+      }
+      if (got >= 0) back = got;
+      else lift = GOLF_WALL_H + 2;
+    }
     float px = p->ball_x - dx * (GOLF_BALL_R + back), py = p->ball_y - dy * (GOLF_BALL_R + back);
-    t3_vec3 pw = mg_world(px, py, 0);
+    t3_vec3 pw = mg_world(px, py, lift);
     t3_object_set_position(C.putter, pw.x, pw.y + 0.5f * S, pw.z);
     t3_object_set_rotation(C.putter, 0, atan2f(dx, dy), 0);
   }

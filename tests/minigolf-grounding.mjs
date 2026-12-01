@@ -41,8 +41,8 @@ async function writeHole(h, n) {
   await h.step(3);
 }
 
-const KIND = ['box ball', 'groundcover', 'red flowers', 'yellow flowers', 'violet flowers', 'white flowers', 'lily pad', 'grass tuft'];
-const FIX = ['timber sleeper', 'stone bed', 'stone planter', 'brass peg', 'spinning gate', 'plinth', 'kerb'];
+const KIND = ['box ball', 'groundcover', 'red flowers', 'yellow flowers', 'violet flowers', 'white flowers', 'lily pad', 'grass tuft', 'hedge'];
+const FIX = ['timber sleeper', 'stone bed', 'stone planter', 'brass peg', 'spinning gate', 'plinth', 'kerb', 'sleeper end or arris'];
 const kindName = (k) => (k < 0 ? 'tee mat' : k >= 100 ? FIX[k - 100] || `fixture ${k}` : KIND[k] || `kind ${k}`);
 let failed = 0;
 for (const gpu of gpusArg()) {

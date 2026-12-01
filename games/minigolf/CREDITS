@@ -12,7 +12,7 @@ Sounds: assets/sounds/clack.ogg, hole.ogg and laugh.ogg are frozenjs/minigolf's 
 Font: Atkinson Hyperlegible Bold (assets/fonts/AtkinsonBold.ttf), copyright 2020 Braille Institute of America, SIL
 Open Font License 1.1 (assets/fonts/AtkinsonHyperlegible-OFL.txt).
 
-Every surface of the course and the garden (carpet, timber, stone, sand, lawn, leaves, pebbles, water ripples, the
-ball's dimples, the flags) and every model is made by code in this repository (src/textures.c, src/course.c,
-src/fx.c); no third-party art is shipped. The launcher art (art/) is made from the game's own frames by
-tools/make-art.sh.
+Every surface of the course and the garden (carpet, timber and its end grain, stone, sand, lawn, the box sprigs on
+the shrubs' leaf cards, pebbles, water ripples, the ball's dimples, the flags) and every model (the flowers, the box
+and the hedge among them) is made by code in this repository (src/textures.c, src/plants.c, src/course.c, src/fx.c);
+no third-party art is shipped. The launcher art (art/) is made from the game's own frames by tools/make-art.sh.
