@@ -1,0 +1,15 @@
+; fivecardstud's release builds: node <host sdk>/tools/cwexport.mjs --project games/fivecardstud --preset <preset>
+name = "Five Card Stud"
+app = "fivecardstud"
+title = "Five Card Stud"
+app_id = "org.cartwheel.fivecardstud"
+export.linux-x64.platform = "linux-x64"
+export.linux-arm64.platform = "linux-arm64"
+export.windows-x64.platform = "windows-x64"
+export.macos-arm64.platform = "macos"
+export.android-arm64.platform = "android-arm64"
+# launcher art and credits, packed into the cart (art/art.json)
+art = art
+description = "Heads-up five card stud against the dealer at a felt table under a green glass lamp: one hole card, $5 bets street by street, a dealer who shows how he feels. Huge cards and type, nothing timed, a stack that never runs dry. Pad, touch or mouse."
+author = "Luis Montes"
+controls = none

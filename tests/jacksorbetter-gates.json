@@ -1,0 +1,119 @@
+[
+  {
+    "name": "jacksorbetter-pad",
+    "app": "jacksorbetter",
+    "frames": 960,
+    "input": "jacksorbetter-pad.json",
+    "controlInput": "jacksorbetter-pad-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.draws",
+      "game.focus",
+      "game.held",
+      "game.wins",
+      "game.result",
+      "game.holds",
+      "input.taps"
+    ],
+    "expect": {
+      "game.hands": 3,
+      "game.draws": 3,
+      "game.holds": 4,
+      "game.state": 4,
+      "input.taps": 0
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "Three hands on the pad alone (tests/poker-inputs.mjs writes it): Play; deal; right and hold; right twice and hold with the other confirm button; down to DRAW and draw; deal again once the result shows; down and draw at once; a third deal; hold the first card, down to the button and up again (to the middle card), hold it, down, draw. The control presses an unbound button wherever this one confirms, so no hand is dealt.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "jacksorbetter-touch",
+    "app": "jacksorbetter",
+    "frames": 700,
+    "input": "jacksorbetter-touch.json",
+    "controlInput": "jacksorbetter-touch-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.draws",
+      "game.held",
+      "game.holds",
+      "game.wins",
+      "game.result",
+      "input.taps",
+      "input.pad_frames"
+    ],
+    "expect": {
+      "game.hands": 2,
+      "game.draws": 2,
+      "game.holds": 4,
+      "input.taps": 8
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "Two hands by touch and the mouse alone (the pad only presses Play on the title): DEAL tapped; the second and fourth cards tapped by two fingers, the fourth tapped again to let it go, the fifth clicked with the mouse; DRAW tapped; DEAL again; DRAW at once. The taps land on the cards' middles the game reports (view.card_xy). The control lands every tap and click on the bare felt, so nothing is dealt.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "jacksorbetter-play",
+    "app": "jacksorbetter_auto",
+    "frames": 2400,
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.draws",
+      "game.wins",
+      "game.holds",
+      "input.taps",
+      "input.pad_frames",
+      "game.result"
+    ],
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "The bot plays through the controls (the pad, taps on the cards and the button, mouse clicks, in turn) for 40 seconds: the same hands, the same frames, on every host. The control switches the bot off (CK_BOT_OFF=1), so no hand is played.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    },
+    "expect": {
+      "game.hands": 8,
+      "game.draws": 8,
+      "game.bankroll": 1005
+    },
+    "controlEnv": {
+      "CK_BOT_OFF": "1"
+    },
+    "controlFrames": 2400
+  },
+  {
+    "name": "poker-grounding",
+    "script": "tests/poker-grounding.mjs",
+    "note": "The three poker games: every placed prop stands on its surface (the game's own measure over 1500 frames of play, the deck raised 5 cm as the control), and the shadows of the deck and a chip stack start at their bases (low native-scale views, contact felt darker than open felt; a 10 cm shadow bias as the control). Its crops are in out/grounding."
+  }
+]

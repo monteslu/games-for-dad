@@ -11,6 +11,7 @@ if(NOT COMMAND cw_add_app)
 endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/games/common/boardkit/boardkit.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/games/common/cardkit/cardkit.cmake)
 
 file(GLOB game_lists CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/games/*/CMakeLists.txt)
 foreach(list ${game_lists})

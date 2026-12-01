@@ -1,0 +1,21 @@
+fivecardstud: credits and licences
+
+Code: this repository (MIT, see LICENSE). The rules are a port of the original games-for-dad cart of the same name
+(https://github.com/monteslu/games-for-dad, MIT). The card room, the table, the chips, the lamp and every texture
+are made by code in this repository (games/common/cardkit).
+
+Card faces (games/common/tricktable/assets/cards, painted by games/common/tricktable/tt_faces.c, the one face
+painter the card games share): Byron Knoll's vector playing cards, public domain (CC0), the full-court jack, queen and
+king, as the original carts carry them. The backs are drawn in code.
+
+Sounds (games/common/cardkit/assets/sounds): card and chip one-shots from Kenney's casino audio pack (kenney.nl),
+CC0, as the original carts carry them.
+
+Font: Atkinson Hyperlegible Bold (games/common/cardkit/assets/fonts), copyright 2020 Braille Institute of America,
+SIL Open Font License 1.1 (games/common/cardkit/assets/fonts/AtkinsonHyperlegible-OFL.txt). Designed for low-vision
+readers.
+
+The dealer's portrait (games/common/cardkit/assets/dealer: his three moods) is the original games-for-dad carts'
+own art, carried over with them (MIT, the original repository's licence).
+
+The launcher art (art/) is made from the game's own frames by tools/make-art.sh.

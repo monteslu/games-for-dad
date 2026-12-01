@@ -1,0 +1,117 @@
+[
+  {
+    "name": "sevencardstud-pad",
+    "app": "sevencardstud",
+    "frames": 2400,
+    "input": "sevencardstud-pad.json",
+    "controlInput": "sevencardstud-pad-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.wins",
+      "game.losses",
+      "game.folds",
+      "game.pushes",
+      "game.dealer_folds",
+      "game.staked",
+      "game.street",
+      "game.actions",
+      "input.taps"
+    ],
+    "expect": {
+      "game.hands": 3,
+      "game.actions": 14,
+      "game.bankroll": 980,
+      "input.taps": 0
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "Hands on the pad alone (tests/poker-inputs.mjs writes it): Play, then a confirm every 45 frames with either button (deal, or the focused action: check or call) and now and then down once (bet or raise) or twice (fold) before it. The control presses an unbound button wherever this one confirms, so no hand is dealt.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "sevencardstud-touch",
+    "app": "sevencardstud",
+    "frames": 2400,
+    "input": "sevencardstud-touch.json",
+    "controlInput": "sevencardstud-touch-control.json",
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.wins",
+      "game.losses",
+      "game.folds",
+      "game.staked",
+      "game.street",
+      "game.actions",
+      "input.taps",
+      "input.pad_frames"
+    ],
+    "expect": {
+      "game.hands": 3,
+      "game.actions": 17,
+      "game.bankroll": 965
+    },
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "Hands by touch alone (the pad only presses Play on the title): DEAL tapped, then the action buttons tapped, mostly the first (check or call), now and then the second (bet or raise) or the third (fold), by fingers in pointer slots 1 to 9. The control lands every tap on the bare felt, so no hand is dealt.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    }
+  },
+  {
+    "name": "sevencardstud-play",
+    "app": "sevencardstud_auto",
+    "frames": 2400,
+    "maxGt16": 0.01,
+    "fields": [
+      "game.state",
+      "game.bankroll",
+      "game.hands",
+      "game.wins",
+      "game.losses",
+      "game.folds",
+      "game.dealer_folds",
+      "game.dealer_raises",
+      "game.actions",
+      "input.taps",
+      "input.pad_frames"
+    ],
+    "hosts": [
+      "native",
+      "romdev"
+    ],
+    "note": "The bot plays through the controls (the pad, taps, mouse clicks, in turn) for 40 seconds: the same hands, the same frames, on every host. The control switches the bot off (CK_BOT_OFF=1), so no hand is played.",
+    "webgpu": {
+      "hosts": [
+        "native",
+        "romdev"
+      ]
+    },
+    "expect": {
+      "game.hands": 3,
+      "game.actions": 15,
+      "game.bankroll": 920
+    },
+    "controlEnv": {
+      "CK_BOT_OFF": "1"
+    },
+    "controlFrames": 2400
+  }
+]

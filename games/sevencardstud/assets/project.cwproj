@@ -1,0 +1,15 @@
+; sevencardstud project settings
+name = Seven Card Stud
+app = sevencardstud
+main_scene = scenes/cardroom.cwscene
+app_id = org.cartwheel.sevencardstud
+; the action buttons: the d-pad, the left stick, the arrow keys
+input.move_left = key:left, key:a, pad:left, axis:lx-@0.5
+input.move_right = key:right, key:d, pad:right, axis:lx+@0.5
+input.move_up = key:up, key:w, pad:up, axis:ly-@0.5
+input.move_down = key:down, key:s, pad:down, axis:ly+@0.5
+; act, or deal (south and east both confirm, as the originals take either)
+input.confirm = key:space, key:return, pad:south, pad:east
+render.width = 1920
+render.height = 1080
+render.vsync = true

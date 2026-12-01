@@ -1,0 +1,13 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.jpg",
+  "screenshots": [
+    { "path": "shot-1.jpg", "label": "Five cards dealt on the baize under the lamp, one held with its gold band, the paytable above" },
+    { "path": "shot-2.jpg", "label": "A winning hand: the cards that made it ringed in blue, the paytable row lit and the win in green" },
+    { "path": "shot-3.jpg", "label": "A new hand flying from the deck while the last one goes to the discards" },
+    { "path": "shot-4.jpg", "label": "Holding cards on the pad: the gold frame on the card the cursor is on" }
+  ]
+}

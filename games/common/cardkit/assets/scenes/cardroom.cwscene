@@ -1,0 +1,77 @@
+[scene format=1]
+
+; the poker games' card room: the camera, the lights and the post chain. The room, the table, the cards and the
+; chips are built in code under Main (games/common/cardkit/ck_room.c). Units: 10 cm.
+[node name="Main" type="Node3D"]
+
+[node name="Camera" parent="." type="Camera3D"]
+position = vec3(0, 6, 8)
+fov = 40
+near = 0.2
+far = 200
+
+; the pendant lamp over the table: a warm pool of light on the baize, the one sharp shadow (cards, chips, the rail)
+[node name="Lamp" parent="." type="SpotLight3D"]
+position = vec3(0, 13.4, -1)
+rotation = vec3(-1.5708, 0, 0)
+color = color(1, 0.97, 0.92, 1)
+energy = 1250
+range = 60
+decay = 2
+angle = 0.62
+penumbra = 0.8
+shadow = true
+shadow_size = 2048
+shadow_bias = -0.00005
+shadow_normal_bias = 0.001
+
+; the two wall sconces behind the dealer
+[node name="SconceL" parent="." type="OmniLight3D"]
+position = vec3(-17, 12.5, -27)
+color = color(1, 0.74, 0.46, 1)
+energy = 160
+range = 40
+decay = 2
+
+[node name="SconceR" parent="." type="OmniLight3D"]
+position = vec3(17, 12.5, -27)
+color = color(1, 0.74, 0.46, 1)
+energy = 160
+range = 40
+decay = 2
+
+; a faint cool fill from the room behind the player, no shadow
+[node name="Fill" parent="." type="DirectionalLight3D"]
+rotation = vec3(-0.7, 0.3, 0)
+color = color(0.66, 0.74, 1, 1)
+energy = 0.25
+
+[node name="Env" parent="." type="WorldEnvironment"]
+background = color(0.012, 0.010, 0.009, 1)
+ambient_color = color(0.9, 0.78, 0.62, 1)
+ambient_energy = 0.03
+sky_color = color(0.45, 0.38, 0.30, 1)
+ground_color = color(0.10, 0.03, 0.03, 1)
+hemi_energy = 0.12
+
+; the room in the shiny things (the rail's vinyl, the racetrack's lacquer, the chips' clay)
+[node name="Probe" parent="." type="ReflectionProbe3D"]
+position = vec3(0, 4, -5)
+size = vec3(76, 32, 72)
+box_projection = true
+update_mode = ONCE
+intensity = 1.0
+
+[node name="Post" parent="." type="PostProcess"]
+msaa = 4
+tonemap = NEUTRAL
+exposure = 0.95
+bloom = true
+bloom_intensity = 0.05
+bloom_threshold = 1.4
+ssao = true
+ssao_radius = 0.25
+ssao_intensity = 1.0
+vignette = true
+vignette_intensity = 0.45
+vignette_smoothness = 0.6

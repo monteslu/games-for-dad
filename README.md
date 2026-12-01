@@ -15,9 +15,9 @@ playable on a gamepad alone (touch and mouse work too).
 | Game | Directory | What it is | Status |
 |---|---|---|---|
 | Jewels | `games/jewels` | A calm, untimed match-three of six cut stones, light traced through their facets | ported |
-| Jacks or Better | `games/jacksorbetter` | Video poker: hold, draw, win on a pair of jacks or better | in progress |
-| Five Card Stud | `games/fivecardstud` | Heads-up stud against the dealer, one hole card, bet street by street | in progress |
-| Seven Card Stud | `games/sevencardstud` | Two down, four up, one more down, best five of seven | in progress |
+| Jacks or Better | `games/jacksorbetter` | Video poker: hold, draw, win on a pair of jacks or better | ported |
+| Five Card Stud | `games/fivecardstud` | Heads-up stud against the dealer, one hole card, bet street by street | ported |
+| Seven Card Stud | `games/sevencardstud` | Two down, four up, one more down, best five of seven | ported |
 | Spades | `games/spades` | Partnership spades with a CPU partner against two CPUs, first team to 500 | ported |
 | Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | ported |
 | Eight Ball | `games/eightball` | Eight-ball against the house on a real-physics table | in progress |
@@ -75,6 +75,32 @@ anywhere, drag back, let go). The hole layouts and the three sounds are
 [frozenjs/minigolf](https://github.com/frozenjs/minigolf)'s (MIT, Iced Development LLC).
 
 <img src="docs/screenshots/minigolf.jpg" alt="Minigolf: a carpet green between timber sleepers with a spinning gate, the putter drawn back behind the ball, planted beds in the corners" width="640">
+
+### Jacks or Better
+
+Video poker at a card table: $5 a hand on full-pay 9/6 Jacks or Better, a $1000 stack that quietly refills if it
+ever runs short. Five cards fly from the deck to their places on the baize under a green glass lamp; hold the ones
+you like (a held card slides toward you with a gold HELD band across it) and draw. The cards that made the hand ring
+blue and the paytable lights the row. Pad (left and right along the cards, down to DEAL or DRAW, confirm), touch or
+mouse (tap a card, tap the button).
+
+<img src="docs/screenshots/jacksorbetter.jpg" alt="Jacks or Better: five cards on green baize under a lamp, the paytable above, chips beside the cards" width="640">
+
+### Five Card Stud
+
+Heads-up stud against the dealer, whose portrait shows how he feels about your hand. One hole card, then street by
+street: check, bet, call, raise (once a street each way) or fold, $5 at a time, chips sliding into the pot between
+you. The best showing hand opens each street; at the showdown his hole card turns over where it lies and the
+winning cards ring blue. Pad (up and down the buttons, confirm), touch or mouse.
+
+<img src="docs/screenshots/fivecardstud.jpg" alt="Five Card Stud: the dealer's row and yours on the baize, the pot between, the dealer's portrait and the action buttons at the right" width="640">
+
+### Seven Card Stud
+
+The full game against the same dealer: two down, four up, one more down, best five of seven, with the same betting
+and the same table. Your own down cards sit a little nearer you, turned a touch, as you would keep them.
+
+<img src="docs/screenshots/sevencardstud.jpg" alt="Seven Card Stud: seven cards a side on the baize, the dealer's down cards face down, the pot between" width="640">
 
 ## Playing
 

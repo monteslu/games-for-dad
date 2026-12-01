@@ -6,6 +6,7 @@ set(TRICKTABLE_SOURCES
   ${TRICKTABLE_DIR}/tt_geo.c
   ${TRICKTABLE_DIR}/tt_tex.c
   ${TRICKTABLE_DIR}/tt_room.c
+  ${TRICKTABLE_DIR}/tt_faces.c
   ${TRICKTABLE_DIR}/tt_table.c
   ${TRICKTABLE_DIR}/tt_hud.c
   ${TRICKTABLE_DIR}/tt_input.c
