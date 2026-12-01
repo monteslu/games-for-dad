@@ -28,12 +28,17 @@ typedef struct ck_pile {
   int amount;
   float spacing;   /* between stacks (0.42) */
   bool cluster;    /* a pot: stacks in a loose cluster instead of a row */
+  int per_row;     /* > 0: a block centred on the origin, this many stacks a row, the rows toward +z */
+  int max_stacks;  /* > 0: at most this many stacks; a bigger amount makes them taller (up to CK_STACK_MAX chips) */
   int ground[CK_PILE_STACKS], ground_root; /* their grounding entries (ck_ground.h) */
 } ck_pile;
 void ck_pile_init(ck_pile *p, cw_node parent, t3_vec3 at, float yaw);
 void ck_pile_set(ck_pile *p, int amount);
 /* a pile in the air (chips flying to the pot) is left out of the grounding check */
 void ck_pile_grounded(ck_pile *p, bool on);
+/* the amount a player's pile shows: `amount`, or CK_TEST_BANK=<dollars> (a look check of a big stack, the rules
+ * untouched) */
+int ck_pile_shown(int amount);
 /* how many chips a pile of `amount` shows of each kind (the breakdown ck_pile_set uses) */
 void ck_pile_breakdown(int amount, int out[CK_CHIP_KINDS]);
 

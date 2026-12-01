@@ -47,19 +47,29 @@
 
 /* ── the table (units of 10 cm, the baize at y = 0, the player toward +z) ── */
 #define ROWS_X (-0.55f)
-#define P_ROW_Z 1.62f
-#define D_ROW_Z (-1.30f)
+/* the dealer's row near the far rail, so the racetrack and the rail show across the top of the frame at full card size */
+#define D_ROW_Z (-4.25f)
+#define P_ROW_Z (D_ROW_Z + 2.48f)
 #define SLOT_DX 0.72f
 #define HOLE_TUCK 0.14f /* the player's own down cards sit a little nearer him, turned a touch: his to see */
-static const t3_vec3 DECK_AT = { -3.5f, 0, -1.3f };
-static const t3_vec3 DISCARD_AT = { -3.55f, 0, -0.2f };
-static const t3_vec3 BANK_AT = { -3.8f, 0, 0.95f };
-static const t3_vec3 HOUSE_AT = { 0.75f, 0, -2.15f };
-static const t3_vec3 POT_AT = { 1.8f, 0, 0.18f };
+#define FIRST_X (ROWS_X - (float)(ST_N - 1) * 0.5f * SLOT_DX) /* the first slot's middle */
+#define LAST_X (ROWS_X + (float)(ST_N - 1) * 0.5f * SLOT_DX)
+/* everything on the felt in view and clear of the panels: the house's chips beside the dealer's row, the deck and your
+ * chips between the rows on the left (the deck where cards fly to both rows), the discards beside your row */
+static const t3_vec3 HOUSE_AT = { FIRST_X - 0.9f, 0, D_ROW_Z };
+#if ST_N == 7
+static const t3_vec3 DECK_AT = { FIRST_X - 0.75f, 0, D_ROW_Z + 1.12f };
+static const t3_vec3 BANK_AT = { FIRST_X + 0.1f, 0, D_ROW_Z + 1.24f };
+#else
+static const t3_vec3 DECK_AT = { FIRST_X - 1.2f, 0, D_ROW_Z + 1.12f };
+static const t3_vec3 BANK_AT = { FIRST_X - 0.35f, 0, D_ROW_Z + 1.24f };
+#endif
+static const t3_vec3 DISCARD_AT = { FIRST_X - 0.8f, 0, P_ROW_Z + 0.05f };
+static const t3_vec3 POT_AT = { 1.8f, 0, (D_ROW_Z + P_ROW_Z) * 0.5f };
 #define LEAVERS 16
 
 static const ck_view TITLE_VIEW = { { 0, 0.5f, -6.0f }, 26.0f, 0.30f, 0, 40 };
-static const ck_view PLAY_VIEW = { { -0.1f, 0, 0.36f }, 9.6f, 1.02f, 0, 28 };
+static const ck_view PLAY_VIEW = { { -0.1f, 0, (D_ROW_Z + P_ROW_Z) * 0.5f - 0.1f }, 9.6f, 1.02f, 0, 28 };
 
 /* the button column (canvas px), as the originals lay it out right of the table */
 #define MENU_X 1585.0f
@@ -353,7 +363,7 @@ static void view_update(float dt) {
     ck_pose p = G.leave[l].from;
     bool up = fabsf(p.rot.z) < 0.5f && fabsf(p.rot.x) < 0.5f;
     t3_vec3 to = { DISCARD_AT.x, 0.03f + 0.004f * (float)(G.discards % 10), DISCARD_AT.z };
-    ck_node_pose(G.leave[l].node, ck_pose_flight(p.pos, 0, up, to, -0.3f, false, k2, 0.5f));
+    ck_node_pose(G.leave[l].node, ck_pose_flight(p.pos, 0, up, to, -0.07f, false, k2, 0.5f));
     if (G.leave[l].t >= 1) {
       G.leave[l].active = false;
       cw_node_set(G.leave[l].node, "visible", cw_val_bool(false));
@@ -364,7 +374,7 @@ static void view_update(float dt) {
   fly_update(dt);
   int pot = G.pot_paid ? 0 : st_pot(g);
   ck_pile_set(&G.pot, pot - G.to_pot);
-  ck_pile_set(&G.bank, g->bankroll - G.to_bank);
+  ck_pile_set(&G.bank, ck_pile_shown(g->bankroll - G.to_bank));
   G.result_t += dt, G.line_t += dt;
   ck_ground_update(G.camera);
 }
@@ -387,11 +397,23 @@ static void hud(void) {
     bool up = g->outcome == ST_OUT_WIN || g->outcome == ST_OUT_DEALER_FOLDS;
     float a = fminf(1, G.result_t * 3);
     float size = up ? 64 * (1 + 0.1f * expf(-G.result_t * 5)) : 56;
-    float w = ck_text_width(g->result_text, size);
-    ck_panel(cw_rect_make(mid.x - w * 0.5f - 36, cy - size * 0.62f, w + 72, size * 1.24f), a);
+    /* "WHO - HAND" on two lines, so the panel stays between the chips on the felt */
+    char l1[64], l2[64];
+    const char *dash = strstr(g->result_text, " - ");
+    if (dash) {
+      snprintf(l1, sizeof l1, "%.*s", (int)(dash - g->result_text), g->result_text);
+      snprintf(l2, sizeof l2, "%s", dash + 3);
+    } else
+      snprintf(l1, sizeof l1, "%s", g->result_text), l2[0] = 0;
+    int lines = l2[0] ? 2 : 1;
+    float w = fmaxf(ck_text_width(l1, size), l2[0] ? ck_text_width(l2, size) : 0);
+    float lh = size * 1.1f, h = lh * (float)(lines - 1) + size * 1.24f;
+    ck_panel(cw_rect_make(mid.x - w * 0.5f - 36, cy - h * 0.5f, w + 72, h), a);
     cw_color c = up ? CK_WIN : CK_QUIET;
     c.a = a;
-    ck_text(g->result_text, mid.x, cy - size * 0.5f, size, c, CW_ALIGN_CENTER);
+    float ty = cy - h * 0.5f + size * 0.12f;
+    ck_text(l1, mid.x, ty, size, c, CW_ALIGN_CENTER);
+    if (l2[0]) ck_text(l2, mid.x, ty + lh, size, c, CW_ALIGN_CENTER);
   } else if (g->dealer_line[0] || g->action_line[0]) {
     float w1 = g->dealer_line[0] ? ck_text_width(g->dealer_line, 34) : 0, w2 = g->action_line[0] ? ck_text_width(g->action_line, 44) : 0;
     float w = fmaxf(w1, w2);
@@ -481,15 +503,18 @@ static bool warmup(void *u) {
     cw_node_set(G.leave[l].node, "visible", cw_val_bool(false));
   }
   G.discard = ck_card_new(G.world, "Discards", CK_FACE(0), CK_FACE_BACK);
-  ck_node_pose(G.discard, ck_pose_flat((t3_vec3){ DISCARD_AT.x, CK_CARD_T * 0.5f + 0.001f, DISCARD_AT.z }, -0.3f, false));
+  ck_node_pose(G.discard, ck_pose_flat((t3_vec3){ DISCARD_AT.x, CK_CARD_T * 0.5f + 0.001f, DISCARD_AT.z }, -0.07f, false));
   ck_ground_add(G.discard, -CK_CARD_T * 0.5f, CK_CARD_T * 0.5f, 0, "Discards");
   cw_node_set(G.discard, "visible", cw_val_bool(false));
   ck_room_spot(G.world, POT_AT, 0.55f);
-  ck_pile_init(&G.bank, G.world, BANK_AT, 0.15f);
-  G.bank.cluster = true;
+  ck_pile_init(&G.bank, G.world, BANK_AT, 0); /* a block of four stacks at most, taller as it grows */
+  G.bank.per_row = 2;
+  G.bank.max_stacks = 4;
+  G.bank.spacing = 0.41f;
   ck_pile_init(&G.pot, G.world, POT_AT, 0);
   G.pot.cluster = true;
-  ck_pile_init(&G.house, G.world, (t3_vec3){ HOUSE_AT.x + 0.2f, 0, HOUSE_AT.z - 0.1f }, -0.1f);
+  ck_pile_init(&G.house, G.world, HOUSE_AT, 0); /* beside the dealer's row, a block two stacks wide */
+  G.house.per_row = 2;
   G.house.spacing = 0.41f;
   ck_pile_set(&G.house, 1500);
   ck_ground_probe(G.house.ground[0], CK_CHIP_R, CK_CHIP_R); /* the end of the house's row: nothing beside it shades its base */

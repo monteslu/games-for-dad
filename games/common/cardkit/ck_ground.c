@@ -8,6 +8,7 @@
 #include "cartwheel/core.h"
 #include "cartwheel/debug.h"
 #include "cartwheel/scene_file.h"
+#include "ck_room.h"
 
 #define TOL 0.002f /* 0.2 mm in table units */
 #define LIFT 0.5f  /* 5 cm */
@@ -18,7 +19,7 @@ static struct {
   bool ready, lifted, biased;
   float lamp_x, lamp_z;
   int32_t checked, bad, worst_um, worst, probe_xy[CK_GROUND_PROBES * 4];
-} K = { .lamp_z = -1 };
+} K = { .lamp_z = CK_LAMP_Z };
 
 static void init(void) {
   if (K.ready) return;
@@ -44,8 +45,16 @@ void ck_ground_probe(int i, float hx, float hz) {
 }
 void ck_ground_lamp(float x, float z) { K.lamp_x = x, K.lamp_z = z; }
 
+/* a point on the baize, a little inside its edge (the table: a rectangle with half-circle ends) */
+static bool on_felt(float x, float z) {
+  const float in = 0.3f, rc = CK_TABLE_HZ, sx = CK_TABLE_HX - rc;
+  float ax = fabsf(x);
+  if (ax <= sx) return fabsf(z) <= rc - in;
+  return (ax - sx) * (ax - sx) + z * z <= (rc - in) * (rc - in);
+}
+
 /* the probe's two felt points in the world: contact just past its base away from the lamp, open bare felt at the
- * same distance from the lamp's axis, turned toward the dealer's side (away from the player's cards) */
+ * same distance from the lamp's axis, turned to the side clearest of the other props */
 static void probe_points(int i, t3_vec3 *contact, t3_vec3 *open, t3_vec3 *dir_out) {
   const t3_mat4 *m = cw_node3d_global_transform(K.e[i].node);
   float px = m->e[12], pz = m->e[14];
@@ -63,11 +72,23 @@ static void probe_points(int i, t3_vec3 *contact, t3_vec3 *open, t3_vec3 *dir_ou
   }
   float r = d + reach + 0.012f;
   *contact = (t3_vec3){ K.lamp_x + dx * r, 0, K.lamp_z + dz * r };
-  float best_z = 1e9f;
-  for (int s = -1; s <= 1; s += 2) {
-    float a = 0.35f * (float)s, c = cosf(a), sn = sinf(a);
+  /* of a few small turns either way, the point on the baize farthest from every other prop standing on it (bare felt, in no
+   * other prop's shadow) */
+  static const float TURN[4] = { 0.35f, -0.35f, 0.25f, -0.25f };
+  float best = -1e9f;
+  for (int t = 0; t < 4; t++) {
+    float c = cosf(TURN[t]), sn = sinf(TURN[t]);
     t3_vec3 o = { K.lamp_x + (dx * c - dz * sn) * r, 0, K.lamp_z + (dx * sn + dz * c) * r };
-    if (o.z < best_z) best_z = o.z, *open = o;
+    float score = on_felt(o.x, o.z) ? 1e3f : 0;
+    float nearest = 1e3f;
+    for (int j = 0; j < K.n; j++) {
+      if (j == i || !K.e[j].active || K.e[j].support != 0 || !cw_node_visible_in_tree(K.e[j].node)) continue;
+      const t3_mat4 *mj = cw_node3d_global_transform(K.e[j].node);
+      float ex = mj->e[12] - o.x, ez = mj->e[14] - o.z, dd = sqrtf(ex * ex + ez * ez);
+      if (dd < nearest) nearest = dd;
+    }
+    score += nearest;
+    if (score > best) best = score, *open = o;
   }
   if (dir_out) *dir_out = (t3_vec3){ dx, 0, dz };
 }
@@ -80,7 +101,7 @@ bool ck_ground_view(ck_view *out) {
   t3_vec3 c, o, dir;
   probe_points(K.probes[k], &c, &o, &dir);
   /* from beyond the probe on its shadow side, low, looking back across the shadow toward the lamp */
-  *out = (ck_view){ { (c.x + o.x) * 0.5f, 0.05f, (c.z + o.z) * 0.5f }, 1.8f, 0.30f, atan2f(dir.x, dir.z), 30 };
+  *out = (ck_view){ { (c.x + o.x) * 0.5f, 0.05f, (c.z + o.z) * 0.5f }, 1.8f, 0.42f, atan2f(dir.x, dir.z), 30 };
   return true;
 }
 

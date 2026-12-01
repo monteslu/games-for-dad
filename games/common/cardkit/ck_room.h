@@ -19,6 +19,7 @@
 #define CK_RAIL_W 1.5f      /* the padded rail's width */
 #define CK_TRACK_W 0.55f    /* the wooden racetrack inside it */
 #define CK_FLOOR_Y (-7.5f)  /* a 75 cm table */
+#define CK_LAMP_Z (-3.3f)   /* the pendant lamp hangs over the play, toward the dealer's rail (the scene's Lamp matches) */
 
 typedef struct ck_room {
   cw_node root;

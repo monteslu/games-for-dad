@@ -85,7 +85,7 @@ you like (a held card slides toward you with a gold HELD band across it) and dra
 blue and the paytable lights the row. Pad (left and right along the cards, down to DEAL or DRAW, confirm), touch or
 mouse (tap a card, tap the button).
 
-<img src="docs/screenshots/jacksorbetter.jpg" alt="Jacks or Better: five cards on green baize under a lamp, the paytable above, chips beside the cards" width="640">
+<img src="docs/screenshots/jacksorbetter.jpg" alt="Jacks or Better: five cards on green baize below the table's mahogany racetrack and rail, the paytable above, the deck and discards beside the cards, chips and the betting circle below" width="640">
 
 ### Five Card Stud
 
@@ -94,14 +94,14 @@ street: check, bet, call, raise (once a street each way) or fold, $5 at a time, 
 you. The best showing hand opens each street; at the showdown his hole card turns over where it lies and the
 winning cards ring blue. Pad (up and down the buttons, confirm), touch or mouse.
 
-<img src="docs/screenshots/fivecardstud.jpg" alt="Five Card Stud: the dealer's row and yours on the baize, the pot between, the dealer's portrait and the action buttons at the right" width="640">
+<img src="docs/screenshots/fivecardstud.jpg" alt="Five Card Stud: the dealer's row under the table's racetrack and rail, yours below, the deck, chips and pot between, the dealer's portrait and the action buttons at the right" width="640">
 
 ### Seven Card Stud
 
 The full game against the same dealer: two down, four up, one more down, best five of seven, with the same betting
 and the same table. Your own down cards sit a little nearer you, turned a touch, as you would keep them.
 
-<img src="docs/screenshots/sevencardstud.jpg" alt="Seven Card Stud: seven cards a side on the baize, the dealer's down cards face down, the pot between" width="640">
+<img src="docs/screenshots/sevencardstud.jpg" alt="Seven Card Stud: seven cards a side on the baize under the table's racetrack and rail, the dealer's down cards face down, the deck, chips and pot between" width="640">
 
 ### Eight Ball
 

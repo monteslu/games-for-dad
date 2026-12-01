@@ -342,7 +342,7 @@ static void build_room(cw_node root) {
   {
     cw_node lamp = cw_node_new("Node3D", "Pendant");
     cw_node_add_child(root, lamp);
-    cw_node3d_set_position(lamp, (t3_vec3){ 0, 14.0f, -1.0f });
+    cw_node3d_set_position(lamp, (t3_vec3){ 0, 14.0f, CK_LAMP_Z });
     t3_material *green = t3_mesh_physical_material_new(0xffffff);
     green->color = (t3_color){ 0.02f, 0.16f, 0.07f };
     green->roughness = 0.18f, green->clearcoat = 1, green->clearcoat_roughness = 0.05f;

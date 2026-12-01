@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "cartwheel/core.h"
@@ -124,15 +125,26 @@ void ck_pile_set(ck_pile *p, int amount) {
   ck_pile_breakdown(amount, b);
   /* stacks of at most 10 (a pot: 8), the big chips first */
   int per = p->cluster ? 8 : 10, n = 0;
+  int most = p->max_stacks > 0 && p->max_stacks < CK_PILE_STACKS ? p->max_stacks : CK_PILE_STACKS;
+  /* a pile held to a few stacks: as tall as they must be (each kind's chips spread over as few stacks as fit) */
+  if (p->max_stacks > 0) {
+    int need = 0;
+    for (int k = 0; k < CK_CHIP_KINDS; k++) need += (b[k] + per - 1) / per;
+    while (need > most && per < CK_STACK_MAX) {
+      per++;
+      need = 0;
+      for (int k = 0; k < CK_CHIP_KINDS; k++) need += (b[k] + per - 1) / per;
+    }
+  }
   int kinds[CK_PILE_STACKS], counts[CK_PILE_STACKS];
   for (int k = CK_CHIP_KINDS - 1; k >= 0; k--) {
     int left = b[k];
-    while (left > 0 && n < CK_PILE_STACKS) {
+    while (left > 0 && n < most) {
       int c = left > per ? per : left;
       kinds[n] = k, counts[n] = c, n++;
       left -= c;
     }
-    if (left > 0 && n == CK_PILE_STACKS) counts[n - 1] += left; /* never more stacks: the last grows (capped) */
+    if (left > 0 && n == most) counts[n - 1] += left; /* never more stacks: the last grows (capped) */
   }
   for (int i = 0; i < CK_PILE_STACKS; i++) {
     if (i >= n) {
@@ -145,12 +157,21 @@ void ck_pile_set(ck_pile *p, int amount) {
       static const float CX[12] = { 0, 0.43f, -0.41f, 0.2f, -0.22f, 0.62f, -0.6f, 0.0f, 0.84f, -0.82f, 0.42f, -0.4f };
       static const float CZ[12] = { 0, 0.05f, -0.04f, 0.38f, 0.40f, 0.42f, 0.36f, -0.40f, 0.1f, 0.06f, -0.38f, -0.36f };
       at = (t3_vec3){ CX[i], 0, CZ[i] };
+    } else if (p->per_row > 0) {
+      int cols = n < p->per_row ? n : p->per_row, rows = (n + p->per_row - 1) / p->per_row;
+      at = (t3_vec3){ ((float)(i % p->per_row) - (float)(cols - 1) * 0.5f) * p->spacing, 0,
+                      ((float)(i / p->per_row) - (float)(rows - 1) * 0.5f) * p->spacing };
     } else
       at = (t3_vec3){ ((float)i - (float)(n - 1) * 0.5f) * p->spacing, 0, 0 };
     cw_node3d_set_position(p->stack[i], at);
     /* each stack turned a little, so the stripes do not line up like a pattern */
     cw_node3d_set_rotation(p->stack[i], (t3_vec3){ 0, (float)((i * 37) % 11) * 0.31f, 0 });
   }
+}
+
+int ck_pile_shown(int amount) {
+  const char *v = getenv("CK_TEST_BANK");
+  return v && *v ? atoi(v) : amount;
 }
 
 void ck_pile_grounded(ck_pile *p, bool on) {

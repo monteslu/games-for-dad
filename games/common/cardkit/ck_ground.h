@@ -30,7 +30,7 @@ void ck_ground_probe(int index, float hx, float hz);
 void ck_ground_update(cw_node camera);
 /* CK_GROUND_VIEW: the low view beside the chosen probe (true when the switch is set; the game keeps its camera then) */
 bool ck_ground_view(ck_view *out);
-/* the lamp the probes measure against (its point on the felt, x and z); default (0, -1) */
+/* the lamp the probes measure against (its point on the felt, x and z); default (0, CK_LAMP_Z) */
 void ck_ground_lamp(float x, float z);
 
 #endif

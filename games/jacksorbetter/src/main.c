@@ -35,18 +35,20 @@
 #endif
 
 /* ── the table's layout (units of 10 cm, the baize at y = 0, the player toward +z) ── */
-#define ROW_Z 0.95f
-#define SLOT_DX 0.72f
+/* the row lies near the far rail, so the racetrack and the rail show across the top of the frame at full card size; the
+ * deck and the discards beside it, your chips and the betting circle beneath it, all in view and clear of the panels */
+#define ROW_Z (-4.2f)
+#define SLOT_DX 0.70f
 #define HOLD_TUCK 0.16f /* a held card slides toward the player (kept = close to you), as the original tucks it down */
-static const t3_vec3 DECK_AT = { 2.05f, 0, -0.3f };
-static const t3_vec3 DISCARD_AT = { -2.1f, 0, -0.55f };
-static const t3_vec3 BANK_AT = { -2.12f, 0, 0.98f };
-static const t3_vec3 BET_AT = { 2.08f, 0, 1.3f };
-static const t3_vec3 HOUSE_AT = { 0.6f, 0, -4.6f };
+static const t3_vec3 DECK_AT = { 2.05f, 0, ROW_Z - 0.3f };
+static const t3_vec3 DISCARD_AT = { -2.05f, 0, ROW_Z - 0.3f };
+static const t3_vec3 BANK_AT = { -1.45f, 0, ROW_Z + 0.95f };
+static const t3_vec3 BET_AT = { 1.5f, 0, ROW_Z + 0.95f };
+static const t3_vec3 HOUSE_AT = { 0.6f, 1.4f, -8.0f }; /* over the far rail: the house's chips come and go there */
 #define LEAVERS 10
 
 static const ck_view TITLE_VIEW = { { 0, 0.5f, -6.0f }, 26.0f, 0.30f, 0, 40 };
-static const ck_view PLAY_VIEW = { { 0, 0, 1.02f }, 6.0f, 0.98f, 0, 27 };
+static const ck_view PLAY_VIEW = { { 0, 0, ROW_Z }, 6.0f, 0.98f, 0, 27 };
 
 /* the button and the hint (canvas px), as the original lays them out under the cards */
 static const cw_rect BTN = { 800, 884, 320, 92 };
@@ -337,7 +339,7 @@ static void view_update(float dt) {
     float k2 = ck_ease_out(fminf(G.leave[l].t, 1));
     ck_pose p = G.leave[l].from;
     t3_vec3 to = { DISCARD_AT.x, 0.03f + 0.004f * (float)(G.discards % 8), DISCARD_AT.z };
-    ck_node_pose(G.leave[l].node, ck_pose_flight(p.pos, 0, true, to, -0.25f, false, k2, 0.5f));
+    ck_node_pose(G.leave[l].node, ck_pose_flight(p.pos, 0, true, to, -0.03f, false, k2, 0.5f));
     if (G.leave[l].t >= 1) {
       G.leave[l].active = false;
       cw_node_set(G.leave[l].node, "visible", cw_val_bool(false));
@@ -349,7 +351,7 @@ static void view_update(float dt) {
   fly_update(dt);
   bool bet_down = g->state != JB_IDLE && g->state != JB_RESULT && !G.fly[0].active && !G.fly[1].active && !G.fly[2].active;
   if (bet_down) ck_pile_set(&G.bet, JB_BET);
-  ck_pile_set(&G.bank, g->bankroll - G.bank_shown_minus - (bet_down ? 0 : 0));
+  ck_pile_set(&G.bank, ck_pile_shown(g->bankroll - G.bank_shown_minus));
   G.result_t += dt, G.refill_t += dt;
   ck_ground_update(G.camera);
 }
@@ -392,10 +394,10 @@ static void hud(void) {
     float a = fminf(1, G.result_t * 3);
     float size = up ? 88 * (1 + 0.12f * expf(-G.result_t * 5)) : 60;
     float w = ck_text_width(rt, size);
-    ck_panel(cw_rect_make(960 - w * 0.5f - 40, 300 - size * 0.12f, w + 80, size * 1.24f), a);
+    ck_panel(cw_rect_make(960 - w * 0.5f - 40, 270 - size * 0.12f, w + 80, size * 1.24f), a);
     cw_color c = up ? CK_WIN : CK_QUIET;
     c.a = a;
-    ck_text(rt, 960, 300, size, c, CW_ALIGN_CENTER);
+    ck_text(rt, 960, 270, size, c, CW_ALIGN_CENTER);
   }
   if (g->refill_msg) {
     float w = ck_text_width("FRESH STACK - ON THE HOUSE", 40);
@@ -462,7 +464,7 @@ static bool warmup(void *u) {
   ck_sound_init(); /* the mixer exists from the first warmup on */
   ck_cards_init(cw_scene_app_tree());
   ck_room_build(&G.room, G.world);
-  ck_room_deck(&G.room, DECK_AT, 0.12f);
+  ck_room_deck(&G.room, DECK_AT, 0);
   for (int i = 0; i < 5; i++) {
     char nm[24];
     snprintf(nm, sizeof nm, "Card%d", i);
@@ -483,12 +485,13 @@ static bool warmup(void *u) {
     cw_node_set(G.leave[l].node, "visible", cw_val_bool(false));
   }
   G.discard = ck_card_new(G.world, "Discards", CK_FACE(0), CK_FACE_BACK);
-  ck_node_pose(G.discard, ck_pose_flat((t3_vec3){ DISCARD_AT.x, CK_CARD_T * 0.5f + 0.001f, DISCARD_AT.z }, -0.25f, false));
+  ck_node_pose(G.discard, ck_pose_flat((t3_vec3){ DISCARD_AT.x, CK_CARD_T * 0.5f + 0.001f, DISCARD_AT.z }, -0.03f, false));
   ck_ground_add(G.discard, -CK_CARD_T * 0.5f, CK_CARD_T * 0.5f, 0, "Discards");
   cw_node_set(G.discard, "visible", cw_val_bool(false));
   ck_room_spot(G.world, BET_AT, 0.3f);
-  ck_pile_init(&G.bank, G.world, BANK_AT, 1.5708f); /* a line of stacks beside the cards, toward you */
-  G.bank.spacing = 0.42f;
+  ck_pile_init(&G.bank, G.world, BANK_AT, 0); /* below the cards on your left: three stacks at most, taller as it grows */
+  G.bank.max_stacks = 3;
+  G.bank.spacing = 0.41f;
   ck_pile_init(&G.bet, G.world, BET_AT, 0);
   for (int i = 0; i < 3; i++) {
     ck_pile_init(&G.fly[i].pile, G.world, BANK_AT, 0);

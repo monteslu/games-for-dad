@@ -12,7 +12,7 @@ far = 200
 
 ; the pendant lamp over the table: a warm pool of light on the baize, the one sharp shadow (cards, chips, the rail)
 [node name="Lamp" parent="." type="SpotLight3D"]
-position = vec3(0, 13.4, -1)
+position = vec3(0, 13.4, -3.3)
 rotation = vec3(-1.5708, 0, 0)
 color = color(1, 0.97, 0.92, 1)
 energy = 1250
