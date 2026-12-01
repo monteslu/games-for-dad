@@ -99,6 +99,16 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      # the Gradle dependency cache: every APK build otherwise downloads the Android Gradle plugin's jars from Maven
+      # Central, which answers a burst of them with 429 Too Many Requests
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('scripts/deps.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
       - name: Cache dependencies
         uses: actions/cache@v6
         with:
