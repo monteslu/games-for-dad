@@ -54,6 +54,13 @@ jobs:
       - name: Contrast self-test
         run: node tests/contrast.mjs --selftest
       # each game's own headless rules tests where it has them (tests/<game>-rules.mjs, the port against the original), each with its controls
+      # the native checkers those tests run (each game's *_rules_check targets, controls included)
+      - name: Build the native rules checkers
+        run: |
+          # shellcheck disable=SC2086 # the target list splits into words on purpose
+          t=$(for g in $GAMES; do [ -f games/$g/CMakeLists.txt ] && grep -oE 'add_executable\(\w+_rules_check\w*' games/$g/CMakeLists.txt | sed 's/add_executable(//'; done | tr '\n' ' ')
+          echo "targets: $t"
+          if [ -n "$t" ]; then TARGETS=native scripts/build.sh $t; fi
       - name: Game rules tests
         run: |
           # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
