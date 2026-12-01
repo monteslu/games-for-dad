@@ -1,5 +1,7 @@
 # Games for Dad 2
 
+[![CI](https://github.com/monteslu/games-for-dad2/actions/workflows/ci.yml/badge.svg)](https://github.com/monteslu/games-for-dad2/actions/workflows/ci.yml)
+
 The ten [games-for-dad](https://github.com/monteslu/games-for-dad) games rebuilt on
 [cartwheel-engine](https://github.com/monteslu/cartwheel-engine), with the same rules and controls and far richer
 graphics. Each game ships as a `.wasc` cart (one cart, WebGPU where the host has it and GL otherwise) and as an
