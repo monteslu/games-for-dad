@@ -28,6 +28,15 @@ typedef struct tt_room_desc {
 
 void tt_room_build(cw_node world, const tt_room_desc *d);
 
+/* Grounding: every placed prop registered with what holds it up (the floor, the table, the sideboard, the wall, the
+ * ceiling). Returns how many are off their support by more than 2 mm (or sunk deeper than they may be) and names the
+ * worst. The test switch TT_TEST_RAISE=1 lifts the probed props 5 cm (its control). */
+int tt_room_ground_check(char *worst, int cap);
+int tt_room_props(void);
+/* The shadow-contact probes: a prop base on the floor (k = 0 a chair leg, 1 a table leg, 2 the sideboard foot), its
+ * half width, and the horizontal way a low camera looks at it from. False past the last. */
+bool tt_room_probe(int k, t3_vec3 *base, float *half_w, t3_vec3 *from);
+
 /* building blocks the games may use for their own props */
 cw_node tt_piece(cw_node parent, const char *name, t3_geometry *g, t3_material *m, bool cast, bool receive);
 /* a profile (d outward, y up; listed from the inside over the top to the outside) swept round a rounded rectangle

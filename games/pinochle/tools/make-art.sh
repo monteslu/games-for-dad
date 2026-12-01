@@ -3,5 +3,5 @@
 #   games/pinochle/tools/make-art.sh [--compose-only]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec "$HERE/../../common/tricktable/tools/make-art.sh" pinochle "1500 2800 3600 4600" 3000 \
-  "The auction: the high bid and who made it, your bid in tens below the floor is a pass|A trick in play: the cards you may not play dimmed in your hand, trump under the score|The trick's winner rings blue and its points go to the team's count|Later in the hand: taken tricks squared by each seat, the running count of points" "${1:-}"
+exec "$HERE/../../common/tricktable/tools/make-art.sh" pinochle "360 1500 2300 3100" 1800 \
+  "The auction: each bid announced in turn, you bid last with every other bid on the table|Play under trump: trump and the bid under the score, the trick number and the points taken on the right|Your turn: the cards you may not play are dimmed, the gold cursor on the one you will play|Later in the hand: taken tricks squared by each seat, your next card lifted on the cursor" "${1:-}"

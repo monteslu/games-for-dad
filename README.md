@@ -50,7 +50,7 @@ Four-handed partnership pinochle, shaped after spades so it feels like the game 
 twelve tricks follow. Cards you may not play are dimmed, never hidden. First team to 1500. Same controls as spades; in
 the pass, confirm picks a card and up sends the four.
 
-<img src="docs/screenshots/pinochle.jpg" alt="Pinochle: twelve cards in your hand with the ones you may not play dimmed, the trick on wine-red baize, the trump and the bid under the score" width="640">
+<img src="docs/screenshots/pinochle.jpg" alt="Pinochle: your hand with the card under the gold cursor lifted, a card led on the wine-red baize, trump and the bid under the score" width="640">
 
 ## Playing
 

@@ -16,7 +16,8 @@
  *   pinochle_auto   the self-playing cart: a CPU plays your seat through the pad, the touch screen and the mouse
  *
  * Test switches (cw_test_env): TT_FAST=1 (0.28 of the time), PINOCHLE_SEED=<n>, TT_BOT_OFF=1 (the self-playing seat
- * presses nothing: its control), BK_NO_HUD=1 (the room alone, for the launcher art). */
+ * presses nothing: its control), TT_TEST_ILLEGAL=1 and TT_TEST_FLOAT=1 (a forbidden card from a CPU, books hanging in the
+ * air: the other controls of tests/tricks-play.mjs), BK_NO_HUD=1 (the room alone, for the launcher art). */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -917,6 +918,11 @@ static void start(int players, void *user)
   (void)players, (void)user;
   G.in_match = true;
   G.state = S_IDLE;
+  /* the test switches, read as the match starts (a host sends them after the cart's first frame) */
+  const char *sd = cw_test_env("PINOCHLE_SEED");
+  if (sd) tt_rng_seed(&G.rng, (uint32_t)strtoul(sd, NULL, 10));
+  G.flow.speed = cw_test_env("TT_FAST") ? 0.28f : 1.0f;
+  tt_table_set_speed(G.flow.speed);
   G.confirm_held = true;
   pn_game_new(&G.g);
   for (int id = 0; id < NCARDS; id++) G.deal_order[id] = id;
@@ -983,9 +989,8 @@ static void init(void *user)
   cw_project_load_input();
   tt_input_init();
   tt_hud_init();
-  const char *sd = cw_test_env("PINOCHLE_SEED");
-  tt_rng_seed(&G.rng, sd ? (uint32_t)strtoul(sd, NULL, 10) : 0x9E3779B9u);
-  G.flow.speed = cw_test_env("TT_FAST") ? 0.28f : 1.0f;
+  tt_rng_seed(&G.rng, 0x9E3779B9u);
+  G.flow.speed = 1.0f;
   cw_shell_desc d = {.title = "PINOCHLE", .subtitle = "you and your partner against West and East", .start = start, .quit = shell_quit,
                      .font = tt_font(), .accent = TT_GOLD};
   static const char *const NAMES[1] = {"You"};
@@ -996,8 +1001,7 @@ static void init(void *user)
   cw_tree *tree = cw_scene_app_tree();
   cw_node world = cw_node_get(cw_tree_root(tree), "World");
   tt_table_init(tree, world, &(tt_table_desc){.ncards = NCARDS, .face_of = face_of, .back = 0x18305e, .back_ink = 0xd9c48a,
-                                               .room = {.felt = 0x480c16, .leather = 0x3a2416, .chair_leather = 0x2a3a24}});
-  tt_table_set_speed(G.flow.speed);
+                                               .room = {.felt = 0x6c1a28, .leather = 0x3a2416, .chair_leather = 0x2a3a24}});
   for (int id = 0; id < NCARDS; id++) G.deal_order[id] = id;
   G.ring_seat = -1;
   G.g.trump = -1, G.g.declarer = -1;

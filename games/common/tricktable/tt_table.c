@@ -23,6 +23,7 @@ static const t3_vec3 EYE = {0, 1.22f, 0.86f}, AT = {0, 0.69f, -0.07f};
 #define HAND_MAX_W 1760.0f
 #define HAND_STEP 105.0f
 #define TRICK_Z (-0.075f) /* the trick cross's middle */
+#define DECK_Z 0.17f
 
 typedef struct pose { t3_vec3 pos; t3_quat base; float flip; } pose; /* flip 0 face up, 1 face down */
 
@@ -49,7 +50,9 @@ static struct {
   cw_texture face_tex[52];
   tt_table_stats st;
   float speed;
-  bool float_test; /* TT_TEST_FLOAT=1: the piles hang 8 cm over the baize (the grounding check's control) */
+  bool float_test; /* TT_TEST_FLOAT=1 (or TT_TEST_RAISE=1): the piles and the deck hang over the baize (the grounding controls) */
+  int32_t props_bad, props, probe[3];
+  char props_worst[48];
 } T;
 
 static float clampf(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
@@ -178,7 +181,8 @@ static pose target(const card_view *v, int card)
   pose p = {v3(0, TT_FELT_Y, 0), t3_quat_identity(), 1};
   switch (v->where) {
   case TT_AT_DECK:
-    p.pos = v3(0.004f * jitter(card, 1), felt_y(v->slot), 0.004f * jitter(card, 2));
+    /* in front of you, the permanent dealer: the deck the hands are dealt from */
+    p.pos = v3(0.004f * jitter(card, 1), felt_y(v->slot) + (T.float_test ? 0.05f : 0), DECK_Z + 0.004f * jitter(card, 2));
     p.base = yaw_q(0.03f * jitter(card, 3));
     p.flip = 1;
     break;
@@ -298,7 +302,6 @@ void tt_table_init(cw_tree *tree, cw_node world, const tt_table_desc *d)
   memset(&T, 0, sizeof T);
   T.tree = tree, T.world = world, T.d = *d;
   T.speed = 1;
-  T.float_test = cw_test_env("TT_TEST_FLOAT") != NULL;
   if (d->ncards <= 0 || d->ncards > TT_MAX_CARDS) CW_FATAL("tricktable: %d cards", d->ncards);
   T.cam = cw_node_get(world, "Camera");
   if (!cw_node_valid(T.cam)) CW_FATAL("tricktable: the scene has no Camera under its root");
@@ -327,6 +330,10 @@ void tt_table_init(cw_tree *tree, cw_node world, const tt_table_desc *d)
   cw_debug_i32("tt.flights", &T.st.flights);
   cw_debug_i32("tt.landed", &T.st.landed);
   cw_debug_i32("tt.ground_bad", &T.st.ground_bad);
+  cw_debug_i32("tt.props_bad", &T.props_bad);
+  cw_debug_i32("tt.props", &T.props);
+  cw_debug_bytes("tt.props_worst", T.props_worst, (int)sizeof T.props_worst);
+  cw_debug_field("tt.probe", T.probe, CW_DBG_I32, 3);
 }
 
 /* ── the game's calls ── */
@@ -396,9 +403,42 @@ static void apply(card_view *v)
   cw_node3d_set_quaternion(v->node, q);
 }
 
+/* TT_VIEW=<k>: the camera low by one prop's base (tt_room_probe; 3 = the deck on the baize), for the shadow-contact
+ * check (tests/tricks-ground.mjs): tt.probe is the base's point on screen and its half width in pixels */
+static void probe_view(void)
+{
+  /* TT_TEST_BIAS=1: the lamp's shadow pushed 4 cm off what casts it (the shadow-contact check's control) */
+  static bool biased;
+  if (!biased && cw_test_env("TT_TEST_BIAS")) {
+    cw_node lamp = cw_node_get(T.world, "Lamp");
+    if (!cw_node_valid(lamp)) CW_FATAL("tricktable: the scene has no Lamp");
+    cw_node_set(lamp, "shadow_bias", cw_val_float(-0.04f));
+    cw_node_set(lamp, "shadow_normal_bias", cw_val_float(0.04f));
+    biased = true;
+  }
+  const char *e = cw_test_env("TT_VIEW");
+  if (!e) return;
+  int k = atoi(e);
+  t3_vec3 base, from;
+  float hw;
+  if (k == 3) base = v3(0, TT_FELT_Y, DECK_Z), hw = TT_CARD_H * 0.5f, from = v3(1, 0, 0);
+  else if (!tt_room_probe(k, &base, &hw, &from)) CW_FATAL("tricktable: TT_VIEW=%d: no such probe", k);
+  from = vnorm(from);
+  t3_vec3 eye = vadd(vadd(base, vscale(from, 0.5f)), v3(0, 0.08f, 0));
+  cw_node3d_set_position(T.cam, eye);
+  cw_node3d_look_at(T.cam, vadd(base, v3(0, 0.025f, 0)), v3(0, 1, 0));
+  t3_vec3 side = vnorm(vcross(v3(0, 1, 0), from));
+  cw_vec2 b = tt_table_to_screen(base, NULL), r = tt_table_to_screen(vadd(base, vscale(side, hw)), NULL);
+  T.probe[0] = (int32_t)lroundf(b.x), T.probe[1] = (int32_t)lroundf(b.y), T.probe[2] = (int32_t)lroundf(fabsf(r.x - b.x));
+}
+
 void tt_table_update(float dt)
 {
   T.st.flying = 0;
+  T.float_test = cw_test_env("TT_TEST_FLOAT") || cw_test_env("TT_TEST_RAISE"); /* (read each frame: a test switch arrives after init) */
+  T.props_bad = tt_room_ground_check(T.props_worst, (int)sizeof T.props_worst);
+  T.props = tt_room_props();
+  probe_view();
   int bad = 0;
   float glide = 1 - expf(-dt * 16.0f);
   for (int i = 0; i < T.d.ncards; i++) {
@@ -478,7 +518,7 @@ cw_rect tt_table_hand_rect(int card)
 cw_vec2 tt_table_seat_screen(int seat)
 {
   /* each seat's badge beside its cards, clear of the announcement lane, the buttons and your hand */
-  static const cw_vec2 AT[4] = {{140, 1040}, {208, 660}, {960, 110}, {1712, 660}};
+  static const cw_vec2 AT[4] = {{140, 1040}, {200, 370}, {960, 110}, {1720, 370}};
   return AT[seat & 3];
 }
 

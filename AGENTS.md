@@ -108,6 +108,8 @@ copy, is `games/kitdemo` in the cartwheel-boardgames repository. Change the kit 
 | `node tests/boardkit.mjs` | the kit's headless tests, each with a control that must fail |
 | `node tests/contrast.mjs [game ...] [--gpu gl\|webgpu]` | every HUD text of a kit game measured on its own frames through romdev |
 | `node tests/gate.mjs --gates-file <game>-gates.json [gate ...]` | a game's gates (the engine's gate runner) |
+| `node tests/tricks-play.mjs [spades\|pinochle] [--gpu gl\|webgpu]` | the trick games played whole hands through romdev (pad, tap, click; legality, grounding, HUD contrast, program states), with three controls |
+| `node tests/tricks-ground.mjs [--gpu gl\|webgpu]` | the card room's props on their supports and low-angle shadow-contact crops at prop bases (out/tricks-ground/), with two controls |
 
 Anything that uses the GPU goes through the engine's GPU lock, headless:
 `node deps/cartwheel-engine/tools/with-gpu-suite.mjs <name> <command>`. Split long suites into short lock holds.

@@ -84,7 +84,7 @@ bool tt_tapped(const tt_input *in, float x, float y, float w, float h)
 /* ── the self-playing seat ── */
 
 typedef struct { int kind, frames; uint32_t buttons; float x, y; } bot_step;
-static struct { bot_step q[64]; int n, i, f; bool on; } BOT;
+static struct { bot_step q[256]; int n, i, f; bool on; } BOT;
 
 static void bot_filter(cw_raw_input *in, uint64_t frame, void *u)
 {
@@ -128,7 +128,7 @@ void tt_bot_install(void)
 
 void tt_bot_push(int kind, int frames, uint32_t pad_buttons, float x, float y)
 {
-  if (BOT.n >= 64) CW_FATAL("tricktable bot: the step queue is full");
+  if (BOT.n >= 256) CW_FATAL("tricktable bot: the step queue is full");
   BOT.q[BOT.n++] = (bot_step){kind, frames < 1 ? 1 : frames, pad_buttons, x, y};
 }
 

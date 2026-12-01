@@ -31,8 +31,8 @@ convert "$OUT/key.png" -resize 1920x1080! -brightness-contrast -20x-5 -quality 9
 convert "$OUT/key.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "rgba(0,0,0,0.6)" -draw "rectangle 0,380 1920,700" \
   \( "$ART/logo.png" -resize 1300x \) -gravity center -composite -quality 92 "$ART/title.jpg"
 # the icon: the trick in the middle of the baize, close
-convert "$OUT/key.png" -crop 1000x1000+1420+620 +repage -resize 512x512! "$ART/icon.png"
-convert "$OUT/play-1.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/$GAME.jpg"
+convert "$OUT/key.png" -crop 900x900+1470+400 +repage -resize 512x512! "$ART/icon.png"
+convert "$OUT/play-3.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/$GAME.jpg"
 # art.json: the labels, one per shot, separated by |
 IFS='|' read -r -a L <<<"$LABELS"
 {

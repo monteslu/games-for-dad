@@ -5,9 +5,11 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "cartwheel/core.h"
+#include "cartwheel/debug.h"
 #include "tt_geo.h"
 #include "tt_tex.h"
 
@@ -53,6 +55,59 @@ cw_node tt_piece(cw_node parent, const char *name, t3_geometry *g, t3_material *
   t3_release(mesh), t3_release(grp), t3_release(g), t3_release(m);
   return n;
 }
+
+/* ── grounding: every placed prop names what holds it up, and tt_room_ground_check measures it each frame ── */
+enum { G_BOTTOM, G_TOP, G_BACK }; /* its lowest point on a support, its highest at the ceiling, its back on the north wall */
+static struct { cw_node node, parent; float local_min, support, tol; int kind; const char *name; } GP[64];
+static int NGP;
+static cw_node RAISE[4];
+static int NRAISE;
+static bool RAISED;
+
+/* tt_piece, and the prop's contact registered: support is the world height (G_BOTTOM, G_TOP) or z (G_BACK) it must
+ * meet; tol how far it may sink into it (a cushion in its frame); floating by more than 2 mm always fails */
+static cw_node gpiece(cw_node parent, const char *name, t3_geometry *g, t3_material *m, bool cast, bool receive, int kind,
+                      float support, float tol)
+{
+  t3_geometry_compute_bounding_box(g);
+  float lm = kind == G_BOTTOM ? g->bounding_box.min.y : kind == G_TOP ? g->bounding_box.max.y : g->bounding_box.min.z;
+  cw_node n = tt_piece(parent, name, g, m, cast, receive);
+  if (NGP >= 64) CW_FATAL("tricktable: more than 64 grounded props");
+  GP[NGP].node = n, GP[NGP].parent = parent, GP[NGP].local_min = lm, GP[NGP].support = support, GP[NGP].tol = tol;
+  GP[NGP].kind = kind, GP[NGP].name = name;
+  NGP++;
+  return n;
+}
+
+int tt_room_ground_check(char *worst, int cap)
+{
+  /* TT_TEST_RAISE=1 (the control): the probed props lifted 5 cm off what holds them */
+  if (cw_test_env("TT_TEST_RAISE") && !RAISED) {
+    for (int i = 0; i < NRAISE; i++) {
+      t3_vec3 p = cw_node3d_position(RAISE[i]);
+      p.y += 0.05f;
+      cw_node3d_set_position(RAISE[i], p);
+    }
+    RAISED = true;
+  }
+  int bad = 0;
+  float worst_gap = 0;
+  for (int i = 0; i < NGP; i++) {
+    t3_vec3 a = cw_node3d_position(GP[i].node), b = cw_node3d_position(GP[i].parent);
+    float at = GP[i].kind == G_BACK ? a.z + b.z + GP[i].local_min : a.y + b.y + GP[i].local_min;
+    float gap = GP[i].kind == G_TOP ? GP[i].support - at : at - GP[i].support; /* > 0: off its support */
+    if (gap > 0.002f || gap < -GP[i].tol - 0.002f) {
+      bad++;
+      if (fabsf(gap) > worst_gap && worst) {
+        worst_gap = fabsf(gap);
+        snprintf(worst, (size_t)cap, "%s %.1f mm", GP[i].name, gap * 1000);
+      }
+    }
+  }
+  return bad;
+}
+
+int tt_room_props(void) { return NGP; }
 
 /* points round a rounded rectangle (counter-clockwise seen from +y), with each point's outward normal */
 static int rrect_ring(float hx, float hz, float rc, int cs, float (*p)[2], float (*n)[2])
@@ -209,7 +264,7 @@ static void build_shell(cw_node w)
   float fw = 2 * ROOM_W, fd = ROOM_N + ROOM_S;
   t3_geometry *g = plane_y(fw, fd, fw / 0.9f, fd / 1.6f); /* four boards 22 cm wide a tile, 1.6 m long */
   t3_geometry_translate(g, 0, 0, (ROOM_S - ROOM_N) * 0.5f);
-  tt_piece(w, "Floor", g, mat_surface(&fl, (t3_color){1, 1, 1}, 0.55f, 0, false), false, true);
+  gpiece(w, "Floor", g, mat_surface(&fl, (t3_color){1, 1, 1}, 0.55f, 0, false), false, true, G_BOTTOM, 0, 0);
   surface_release(&fl);
 
   /* walls: damask paper over walnut wainscoting, a chair rail between, a baseboard at the foot */
@@ -231,8 +286,8 @@ static void build_shell(cw_node w)
     gb_box(&b, 0, 0.08f, 0.02f, W[i].len * 0.5f, 0.08f, 0.012f, 0);                  /* baseboard */
     gb_box(&b, 0, WAINSCOT - 0.06f, 0.016f, W[i].len * 0.5f, 0.04f, 0.008f, 0);      /* top rail */
     gb_box(&b, 0, WAINSCOT + 0.02f, 0.03f, W[i].len * 0.5f, 0.03f, 0.03f, 0);        /* the chair rail's cap */
-    tt_tex_repeat(&wal, 2, 2);
-    tt_piece(wall, "Wainscot", gb_geometry(&b), mat_surface(&wal, (t3_color){1, 1, 1}, 0.45f, 0, true), true, true);
+    tt_tex_repeat(&wal, 10, 1.5f); /* (each box takes the whole picture: this puts the grain at a real board's scale) */
+    gpiece(wall, "Wainscot", gb_geometry(&b), mat_surface(&wal, (t3_color){1, 1, 1}, 0.45f, 0, true), true, true, G_BOTTOM, 0, 0);
   }
   /* the ceiling: warm plaster, dark at this distance from the lamp */
   t3_geometry *cg = plane_y(fw, fd, 1, 1);
@@ -244,31 +299,34 @@ static void build_shell(cw_node w)
   {
     cw_node sb = cw_node_new("Node3D", "Sideboard");
     cw_node_add_child(w, sb);
-    place(sb, 0.0f, 0, -ROOM_N + 0.26f, 0);
+    place(sb, 0.0f, 0, -ROOM_N + 0.236f, 0);
+    RAISE[NRAISE++] = sb;
     gb b = {0};
     gb_box(&b, 0, 0.47f, 0, 0.80f, 0.36f, 0.22f, 0);          /* the case */
     gb_box(&b, 0, 0.845f, 0.005f, 0.83f, 0.015f, 0.235f, 0);  /* the top, overhanging */
     for (int i = -1; i <= 1; i++) gb_box(&b, (float)i * 0.53f, 0.47f, 0.224f, 0.25f, 0.32f, 0.006f, 0); /* doors */
     for (int i = 0; i < 4; i++) gb_box(&b, i < 2 ? -0.74f : 0.74f, 0.055f, i & 1 ? 0.18f : -0.18f, 0.025f, 0.055f, 0.025f, 0); /* feet */
-    tt_tex_repeat(&wal, 1, 1);
-    tt_piece(sb, "Case", gb_geometry(&b), mat_surface(&wal, (t3_color){1, 1, 1}, 0.32f, 0, true), true, true);
+    tt_surface sbw = tt_tex_walnut(512);
+    tt_tex_repeat(&sbw, 2.5f, 1.2f);
+    gpiece(sb, "Sideboard", gb_geometry(&b), mat_surface(&sbw, (t3_color){1, 1, 1}, 0.32f, 0, true), true, true, G_BOTTOM, 0, 0);
     gb p = {0};
     for (int i = -1; i <= 1; i++) gb_box(&p, (float)i * 0.53f + 0.17f, 0.52f, 0.236f, 0.006f, 0.04f, 0.008f, 0);
+    surface_release(&sbw);
     tt_piece(sb, "Pulls", gb_geometry(&p), mat_std(0xc9a05a, 0.3f, 1), true, true);
     /* a decanter and two glasses on it: clear glass, amber in the decanter */
     const float dec[][2] = {{0, 0}, {0.05f, 0}, {0.055f, 0.01f}, {0.058f, 0.10f}, {0.045f, 0.15f}, {0.018f, 0.19f}, {0.016f, 0.23f}, {0.022f, 0.24f}, {0, 0.245f}};
     t3_material *glass = t3_mesh_physical_material_new(0xffffff);
     glass->roughness = 0.05f, glass->opacity = 0.22f, glass->clearcoat = 1.0f, glass->clearcoat_roughness = 0.02f, glass->depth_write = false;
     glass->transparent = true;
-    cw_node d = tt_piece(sb, "Decanter", lathe(dec, 9, 32), glass, true, true);
+    cw_node d = gpiece(sb, "Decanter", lathe(dec, 9, 32), glass, true, true, G_BOTTOM, 0.86f, 0);
     cw_node3d_set_position(d, (t3_vec3){-0.45f, 0.86f, 0.0f});
     const float liq[][2] = {{0, 0.004f}, {0.048f, 0.004f}, {0.053f, 0.012f}, {0.055f, 0.09f}, {0, 0.09f}};
-    cw_node l = tt_piece(sb, "Whisky", lathe(liq, 5, 32), mat_std(0x6a2c08, 0.1f, 0), false, true);
+    cw_node l = gpiece(sb, "Whisky", lathe(liq, 5, 32), mat_std(0x6a2c08, 0.1f, 0), false, true, G_BOTTOM, 0.864f, 0);
     cw_node3d_set_position(l, (t3_vec3){-0.45f, 0.86f, 0.0f});
     const float gl[][2] = {{0, 0}, {0.036f, 0}, {0.038f, 0.008f}, {0.040f, 0.085f}, {0.036f, 0.085f}, {0.034f, 0.012f}, {0, 0.012f}};
     for (int i = 0; i < 2; i++) {
       t3_material *gm = t3_material_clone(glass);
-      cw_node gn = tt_piece(sb, "Glass", lathe(gl, 7, 28), gm, true, true);
+      cw_node gn = gpiece(sb, "Glass", lathe(gl, 7, 28), gm, true, true, G_BOTTOM, 0.86f, 0);
       cw_node3d_set_position(gn, (t3_vec3){-0.25f + 0.1f * (float)i, 0.86f, 0.05f - 0.07f * (float)i});
     }
   }
@@ -276,7 +334,7 @@ static void build_shell(cw_node w)
   {
     cw_node pic = cw_node_new("Node3D", "Picture");
     cw_node_add_child(w, pic);
-    place(pic, 0.0f, 1.62f, -ROOM_N + 0.03f, 0);
+    place(pic, 0.0f, 1.62f, -ROOM_N, 0);
     int n = 256;
     uint8_t *px = malloc((size_t)n * (size_t)n * 4);
     for (int y = 0; y < n; y++)
@@ -314,7 +372,7 @@ static void build_shell(cw_node w)
     gb_box(&f, 0, -0.345f, 0.02f, 0.52f, 0.045f, 0.02f, 0);
     gb_box(&f, -0.495f, 0, 0.02f, 0.045f, 0.30f, 0.02f, 0);
     gb_box(&f, 0.495f, 0, 0.02f, 0.045f, 0.30f, 0.02f, 0);
-    tt_piece(pic, "Frame", gb_geometry(&f), mat_std(0xb08a3c, 0.35f, 1), true, true);
+    gpiece(pic, "PictureFrame", gb_geometry(&f), mat_std(0xb08a3c, 0.35f, 1), true, true, G_BACK, -ROOM_N, 0);
   }
   surface_release(&paper), surface_release(&wal);
 }
@@ -341,7 +399,7 @@ static void build_lamps(cw_node w)
   cw_node3d_set_position(bn, (t3_vec3){0, 0.07f, 0});
   t3_geometry *rod = t3_cylinder_geometry_new(0.006f, 0.006f, ROOM_H - TT_LAMP_Y - 0.2f, 12, 1, false);
   t3_geometry_translate(rod, 0, 0.2f + (ROOM_H - TT_LAMP_Y - 0.2f) * 0.5f, 0);
-  tt_piece(lamp, "Rod", rod, mat_std(0xc79a4e, 0.3f, 1), true, false);
+  gpiece(lamp, "PendantRod", rod, mat_std(0xc79a4e, 0.3f, 1), true, false, G_TOP, ROOM_H, 0.01f);
   t3_geometry *cup = t3_cylinder_geometry_new(0.06f, 0.06f, 0.03f, 24, 1, false);
   t3_geometry_translate(cup, 0, ROOM_H - TT_LAMP_Y - 0.015f, 0);
   tt_piece(lamp, "Canopy", cup, mat_std(0xc79a4e, 0.3f, 1), false, false);
@@ -353,7 +411,7 @@ static void build_lamps(cw_node w)
     gb b = {0};
     gb_box(&b, 0, 0, 0.008f, 0.04f, 0.09f, 0.008f, 0);
     gb_box(&b, 0, -0.03f, 0.06f, 0.008f, 0.008f, 0.055f, 0);
-    tt_piece(s, "Bracket", gb_geometry(&b), mat_std(0xc79a4e, 0.3f, 1), false, true);
+    gpiece(s, "SconceBracket", gb_geometry(&b), mat_std(0xc79a4e, 0.3f, 1), false, true, G_BACK, -ROOM_N, 0);
     const float sh[][2] = {{0.075f, -0.02f}, {0.05f, 0.11f}};
     t3_material *fab = mat_std(0xf3e3c4, 0.9f, 0);
     fab->side = T3_DOUBLE_SIDE;
@@ -369,6 +427,7 @@ static void build_table(cw_node w, const tt_room_desc *d)
 {
   cw_node t = cw_node_new("Node3D", "Table");
   cw_node_add_child(w, t);
+  RAISE[NRAISE++] = t;
   const float rc = 0.05f;
   /* the baize */
   tt_surface felt = tt_tex_felt(1024, d->felt);
@@ -387,7 +446,7 @@ static void build_table(cw_node w, const tt_room_desc *d)
   tt_surface lea = tt_tex_leather(512, d->leather);
   t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 0.5f, 0, true);
   lm->clearcoat = 0.35f, lm->clearcoat_roughness = 0.35f;
-  tt_piece(t, "Rail", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, rail, 10, 8, TT_FELT_Y, 6.0f), lm, true, true);
+  gpiece(t, "TableRail", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, rail, 10, 8, TT_FELT_Y, 6.0f), lm, true, true, G_BOTTOM, TT_FELT_Y - 0.012f, 0.002f);
   surface_release(&lea);
   /* the walnut frame under the rail and the apron */
   const float frame[][2] = {{TT_RAIL_W - 0.002f, -0.012f}, {TT_RAIL_W + 0.006f, -0.014f}, {TT_RAIL_W + 0.008f, -0.024f}, {TT_RAIL_W + 0.004f, -0.032f},
@@ -395,14 +454,14 @@ static void build_table(cw_node w, const tt_room_desc *d)
   tt_surface wal = tt_tex_walnut(512);
   t3_material *wm = mat_surface(&wal, (t3_color){1, 1, 1}, 0.35f, 0, true);
   wm->clearcoat = 0.6f, wm->clearcoat_roughness = 0.2f;
-  tt_piece(t, "Frame", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, frame, 8, 8, TT_FELT_Y, 4.0f), wm, true, true);
+  gpiece(t, "TableFrame", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, frame, 8, 8, TT_FELT_Y, 4.0f), wm, true, true, G_BOTTOM, TT_FELT_Y - 0.12f, 0);
   /* turned legs at the corners */
   const float leg[][2] = {{0.022f, 0}, {0.026f, 0.02f}, {0.020f, 0.05f}, {0.018f, 0.25f}, {0.026f, 0.32f}, {0.018f, 0.36f},
                           {0.024f, 0.42f}, {0.032f, 0.47f}, {0.032f, 0.62f}, {0.0f, 0.625f}};
-  float lx = TT_FELT_HALF + TT_RAIL_W - 0.05f, ly = TT_FELT_Y - 0.12f - 0.625f + 0.005f;
+  float lx = TT_FELT_HALF + TT_RAIL_W - 0.05f, ly = 0; /* on the floor; the profile's top (0.625) meets the apron's foot */
   for (int i = 0; i < 4; i++) {
     t3_material *m = t3_material_clone(wm);
-    cw_node lg = tt_piece(t, "Leg", lathe(leg, 10, 24), m, true, true);
+    cw_node lg = gpiece(t, "TableLeg", lathe(leg, 10, 24), m, true, true, G_BOTTOM, 0, 0);
     cw_node3d_set_position(lg, (t3_vec3){i & 1 ? lx : -lx, ly, i & 2 ? lx : -lx});
   }
   t3_release(wm);
@@ -434,6 +493,7 @@ static t3_geometry *chair_wood(void)
   return gb_geometry(&b);
 }
 
+static const float CHAIR_TURN[3] = {-0.06f, 0.04f, 0.07f};
 static void build_chairs(cw_node w, const tt_room_desc *d)
 {
   tt_surface wal = tt_tex_walnut(256), lea = tt_tex_leather(256, d->chair_leather ? d->chair_leather : 0x4a2416);
@@ -447,16 +507,42 @@ static void build_chairs(cw_node w, const tt_room_desc *d)
   for (int i = 0; i < 3; i++) {
     cw_node c = cw_node_new("Node3D", "Chair");
     cw_node_add_child(w, c);
-    place(c, AT[i].x, 0, AT[i].z, AT[i].yaw + (i == 1 ? 0.04f : i == 0 ? -0.06f : 0.07f));
+    place(c, AT[i].x, 0, AT[i].z, AT[i].yaw + CHAIR_TURN[i]);
+    if (i == 0) RAISE[NRAISE++] = c;
     t3_material *m1 = t3_material_clone(wm), *m2 = t3_material_clone(lm);
-    tt_piece(c, "Frame", chair_wood(), m1, true, true);
+    gpiece(c, "Chair", chair_wood(), m1, true, true, G_BOTTOM, 0, 0);
     t3_geometry *seat = tt_sweep_rrect(0.2f, 0.19f, 0.05f, pad, 5, 6, 0.43f, 4.0f);
-    tt_piece(c, "Seat", seat, m2, true, true);
+    gpiece(c, "ChairSeat", seat, m2, true, true, G_BOTTOM, 0.43f, 0.012f);
     t3_material *m3 = t3_material_clone(lm);
     tt_piece(c, "SeatTop", tt_rrect_cap(0.20f, 0.19f, 0.05f, 6, 0.478f, 1.0f), m3, true, true);
   }
   t3_release(wm), t3_release(lm);
   surface_release(&wal), surface_release(&lea);
+}
+
+bool tt_room_probe(int k, t3_vec3 *base, float *half_w, t3_vec3 *from)
+{
+  switch (k) {
+  case 0: { /* the west chair's leg nearest you */
+    float a = PI_F * 0.5f + CHAIR_TURN[0], best = -9;
+    for (int i = 0; i < 4; i++) {
+      float lx = i & 1 ? 0.2f : -0.2f, lz = i & 2 ? 0.19f : -0.19f;
+      t3_vec3 p = {-TT_CHAIR_D + lx * cosf(a) + lz * sinf(a), 0, -lx * sinf(a) + lz * cosf(a)};
+      if (p.z > best) best = p.z, *base = p;
+    }
+    *half_w = 0.018f, *from = (t3_vec3){0, 0, 1};
+    return true;
+  }
+  case 1: /* a table leg (south-west) */
+    *base = (t3_vec3){-(TT_FELT_HALF + TT_RAIL_W - 0.05f), 0, TT_FELT_HALF + TT_RAIL_W - 0.05f};
+    *half_w = 0.022f, *from = (t3_vec3){-0.28f, 0, 0.96f};
+    return true;
+  case 2: /* the sideboard's front right foot */
+    *base = (t3_vec3){0.74f, 0, -ROOM_N + 0.236f + 0.18f};
+    *half_w = 0.025f, *from = (t3_vec3){0, 0, 1};
+    return true;
+  default: return false;
+  }
 }
 
 void tt_room_build(cw_node world, const tt_room_desc *d)

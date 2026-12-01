@@ -3,5 +3,5 @@
 # the only list). A second word "dev" keeps a game out of the release and the art check (built, smoke-tested and
 # prompt-checked still).
 jewels
-spades dev
-pinochle dev
+spades
+pinochle

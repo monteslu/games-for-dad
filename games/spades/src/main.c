@@ -14,7 +14,8 @@
  *   spades_auto   the self-playing cart: a CPU plays your seat through the pad, the touch screen and the mouse
  *
  * Test switches (cw_test_env): TT_FAST=1 plays at 0.28 of the time (the original's FAST), SPADES_SEED=<n> the
- * shuffle's start, TT_BOT_OFF=1 the self-playing seat presses nothing (its control), BK_NO_HUD=1 the room alone
+ * shuffle's start, TT_BOT_OFF=1 the self-playing seat presses nothing (its control), TT_TEST_ILLEGAL=1 a CPU plays a
+ * forbidden card and TT_TEST_FLOAT=1 the taken books hang in the air (the controls of tests/tricks-play.mjs), BK_NO_HUD=1 the room alone
  * (launcher art). */
 #include <math.h>
 #include <stdio.h>
@@ -570,6 +571,11 @@ static void start(int players, void *user)
   (void)players, (void)user;
   G.in_match = true;
   G.state = S_IDLE;
+  /* the test switches, read as the match starts (a host sends them after the cart's first frame) */
+  const char *sd = cw_test_env("SPADES_SEED");
+  if (sd) tt_rng_seed(&G.rng, (uint32_t)strtoul(sd, NULL, 10));
+  G.flow.speed = cw_test_env("TT_FAST") ? 0.28f : 1.0f;
+  tt_table_set_speed(G.flow.speed);
   G.confirm_held = true;
   sp_game_new(&G.g);
   for (int id = 0; id < 52; id++) G.deal_order[id] = id;
@@ -636,9 +642,8 @@ static void init(void *user)
   cw_project_load_input();
   tt_input_init();
   tt_hud_init();
-  const char *sd = cw_test_env("SPADES_SEED");
-  tt_rng_seed(&G.rng, sd ? (uint32_t)strtoul(sd, NULL, 10) : 0x9E3779B9u);
-  G.flow.speed = cw_test_env("TT_FAST") ? 0.28f : 1.0f;
+  tt_rng_seed(&G.rng, 0x9E3779B9u);
+  G.flow.speed = 1.0f;
   cw_shell_desc d = {.title = "SPADES", .subtitle = "you and your partner against West and East", .start = start, .quit = shell_quit,
                      .font = tt_font(), .accent = TT_GOLD};
   static const char *const NAMES[1] = {"You"};
@@ -650,7 +655,6 @@ static void init(void *user)
   cw_node world = cw_node_get(cw_tree_root(tree), "World");
   tt_table_init(tree, world, &(tt_table_desc){.ncards = 52, .face_of = face_of, .back = 0x7a1622, .back_ink = 0xd9b46a,
                                                .room = {.felt = 0x0e4824, .leather = 0x5a2a16, .chair_leather = 0x4a1c14}});
-  tt_table_set_speed(G.flow.speed);
   for (int id = 0; id < 52; id++) G.deal_order[id] = id;
   sync_cards();
   G.ring_seat = -1;

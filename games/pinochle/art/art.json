@@ -1,0 +1,13 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.jpg",
+  "screenshots": [
+    { "path": "shot-1.jpg", "label": "The auction: each bid announced in turn, you bid last with every other bid on the table" },
+    { "path": "shot-2.jpg", "label": "Play under trump: trump and the bid under the score, the trick number and the points taken on the right" },
+    { "path": "shot-3.jpg", "label": "Your turn: the cards you may not play are dimmed, the gold cursor on the one you will play" },
+    { "path": "shot-4.jpg", "label": "Later in the hand: taken tricks squared by each seat, your next card lifted on the cursor" }
+  ]
+}
