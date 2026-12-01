@@ -1,11 +1,17 @@
 # bowling: ten frames on a real alley, ported from the original Lua game.
 #   bowling                    the game
-#   bowling_auto               plays itself through the controls (pad and touch in turn), for cart-smoke
+#   bowling_auto               plays itself through the controls (pad, touch and mouse in turn), for cart-smoke
 #   bowling_rules_check        the scoring against tests/bowling-rules.mjs's own scorer (native only)
 #   bowling_rules_check_broken its control: a strike's bonus forgets its second ball (must fail)
 #   bowling_simcheck           the pin action, the hook and the pinsetter without a window (native only)
 #   bowling_simcheck_nopins    its control: pins pass through each other (must fail the pin-action rule)
 set(BW_SIM src/rules.c src/shot.c src/sim.c)
+set(BW_SRC src/main.c src/project.c src/view.c src/geo.c src/tex.c src/sound.c ${BW_SIM})
+set(CW_PROGRAMS ${CMAKE_CURRENT_SOURCE_DIR}/programs/bowling.txt)
+cw_add_app(bowling SOURCES ${BW_SRC} PACK ${CMAKE_CURRENT_SOURCE_DIR}/assets/roots.txt)
+cw_add_app(bowling_auto SOURCES ${BW_SRC} PACK ${CMAKE_CURRENT_SOURCE_DIR}/assets/roots.txt)
+target_compile_definitions(bowling_auto PRIVATE BOWLING_AUTOPILOT=1)
+add_dependencies(bowling_auto_pack bowling_pack)
 if(NOT CW_CART)
   add_executable(bowling_rules_check tools/rules_check.c src/rules.c)
   add_executable(bowling_rules_check_broken tools/rules_check.c src/rules.c)

@@ -1,0 +1,16 @@
+; bowling project settings
+name = Bowling
+app = bowling
+main_scene = scenes/main.cwscene
+app_id = org.cartwheel.bowling
+; the line and the pull, as the lane lies on screen (the ball rolls left to right): up and down steer the line toward
+; the far or the near gutter, left draws the ball back for more power and right eases it off
+input.aim_up = key:up, key:w, pad:up, axis:ly-@0.5
+input.aim_down = key:down, key:s, pad:down, axis:ly+@0.5
+input.pull_back = key:left, key:a, pad:left, axis:lx-@0.5
+input.pull_ease = key:right, key:d, pad:right, axis:lx+@0.5
+; locks the pull, then stops the curve meter (the throw); after the game, a new one
+input.throw = key:space, key:return, pad:south, pad:east, pad:west
+render.width = 1920
+render.height = 1080
+render.vsync = true

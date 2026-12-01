@@ -20,7 +20,7 @@ playable on a gamepad alone (touch and mouse work too).
 | Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | ported |
 | Eight Ball | `games/eightball` | Eight-ball against the house on a real-physics table | in progress |
 | Combo | `games/combo` | Shoot marbles; two of a colour merge into the next colour up | in progress |
-| Bowling | `games/bowling` | Ten frames of ten-pin, pins knocking each other down | in progress |
+| Bowling | `games/bowling` | Ten frames of ten-pin on a polished alley, pins knocking each other down | ported |
 | Minigolf | `games/minigolf` | Twenty-two holes of mini golf on a garden course | ported |
 
 ### Jewels
@@ -51,6 +51,16 @@ twelve tricks follow. Cards you may not play are dimmed, never hidden. First tea
 the pass, confirm picks a card and up sends the four.
 
 <img src="docs/screenshots/pinochle.jpg" alt="Pinochle: your hand with the card under the gold cursor lifted, a card led on the wine-red baize, trump and the bid under the score" width="640">
+### Bowling
+
+Ten frames of ten-pin on a polished alley, seen from beside the lane so the ball rolls left to right with the rack in
+view. Pull back from the ball and let go: the angle aims, the distance is power. Then a curve meter sweeps; stop it
+with a tap (its wide middle rolls straight, either end hooks late into the pins). On a pad, up and down steer the
+line, left draws the ball back and the throw button locks it in and stops the meter. Nothing is timed, the pins knock
+each other down in real physics, and a pinsetter sweeps the deadwood and resets the rack while the next ball is
+aimed. The rules, throw and hook keep the original game's tuning.
+
+<img src="docs/screenshots/bowling.jpg" alt="Bowling: a ball rolling down a polished maple lane toward a rack of white pins, lanes either side, the score sheet across the top" width="640">
 
 ### Minigolf
 

@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// bowling played as a person plays it, through romdev, on the shipping cart (build/cart-wgpu/carts/bowling.wasc):
+//
+//   pad      a whole game on the pad alone: from the title (the throw button on Play), every ball drawn back with the
+//            d-pad's left, the line nudged with up or down, locked with the throw button, the curve meter left to
+//            sweep a while and stopped with the throw button. The game must finish (ten frames, 11 to 21 balls), every
+//            ball thrown on the pad, pins must fall, the score must be the sum of its frames, and the roll and the
+//            crash must sound. Control: the same script without the lock press (the meter never starts, no ball goes):
+//            it must fail.
+//   touch    three balls by touch: a drag back from anywhere along the lane as it lies on screen (to the left), let
+//            go, then a tap to stop the meter. Each must throw, at the power of the drag's length. Control: the same
+//            drags pushed forward (toward the pins), which is not a pull: no ball may go, so the check must fail.
+//
+//   node tests/bowling-play.mjs [--gpu gl|webgpu|gl,webgpu]
+import { openCart, call, gpusArg } from './lib/romdev.mjs';
+
+const BALL_MAX = 900; // frames a ball may take to come to rest
+let failures = 0;
+const fail = (m) => { console.log(`FAIL: ${m}`); failures++; };
+const ok = (m) => console.log(`ok: ${m}`);
+
+async function startGame(h) {
+  await h.step(240); // the loading screen and the title
+  await h.timeline([{ frame: h.frame + 2, button: 'south', until: h.frame + 6 }], h.frame + 60);
+  const st = await h.state();
+  if (!st['game.playing']) throw new Error(`${h.app}: the title's Play did not start a game`);
+}
+
+async function stepUntil(h, field, equals, max) {
+  const r = await call('frame', { op: 'step', frames: max, stopWhen: { field, equals } }, h.session, { timeoutMs: 600000 + max * 3000 });
+  await h.now(); // the step ran its own frames: the handle's clock follows
+  return r.stopped;
+}
+
+async function padGame(gpu, lock) {
+  const h = await openCart('bowling', { gpu, seed: 7, tag: lock ? 'pad' : 'pad-control' });
+  try {
+    await startGame(h);
+    for (let ball = 0; ball < 21; ball++) {
+      const f = h.frame;
+      const steer = ball % 3 === 0 ? [] : [{ frame: f + 70, button: ball % 2 ? 'up' : 'down', until: f + 71 + (ball % 2) }];
+      const tl = [{ frame: f + 4, button: 'left', until: f + 4 + 44 + (ball * 7) % 16 }, ...steer];
+      if (lock) tl.push({ frame: f + 80, button: 'south', until: f + 83 }, { frame: f + 100 + (ball * 13) % 50, button: 'south', until: f + 103 + (ball * 13) % 50 });
+      await h.timeline(tl, f + 170);
+      if (!lock) break;
+      if (!(await stepUntil(h, 'game.state', 1, BALL_MAX))) {
+        if ((await h.state())['game.done']) break;
+        throw new Error('a ball never came to rest');
+      }
+      if ((await h.state())['game.done']) break;
+    }
+    const st = await h.state();
+    const rolls = st['game.rolls'].slice(0, st['game.nrolls']);
+    const frames = st['game.frames'];
+    const snd = st['snd.count']; // clack, gutter, pinclack, pinhit, roll, spare, strike
+    // the engine drew everything: no program missing, no draw skipped (a light made in the wrong order skips every lit draw)
+    if (st['cw.three.missing'] !== 0) problems.push(`${st['cw.three.missing']} draw states have no program`);
+    const ev = await h.events();
+    const errs = (ev.log || []).filter((l) => /\[error\]/.test(l.text));
+    if (errs.length) problems.push(`engine errors: ${errs.map((l) => l.text).join(' | ').slice(0, 300)}`);
+    const problems = [];
+    if (!st['game.done']) problems.push(`the game did not finish (frame ${st['game.frame']}, ${st['game.nrolls']} balls)`);
+    if (!(st['game.nrolls'] >= 11 && st['game.nrolls'] <= 21)) problems.push(`${st['game.nrolls']} balls`);
+    if (st['game.pad_throws'] !== st['game.nrolls'] || st['game.throws'] !== st['game.nrolls']) problems.push(`throws ${st['game.throws']} (pad ${st['game.pad_throws']}) for ${st['game.nrolls']} balls`);
+    const knocked = rolls.reduce((a, b) => a + b, 0);
+    if (knocked < 30) problems.push(`only ${knocked} pins fell in the game`);
+    if (st['game.done'] && frames[9] !== st['game.score']) problems.push(`score ${st['game.score']} but the tenth frame's total is ${frames[9]}`);
+    if (!(snd[4] > 0 && snd[3] + snd[1] > 0)) problems.push(`sounds: roll ${snd[4]}, crash ${snd[3]}, gutter ${snd[1]}`);
+    return { problems, summary: `${st['game.nrolls']} balls, rolls ${rolls.join(' ')}, score ${st['game.score']}, strikes ${st['game.strikes']}, spares ${st['game.spares']}` };
+  } finally { await h.close(); }
+}
+
+async function pointer(h, x, y, active, frames) {
+  await call('input', { op: 'pointer', id: 1, x: Math.round(x), y: Math.round(y), active, left: active }, h.session);
+  await h.step(frames);
+}
+
+async function touchBalls(gpu, back) {
+  const h = await openCart('bowling', { gpu, seed: 9, tag: back ? 'touch' : 'touch-control' });
+  try {
+    await startGame(h);
+    const powers = [];
+    for (let ball = 0; ball < 3; ball++) {
+      await h.step(30);
+      const len = [270, 220, 300][ball], dir = back ? -1 : 1; // the lane runs left to right on screen
+      const x0 = 900 + ball * 60, y0 = 700;
+      for (let i = 0; i <= 8; i++) await pointer(h, x0 + dir * len * i / 8, y0 + (ball - 1) * 4 * i / 8, true, 3);
+      await pointer(h, x0 + dir * len, y0, false, 10);
+      const st0 = await h.state();
+      powers.push(st0['shot.power_x100']);
+      await h.step(25);
+      await pointer(h, 960, 540, true, 2);
+      await pointer(h, 960, 540, false, 4);
+      if (back) await stepUntil(h, 'game.state', 1, BALL_MAX);
+    }
+    const st = await h.state();
+    const problems = [];
+    if (st['game.touch_throws'] !== 3) problems.push(`${st['game.touch_throws']} touch throws of 3`);
+    // the power is the drag's length along the lane's axis over MAX_PULL (300): within a few percent
+    [270, 220, 300].forEach((len, i) => { const want = Math.round(Math.min(1, len * 0.97 / 300) * 100); if (Math.abs(powers[i] - want) > 8) problems.push(`ball ${i + 1}: power ${powers[i]} for a ${len} px drag (about ${want})`); });
+    return { problems, summary: `touch throws ${st['game.touch_throws']}, powers ${powers.join(' ')}` };
+  } finally { await h.close(); }
+}
+
+for (const gpu of gpusArg()) {
+  const pad = await padGame(gpu, true);
+  if (pad.problems.length) fail(`${gpu} pad game: ${pad.problems.join('; ')} (${pad.summary})`); else ok(`${gpu} pad game: ${pad.summary}`);
+  const padc = await padGame(gpu, false);
+  if (padc.problems.length) ok(`${gpu} pad control fails as it must (${padc.problems[0]})`); else fail(`${gpu} pad control passed: the check cannot fail`);
+  const touch = await touchBalls(gpu, true);
+  if (touch.problems.length) fail(`${gpu} touch: ${touch.problems.join('; ')} (${touch.summary})`); else ok(`${gpu} touch: ${touch.summary}`);
+  const touchc = await touchBalls(gpu, false);
+  if (touchc.problems.length) ok(`${gpu} touch control fails as it must (${touchc.problems[0]})`); else fail(`${gpu} touch control passed: the check cannot fail`);
+}
+if (failures) { console.log(`${failures} failure(s)`); process.exit(1); }

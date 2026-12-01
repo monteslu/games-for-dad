@@ -1,0 +1,47 @@
+# three.c program states bowling draws (tools/programs.mjs fills this in from survey runs of bowling and bowling_auto)
+# surveyed (tools/programs.mjs): 32 state(s) the runs drew
+physical+map+fog+cc+l0181+xplain
+standard+fog+l0181+xplain
+physical+fog+cc+l0181+xplain
+physical+map+fog+instbig+cc+l0181+xplain
+standard+map+fog+rep+l0181+xplain
+physical+fog+sheen+l0181+xplain
+standard+fog+emap+l0181+xplain
+depth+xgi
+depth+instbig+xgi
+physical+map+fog+shadow+cc+l0181+s004+xgi
+standard+fog+shadow+l0181+s004+xgi
+physical+fog+shadow+cc+l0181+s004+xgi
+physical+map+fog+instbig+shadow+cc+l0181+s004+xgi
+standard+map+fog+rep+shadow+l0181+s004+xgi
+physical+fog+shadow+sheen+l0181+s004+xgi
+standard+fog+emap+l0181+xgi
+standard+fog+l0181+xgi
+standard+fog+shadow+l0181+s004+xgibuf
+standard+fog+emap+l0181+xgibuf
+physical+fog+shadow+cc+l0181+s004+xgibuf
+physical+map+fog+shadow+cc+l0181+s004+xgibuf
+standard+fog+l0181+xgibuf
+physical+fog+shadow+sheen+l0181+s004+xgibuf
+physical+map+fog+instbig+shadow+cc+l0181+s004+xgibuf
+standard+map+fog+rep+shadow+l0181+s004+xgibuf
+physical+map+fog+cc+l0181+xplain_gi
+standard+fog+l0181+xplain_gi
+physical+fog+cc+l0181+xplain_gi
+physical+map+fog+instbig+cc+l0181+xplain_gi
+standard+map+fog+rep+l0181+xplain_gi
+physical+fog+sheen+l0181+xplain_gi
+standard+fog+emap+l0181+xplain_gi
+# closure (tools/programs.mjs): 12 state(s), the surveyed materials in the environments surveyed for their class
+physical+fog+cc+l0181+xgi
+physical+fog+cc+l0181+xgibuf
+physical+fog+sheen+l0181+xgi
+physical+fog+sheen+l0181+xgibuf
+physical+map+fog+cc+l0181+xgi
+physical+map+fog+cc+l0181+xgibuf
+physical+map+fog+instbig+cc+l0181+xgi
+physical+map+fog+instbig+cc+l0181+xgibuf
+standard+fog+emap+shadow+l0181+s004+xgi
+standard+fog+emap+shadow+l0181+s004+xgibuf
+standard+map+fog+rep+l0181+xgi
+standard+map+fog+rep+l0181+xgibuf

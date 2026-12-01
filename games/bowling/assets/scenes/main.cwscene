@@ -1,0 +1,66 @@
+[scene format=1]
+
+; bowling's scene: the camera, the room's light, the reflections and the post chain. The alley itself (the lanes, the
+; pins, the ball, the pinsetter and the lamps over each lane) is built in code (src/view.c) under Main.
+[node name="Main" type="Node3D"]
+
+[node name="Camera" parent="." type="Camera3D"]
+position = vec3(-23, 30, 22)
+fov = 42
+cull_layers = 3
+near = 1
+far = 160
+
+[node name="Env" parent="." type="WorldEnvironment"]
+background = color(0.008, 0.007, 0.012, 1)
+ambient_color = color(0.5, 0.45, 0.55, 1)
+ambient_energy = 0.12
+sky_color = color(0.45, 0.42, 0.6, 1)
+ground_color = color(0.2, 0.12, 0.06, 1)
+hemi_energy = 0.25
+fog_mode = LINEAR
+fog_color = color(0.01, 0.008, 0.014, 1)
+fog_near = 40
+fog_far = 120
+
+; the lane's mirror for the ball and the boards: the alley round our lane, refreshed so the pins and the lamps show in
+; it (the ball is on layer 2, which it leaves out: a ball never mirrors itself)
+[node name="Probe" parent="." type="ReflectionProbe3D"]
+position = vec3(0, 4, 26)
+size = vec3(16, 12, 64)
+origin_offset = vec3(0, -2.5, 6)
+box_projection = true
+blend_distance = 1
+ambient = false
+resolution = 256
+update_mode = EVERY_N_FRAMES
+update_every = 4
+cull_mask = 5
+near = 0.1
+far = 120
+
+[node name="Post" parent="." type="PostProcess"]
+msaa = 4
+tonemap = AGX
+exposure = 1.0
+bloom = true
+bloom_intensity = 0.06
+bloom_threshold = 1.2
+bloom_knee = 0.5
+ssr = true
+ssr_max_distance = 30
+ssr_thickness = 0.6
+ssr_quality = 0.5
+ssr_intensity = 1
+ssao = true
+ssao_radius = 0.8
+ssao_intensity = 1
+vignette = true
+vignette_intensity = 0.3
+vignette_smoothness = 0.6
+glints = true
+glint_threshold = 3.0
+glint_intensity = 0.12
+glint_length = 0.03
+glint_points = 4
+glint_rotation = 0.785

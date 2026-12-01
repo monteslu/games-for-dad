@@ -1,0 +1,16 @@
+bowling: credits and licences
+
+Code: this repository (MIT, see LICENSE). The rules, the throw, the hook and the pin action are a port of the same
+author's earlier Lua game (https://github.com/monteslu/games-for-dad, bowling/), with its tuning. The alley, the lane's
+boards, the pins, the balls, the carpet and the masking panels are made by code in this repository (src/view.c,
+src/tex.c); no third-party art is shipped.
+
+Sounds (assets/sounds/): roll, pinhit, pinclack, gutter, strike and spare were synthesized for the original game (MIT,
+same author). clack is from frozenjs/minigolf (MIT, Iced Development LLC, https://github.com/frozenjs/minigolf),
+which the original game reused.
+
+Font: Atkinson Hyperlegible Bold (assets/fonts/AtkinsonBold.ttf), copyright 2020 Braille Institute of America, Inc.,
+SIL Open Font License 1.1 (assets/fonts/AtkinsonHyperlegible-OFL.txt). Chosen because it is designed for low-vision
+readers.
+
+The launcher art (art/) is made from the game's own frames by tools/make-art.sh.
