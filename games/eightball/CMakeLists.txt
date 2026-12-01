@@ -1,7 +1,7 @@
 # eightball: 8-ball against a CPU opponent on a 9-foot table in a pool hall; pull the cue back, nothing timed.
 #   eightball            the game
 #   eightball_auto       a bot plays the player's seat through the controls (pad and touch in turn) against the CPU
-#   eightball_test       the physics and match checks, headless (native only; tests/eightball-rules.mjs runs it)
+#   eightball_rules_check_sim       the physics and match checks, headless (native only; tests/eightball-rules.mjs runs it)
 #   eightball_rules_check the C rules and CPU against traces of the original Lua game (native only)
 set(CUEKIT ${CMAKE_CURRENT_SOURCE_DIR}/../common/cuekit)
 set(EB_SIM src/eb_rules.c src/eb_bot.c src/eb_table.c src/eb_game.c ${CUEKIT}/ck_shot.c)
@@ -17,10 +17,10 @@ foreach(t eightball eightball_auto)
   target_compile_options(${t} PRIVATE -ffp-contract=off)
 endforeach()
 if(NOT CW_CART)
-  add_executable(eightball_test tools/eb_test.c ${EB_SIM})
-  target_include_directories(eightball_test PRIVATE src ${CUEKIT})
-  target_compile_options(eightball_test PRIVATE -ffp-contract=off)
-  target_link_libraries(eightball_test PRIVATE cartwheel m)
+  add_executable(eightball_rules_check_sim tools/eb_test.c ${EB_SIM})
+  target_include_directories(eightball_rules_check_sim PRIVATE src ${CUEKIT})
+  target_compile_options(eightball_rules_check_sim PRIVATE -ffp-contract=off)
+  target_link_libraries(eightball_rules_check_sim PRIVATE cartwheel m)
   add_executable(eightball_rules_check tools/eb_rules_check.c src/eb_rules.c src/eb_bot.c)
   target_include_directories(eightball_rules_check PRIVATE src)
   target_link_libraries(eightball_rules_check PRIVATE m)

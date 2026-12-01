@@ -2,10 +2,10 @@
 // from Combo Pool: tiers, values, the inverted life costs and the cubic life curve). Each trace in tests/combo-rules/
 // is generated tables with the original's own answers (tests/combo-rules-driver.lua): the life cost, the life, the
 // warning and merge scores. build/native/games/combo/combo_rules_check replays them through games/combo/src and must
-// match every line. Then the physics and match checks (combo_test), each with its own control.
+// match every line. Then the physics and match checks (combo_rules_check_sim), each with its own control.
 // Controls (CB_RULES_BREAK): the life curve made linear, every tier costing the same. Each must fail at least one trace.
 //
-//   node tests/combo-rules.mjs                         check the committed traces, then combo_test
+//   node tests/combo-rules.mjs                         check the committed traces, then combo_rules_check_sim
 //   node tests/combo-rules.mjs --lua <combo/app dir> [--lua-bin <lua 5.4>]
 //                                                          write the traces again from the original
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'tests', 'combo-rules');
 const exe = join(ROOT, 'build/native/games/combo/combo_rules_check');
-const test = join(ROOT, 'build/native/games/combo/combo_test');
+const test = join(ROOT, 'build/native/games/combo/combo_rules_check_sim');
 const SEEDS = [12345, 7, 20261201];
 const COUNT = 2000;
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
@@ -50,7 +50,7 @@ for (const brk of ['linear', 'cost']) {
   else { bad++; console.log(`CONTROL PASSED (a failure): "${brk}" matched every trace`); }
 }
 const t = spawnSync(test, [], { encoding: 'utf8' });
-if (t.error) { console.log(`FAIL ${test}: ${t.error.message} (build it: TARGETS=native scripts/build.sh combo_test)`); process.exit(1); }
+if (t.error) { console.log(`FAIL ${test}: ${t.error.message} (build it: TARGETS=native scripts/build.sh combo_rules_check_sim)`); process.exit(1); }
 process.stdout.write(t.stdout || '');
-if (t.status !== 0) { bad++; console.log(`FAIL combo_test\n${t.stderr || ''}`); }
+if (t.status !== 0) { bad++; console.log(`FAIL combo_rules_check_sim\n${t.stderr || ''}`); }
 process.exit(bad ? 1 : 0);

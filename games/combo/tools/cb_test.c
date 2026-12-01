@@ -1,8 +1,8 @@
-/* combo_test: Combo's physics and match, headless. Each check prints one line; every check has a control that must
+/* combo_rules_check_sim: Combo's physics and match, headless. Each check prints one line; every check has a control that must
  * fail.
  *
- *   combo_test            run every check
- *   combo_test --measure  also print the shot fingerprint (distance and settle time at several powers) */
+ *   combo_rules_check_sim            run every check
+ *   combo_rules_check_sim --measure  also print the shot fingerprint (distance and settle time at several powers) */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>

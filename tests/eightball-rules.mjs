@@ -3,11 +3,11 @@
 // (tests/eightball-rules-driver.lua): judged shots (fouls, the 8, groups, who keeps the table) and CPU tables (the
 // shot it picks, its miss, its power, its safety, where it puts ball in hand).
 // build/native/games/eightball/eightball_rules_check replays them through games/eightball/src and must match every
-// line. Then the physics and match checks (eightball_test), each with its own control.
+// line. Then the physics and match checks (eightball_rules_check_sim), each with its own control.
 // Controls (EB_RULES_BREAK): the break able to lose on the 8, groups assigned the wrong way round, a wrong first
 // contact made a foul again. Each must fail at least one trace.
 //
-//   node tests/eightball-rules.mjs                         check the committed traces, then eightball_test
+//   node tests/eightball-rules.mjs                         check the committed traces, then eightball_rules_check_sim
 //   node tests/eightball-rules.mjs --lua <eightball/app dir> [--lua-bin <lua 5.4>]
 //                                                          write the traces again from the original
 import { spawnSync } from 'node:child_process';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'tests', 'eightball-rules');
 const exe = join(ROOT, 'build/native/games/eightball/eightball_rules_check');
-const test = join(ROOT, 'build/native/games/eightball/eightball_test');
+const test = join(ROOT, 'build/native/games/eightball/eightball_rules_check_sim');
 const SEEDS = [12345, 7, 20261201];
 const COUNT = 1500;
 const arg = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null);
@@ -52,7 +52,7 @@ for (const brk of ['break', 'assign', 'wrongfirst']) {
   else { bad++; console.log(`CONTROL PASSED (a failure): "${brk}" matched every trace`); }
 }
 const t = spawnSync(test, [], { encoding: 'utf8' });
-if (t.error) { console.log(`FAIL ${test}: ${t.error.message} (build it: TARGETS=native scripts/build.sh eightball_test)`); process.exit(1); }
+if (t.error) { console.log(`FAIL ${test}: ${t.error.message} (build it: TARGETS=native scripts/build.sh eightball_rules_check_sim)`); process.exit(1); }
 process.stdout.write(t.stdout || '');
-if (t.status !== 0) { bad++; console.log(`FAIL eightball_test\n${t.stderr || ''}`); }
+if (t.status !== 0) { bad++; console.log(`FAIL eightball_rules_check_sim\n${t.stderr || ''}`); }
 process.exit(bad ? 1 : 0);

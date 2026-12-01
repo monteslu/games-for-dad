@@ -1,8 +1,8 @@
-/* eightball_test: Eight Ball's physics and match, headless. Each check prints one line; every check has a control
+/* eightball_rules_check_sim: Eight Ball's physics and match, headless. Each check prints one line; every check has a control
  * that must fail (the same measurement on a table broken on purpose).
  *
- *   eightball_test            run every check
- *   eightball_test --measure  also print the shot fingerprint (distances and settle times at several powers) */
+ *   eightball_rules_check_sim            run every check
+ *   eightball_rules_check_sim --measure  also print the shot fingerprint (distances and settle times at several powers) */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
