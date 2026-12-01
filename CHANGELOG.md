@@ -2,7 +2,7 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
-## 0.2.0
+## 0.2.1
 
 The first release: all ten games on cartwheel-engine, each a `.wasc` cart (GL and WebGPU in one cart, launcher art
 inside) and an Android APK.
