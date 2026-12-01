@@ -2,11 +2,14 @@
 // bowling played as a person plays it, through romdev, on the shipping cart (build/cart-wgpu/carts/bowling.wasc):
 //
 //   pad      a whole game on the pad alone: from the title (the throw button on Play), every ball drawn back with the
-//            d-pad's left, the line nudged with up or down, locked with the throw button, the curve meter left to
+//            d-pad's down, the line nudged with left or right (the original game's pad), locked with the throw button, the curve meter left to
 //            sweep a while and stopped with the throw button. The game must finish (ten frames, 11 to 21 balls), every
 //            ball thrown on the pad, pins must fall, the score must be the sum of its frames, and the roll and the
 //            crash must sound. Control: the same script without the lock press (the meter never starts, no ball goes):
 //            it must fail.
+//   mapping  the original's pad, held for a moment each: right turns the line toward +x, left toward -x, down draws the
+//            ball back, up eases it off. Control: the remapped pad the port shipped with first (up and down steering,
+//            left pulling) read through the same rule: it must fail.
 //   touch    three balls by touch: a drag back from anywhere along the lane as it lies on screen (to the left), let
 //            go, then a tap to stop the meter. Each must throw, at the power of the drag's length. Control: the same
 //            drags pushed forward (toward the pins), which is not a pull: no ball may go, so the check must fail.
@@ -38,8 +41,8 @@ async function padGame(gpu, lock) {
     await startGame(h);
     for (let ball = 0; ball < 21; ball++) {
       const f = h.frame;
-      const steer = ball % 3 === 0 ? [] : [{ frame: f + 70, button: ball % 2 ? 'up' : 'down', until: f + 71 + (ball % 2) }];
-      const tl = [{ frame: f + 4, button: 'left', until: f + 4 + 44 + (ball * 7) % 16 }, ...steer];
+      const steer = ball % 3 === 0 ? [] : [{ frame: f + 70, button: ball % 2 ? 'right' : 'left', until: f + 71 + (ball % 2) }];
+      const tl = [{ frame: f + 4, button: 'down', until: f + 4 + 44 + (ball * 7) % 16 }, ...steer];
       if (lock) tl.push({ frame: f + 80, button: 'south', until: f + 83 }, { frame: f + 100 + (ball * 13) % 50, button: 'south', until: f + 103 + (ball * 13) % 50 });
       await h.timeline(tl, f + 170);
       if (!lock) break;
@@ -53,12 +56,12 @@ async function padGame(gpu, lock) {
     const rolls = st['game.rolls'].slice(0, st['game.nrolls']);
     const frames = st['game.frames'];
     const snd = st['snd.count']; // clack, gutter, pinclack, pinhit, roll, spare, strike
+    const problems = [];
     // the engine drew everything: no program missing, no draw skipped (a light made in the wrong order skips every lit draw)
     if (st['cw.three.missing'] !== 0) problems.push(`${st['cw.three.missing']} draw states have no program`);
     const ev = await h.events();
     const errs = (ev.log || []).filter((l) => /\[error\]/.test(l.text));
     if (errs.length) problems.push(`engine errors: ${errs.map((l) => l.text).join(' | ').slice(0, 300)}`);
-    const problems = [];
     if (!st['game.done']) problems.push(`the game did not finish (frame ${st['game.frame']}, ${st['game.nrolls']} balls)`);
     if (!(st['game.nrolls'] >= 11 && st['game.nrolls'] <= 21)) problems.push(`${st['game.nrolls']} balls`);
     if (st['game.pad_throws'] !== st['game.nrolls'] || st['game.throws'] !== st['game.nrolls']) problems.push(`throws ${st['game.throws']} (pad ${st['game.pad_throws']}) for ${st['game.nrolls']} balls`);
@@ -67,6 +70,30 @@ async function padGame(gpu, lock) {
     if (st['game.done'] && frames[9] !== st['game.score']) problems.push(`score ${st['game.score']} but the tenth frame's total is ${frames[9]}`);
     if (!(snd[4] > 0 && snd[3] + snd[1] > 0)) problems.push(`sounds: roll ${snd[4]}, crash ${snd[3]}, gutter ${snd[1]}`);
     return { problems, summary: `${st['game.nrolls']} balls, rolls ${rolls.join(' ')}, score ${st['game.score']}, strikes ${st['game.strikes']}, spares ${st['game.spares']}` };
+  } finally { await h.close(); }
+}
+
+// the pad's four directions, each held 20 frames from a fresh ball: what each did to the line and the pull. `swap` presses
+// the remapped pad (up for right, down for left, left for down, right for up): the control.
+async function padMapping(gpu, swap) {
+  const h = await openCart('bowling', { gpu, seed: 3, tag: swap ? 'map-control' : 'map' });
+  try {
+    await startGame(h);
+    await h.step(30);
+    const as = swap ? { right: 'up', left: 'down', down: 'left', up: 'right' } : { right: 'right', left: 'left', down: 'down', up: 'up' };
+    const seen = {};
+    for (const dir of ['right', 'left', 'left', 'down', 'up']) {
+      const before = await h.state();
+      await h.timeline([{ frame: h.frame + 1, button: as[dir], until: h.frame + 21 }], h.frame + 24);
+      const after = await h.state();
+      seen[dir] = { aim: after['shot.aim_mrad'] - before['shot.aim_mrad'], power: after['shot.power_x100'] - before['shot.power_x100'] };
+    }
+    const problems = [];
+    if (!(seen.right.aim > 100 && !seen.right.power)) problems.push(`right: aim ${seen.right.aim} mrad, power ${seen.right.power}`);
+    if (!(seen.left.aim < -100 && !seen.left.power)) problems.push(`left: aim ${seen.left.aim} mrad, power ${seen.left.power}`);
+    if (!(seen.down.power >= 25 && !seen.down.aim)) problems.push(`down: power ${seen.down.power}, aim ${seen.down.aim}`);
+    if (!(seen.up.power <= -20 && !seen.up.aim)) problems.push(`up: power ${seen.up.power}, aim ${seen.up.aim}`);
+    return { problems, summary: Object.entries(seen).map(([k, v]) => `${k} aim ${v.aim} power ${v.power}`).join(', ') };
   } finally { await h.close(); }
 }
 
@@ -103,6 +130,10 @@ async function touchBalls(gpu, back) {
 }
 
 for (const gpu of gpusArg()) {
+  const map = await padMapping(gpu, false);
+  if (map.problems.length) fail(`${gpu} pad mapping: ${map.problems.join('; ')}`); else ok(`${gpu} pad mapping (the original's): ${map.summary}`);
+  const mapc = await padMapping(gpu, true);
+  if (mapc.problems.length) ok(`${gpu} pad mapping control (the remapped pad) fails as it must (${mapc.problems[0]})`); else fail(`${gpu} pad mapping control passed: the check cannot fail`);
   const pad = await padGame(gpu, true);
   if (pad.problems.length) fail(`${gpu} pad game: ${pad.problems.join('; ')} (${pad.summary})`); else ok(`${gpu} pad game: ${pad.summary}`);
   const padc = await padGame(gpu, false);

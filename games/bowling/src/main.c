@@ -2,8 +2,8 @@
  * throw, hook and pin action (rules.c, shot.c, sim.c) to cartwheel, on a real alley drawn in 3D (view.c).
  *
  *   aim     the ball waits at the foul line. Pull back from it (a drag anywhere: the drag's angle is the line, its
- *           length the power) and let go; or on a pad steer the line with up and down (as the lane lies on screen),
- *           draw the ball back with left (right eases it off) and press the throw button to lock it in (with nothing
+ *           length the power) and let go; or on a pad steer the line with left and right (the original's pad),
+ *           draw the ball back with down (up eases it off) and press the throw button to lock it in (with nothing
  *           pulled that is a medium ball). Then the curve meter sweeps: a tap or the throw button stops it and the
  *           ball goes. Its wide middle is straight. Nothing is timed: the ball waits as long as it takes.
  *   roll    the ball rolls, hooks late if it was thrown with a curve, and the pins knock each other down. The
@@ -55,7 +55,9 @@ static struct {
   bw_shot shot;
   int state;
   bool in_match, built, sim_built;
-  cw_action up, down, back, ease, thr;
+  cw_action left, right, back, ease, thr;
+  bool trace;             /* BOWLING_TRACE: the hook check's path log, a fresh rack every ball */
+  int trace_n;
   cw_node camera;
   int last_player;
   uint32_t ticks;
@@ -119,7 +121,7 @@ static void shell_quit(void *u) {
 /* the grounding gate's runs (BOWLING_GROUND_CAM) go straight from the title into a game: the rack stands, the ball waits */
 static void menu_update(cw_shell_screen screen, void *u) {
   (void)u;
-  if (screen == CW_SHELL_TITLE && getenv("BOWLING_GROUND_CAM")) cw_shell_start(1);
+  if (screen == CW_SHELL_TITLE && (getenv("BOWLING_GROUND_CAM") || G.trace)) cw_shell_start(1);
 }
 static const char *const PAUSE_ITEMS[2] = { "New game", NULL };
 static void pause_item(int index, void *u) {
@@ -151,6 +153,15 @@ static void burst(bool big) {
 
 static void end_of_ball(void) {
   int down = bw_sim_count_down(&G.sim);
+  if (G.trace) {
+    /* the hook check: the outcome, then a fresh rack and the first ball again */
+    float x, y, z;
+    bw_sim_ball_pos(&G.sim, &x, &y, &z);
+    cw_info("BE %d %d %.2f %.2f %.2f", down, G.sim.in_gutter ? 1 : 0, x, y, z);
+    bw_sound_stop(SND_ROLL), G.rolling_sound = false;
+    new_game();
+    return;
+  }
   bw_ball_result r = bw_end_of_ball(&G.game, down);
   bw_sound_stop(SND_ROLL);
   G.rolling_sound = false;
@@ -183,6 +194,7 @@ static void throw_ball(int how) {
   float vx, vz;
   if (!bw_shot_launch(&G.shot, &vx, &vz)) return;
   bw_sim_throw(&G.sim, vx, vz, G.shot.spin);
+  if (G.trace) cw_info("BT %.6f %.6f %.6f", G.shot.aim, G.shot.power_set ? G.shot.power : G.shot.pull / BW_MAX_PULL, G.shot.spin), G.trace_n = 0;
   G.state = ST_ROLL;
   float sp = sqrtf(vx * vx + vz * vz);
   bw_sound_play(SND_ROLL, 0.55f, 0.88f + sp / BW_MAX_SPEED * 0.22f);
@@ -238,9 +250,9 @@ static void screen_axes(void) {
 static void aim_tick(float dt) {
   bw_shot *s = &G.shot;
   bw_shot_tick_meter(s, dt);
-  /* the pad: the line and the pull as the lane lies on screen */
-  bool up = held_any(G.up), down = held_any(G.down), back = held_any(G.back), ease = held_any(G.ease);
-  if (!G.dragging) bw_shot_pad(s, down, up, back, ease, dt);
+  /* the pad, as the original had it: left and right steer the line, down pulls the ball back, up eases it off */
+  bool left = held_any(G.left), right = held_any(G.right), back = held_any(G.back), ease = held_any(G.ease);
+  if (!G.dragging) bw_shot_pad(s, left, right, back, ease, dt);
   if (pressed_any(G.thr)) {
     if (!s->power_set) {
       if (bw_shot_pad_lock(s)) bw_sound_play(SND_CLACK, 0.35f, 0.9f), G.dragging = false;
@@ -315,9 +327,9 @@ static void bot_plan(void) {
   float meter_wait = 8 + 50 * bot_rand(); /* where the meter is stopped */
   bot_push(B_WAIT, G.sim.cycling ? 60 : 30, 0, 0, 0, 0, 0);
   if (method == 0) {
-    bot_push(B_PAD, (int)(power * 60), 1u << CW_PAD_LEFT, 0, 0, 0, 0);
+    bot_push(B_PAD, (int)(power * 60), 1u << CW_PAD_DOWN, 0, 0, 0, 0);
     int steer = (int)(bot_rand() * 5) - 2;
-    if (steer) bot_push(B_PAD, abs(steer), 1u << (steer > 0 ? CW_PAD_UP : CW_PAD_DOWN), 0, 0, 0, 0);
+    if (steer) bot_push(B_PAD, abs(steer), 1u << (steer > 0 ? CW_PAD_RIGHT : CW_PAD_LEFT), 0, 0, 0, 0);
     bot_push(B_WAIT, 12, 0, 0, 0, 0, 0);
     bot_push(B_PAD, 3, 1u << CW_PAD_SOUTH, 0, 0, 0, 0);
     bot_push(B_WAIT, (int)meter_wait, 0, 0, 0, 0, 0);
@@ -408,6 +420,12 @@ static void fixed_update(void *u, double dt_d) {
   if (G.msg_t > 0) G.msg_t -= dt;
   if (G.state == ST_AIM) aim_tick(dt);
   bool ended = bw_sim_step(&G.sim, dt);
+  if (!view_ground_cam()) view_camera_update(G.camera, &G.sim, dt);
+  if (G.trace && G.state == ST_ROLL && ++G.trace_n <= 600) {
+    float x, y, z;
+    bw_sim_ball_pos(&G.sim, &x, &y, &z);
+    cw_info("BP %d %.2f %.2f %.2f", G.trace_n, x, y, z);
+  }
   if (G.state == ST_ROLL) {
     roll_tick();
     if (ended) end_of_ball();
@@ -461,9 +479,14 @@ static void scoreboard(void) {
   cw_r2d_rect(cw_rect_make(0, SB_H - 3, 1920, 3), rgba(GOLD.r, GOLD.g, GOLD.b, 0.45f));
   text("YOU", 34, 44, 46, MAPLE, CW_ALIGN_LEFT);
   char b[48];
-  if (G.state == ST_DONE) snprintf(b, sizeof b, "GAME OVER");
-  else snprintf(b, sizeof b, "FRAME %d  BALL %d", G.game.frame, G.game.ball);
-  text(b, 34, 112, 28, QUIET, CW_ALIGN_LEFT);
+  /* the frame and the ball on two lines, so they fit the name column beside frame 1 */
+  if (G.state == ST_DONE) text("GAME OVER", 34, 112, 30, QUIET, CW_ALIGN_LEFT);
+  else {
+    snprintf(b, sizeof b, "FRAME %d", G.game.frame);
+    text(b, 34, 104, 30, QUIET, CW_ALIGN_LEFT);
+    snprintf(b, sizeof b, "BALL %d", G.game.ball);
+    text(b, 34, 142, 30, QUIET, CW_ALIGN_LEFT);
+  }
   for (int f = 0; f < 10; f++) {
     float w = f == 9 ? F10_W : FW, x = NAME_W + (float)f * FW;
     bool live = f + 1 == G.game.frame && G.state != ST_DONE;
@@ -588,7 +611,7 @@ static void help_line(void) {
     float w = 1500, h = 64;
     cw_r2d_round_rect(cw_rect_make(960 - w * 0.5f, y - 10, w, h), 16, 6, rgba(0.03f, 0.03f, 0.05f, 0.72f));
     if (pointer) text("Pull back from the ball: the angle aims, the distance is power", 960, y, 38, QUIET, CW_ALIGN_CENTER);
-    else cw_prompt_text(font, "{aim_up|aim_down}: line    {pull_back}: power    {throw}: lock it in", -1, cw_v2(960, y), 38, QUIET, CW_ALIGN_CENTER);
+    else cw_prompt_text(font, "{aim_left|aim_right}: line    {pull_back}: power    {throw}: lock it in", -1, cw_v2(960, y), 38, QUIET, CW_ALIGN_CENTER);
   }
 }
 
@@ -635,7 +658,7 @@ static void draw_page(int index, cw_vec2 canvas, void *u) {
   cw_r2d_text(font, "HOW TO PLAY", cw_v2(x - m.width * 0.5f, y), &st);
   y += 120 * s;
   static const char *const L[] = { "Pull back from the ball and let go: the angle aims, the distance is power.",
-                                   "On a pad: {aim_up|aim_down} steer the line, {pull_back} draws the ball back, {throw} locks it in.",
+                                   "On a pad: {aim_left|aim_right} steer the line, {pull_back} draws the ball back, {throw} locks it in.",
                                    "Then the curve meter sweeps. Stop it with a tap or {throw}:",
                                    "its wide middle rolls straight, either end hooks late into the pins.",
                                    "Ten frames. A strike takes your next two balls as a bonus, a spare your next one.",
@@ -696,7 +719,7 @@ static bool warmup(void *u) {
 static void init(void *u) {
   (void)u;
   cw_project_load_input();
-  G.up = cw_action_find("aim_up"), G.down = cw_action_find("aim_down"), G.back = cw_action_find("pull_back"), G.ease = cw_action_find("pull_ease");
+  G.left = cw_action_find("aim_left"), G.right = cw_action_find("aim_right"), G.back = cw_action_find("pull_back"), G.ease = cw_action_find("pull_ease");
   G.thr = cw_action_find("throw");
   font = cw_font_load("fonts/AtkinsonBold.ttf", &(cw_font_desc){ .sdf_padding = 10 });
   cw_prompt_set_font(font);
@@ -711,6 +734,9 @@ static void init(void *u) {
   bw_sound_init();
   bw_sim_build(&G.sim);
   G.sim_built = true;
+  G.trace = getenv("BOWLING_TRACE") != NULL;
+  /* BOWLING_HOOK=force020: the hook check's control, the hook as a push alone (never in play) */
+  G.sim.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020");
   bw_game_new(&G.game);
   bw_shot_reset(&G.shot);
   G.state = ST_AIM;

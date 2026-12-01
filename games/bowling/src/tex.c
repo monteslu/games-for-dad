@@ -223,11 +223,14 @@ uint8_t *bw_tex_ball(int style) {
 
 /* ── the pin ───────────────────────────────────────────────────────────── */
 
-uint8_t *bw_tex_pin(void) {
+uint8_t *bw_tex_pin(bool control_low) {
   const int W = BW_PIN_TEX_W, H = BW_PIN_TEX_H;
   uint8_t *px = malloc((size_t)W * H * 4);
   for (int row = 0; row < H; row++) {
-    float h = ((float)row + 0.5f) / (float)H; /* row 0 is the base */
+    /* row 0 is the top of the picture, which the lathe's v puts at the crown (read the other way up, the stripes
+     * land round the belly: the control) */
+    float h = 1 - ((float)row + 0.5f) / (float)H;
+    if (control_low) h = 1 - h;
     for (int col = 0; col < W; col++) {
       float r = 0.955f, g = 0.950f, b = 0.925f;
       /* a faint wear toward the base */
@@ -302,6 +305,22 @@ uint8_t *bw_tex_panel(int style) {
       if (v > 0.82f && v < 0.9f) a = fmaxf(a, 0.35f * (fmodf(u * 40, 1) < 0.5f));
       r = lerp(r, c[1][0], a), g = lerp(g, c[1][1], a), b = lerp(b, c[1][2], a);
       put(&px[((size_t)y * W + x) * 4], r, g, b);
+    }
+  return px;
+}
+
+uint8_t *bw_tex_kick(void) {
+  /* the kickbacks' panelling: walnut-stained boards running along the deck (v), a dark seam between boards */
+  const int W = BW_KICK_TEX_W, H = BW_KICK_TEX_H, BOARDS = 6;
+  uint8_t *px = malloc((size_t)W * H * 4);
+  for (int y = 0; y < H; y++)
+    for (int x = 0; x < W; x++) {
+      float u = (float)x / W * BOARDS;
+      int board = (int)u;
+      float across = u - (float)board, r, g, b;
+      wood(across, (float)y * 3.0f, 40 + board, 0, &r, &g, &b);
+      float seam = clamp01(1 - fminf(across, 1 - across) * 60);
+      put(&px[((size_t)y * W + x) * 4], lerp(r, 0.1f, seam), lerp(g, 0.06f, seam), lerp(b, 0.04f, seam));
     }
   return px;
 }

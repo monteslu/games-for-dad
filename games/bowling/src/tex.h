@@ -13,6 +13,7 @@
 #ifndef BOWLING_TEX_H
 #define BOWLING_TEX_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define BW_LANE_TEX_W 512
@@ -32,17 +33,23 @@ uint8_t *bw_tex_lane(void);
 uint8_t *bw_tex_approach(void);
 /* the ball's colours: 0 the player's (deep blue and violet), 1-4 the house balls on the return */
 uint8_t *bw_tex_ball(int style);
-uint8_t *bw_tex_pin(void);
+uint8_t *bw_tex_pin(bool control_low);
 uint8_t *bw_tex_carpet(void);
 uint8_t *bw_tex_panel(int style);
+/* the kickbacks' wood panelling (boards along v) */
+#define BW_KICK_TEX_W 256
+#define BW_KICK_TEX_H 1024
+uint8_t *bw_tex_kick(void);
 
 /* the pin's profile, bottom to top: height over the pin's height (0..1) and radius over its belly radius */
 #define BW_PIN_PROFILE_N 16
 extern const float bw_pin_profile[BW_PIN_PROFILE_N][2];
-/* the neck stripes, as heights over the pin's height */
-#define BW_PIN_STRIPE_A0 0.625f
-#define BW_PIN_STRIPE_A1 0.665f
-#define BW_PIN_STRIPE_B0 0.695f
-#define BW_PIN_STRIPE_B1 0.735f
+/* the neck stripes, as heights over the pin's height. A regulation pin is 15 in tall, narrowest at its neck (about
+ * 1.8 in across, 10 in up); the two red stripes wrap that narrow band, between about 9.5 and 10.75 in up, with a gap
+ * between them: here 9.6-10.05 in and 10.3-10.7 in. tests/bowling-pin.mjs measures them on a rendered pin. */
+#define BW_PIN_STRIPE_A0 0.640f
+#define BW_PIN_STRIPE_A1 0.670f
+#define BW_PIN_STRIPE_B0 0.687f
+#define BW_PIN_STRIPE_B1 0.713f
 
 #endif

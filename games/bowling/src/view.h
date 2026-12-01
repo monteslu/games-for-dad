@@ -27,6 +27,9 @@ void view_sync(const bw_sim *s, float dt);
 void view_celebrate(int kind);
 /* the original's framing (a side view from above the near rail, ball and rack both in frame) */
 void view_camera(cw_node camera);
+/* every tick: the camera follows the ball and closes in on the rack as it arrives, holds there for the count and
+ * eases back out to the original's framing for the next ball */
+void view_camera_update(cw_node camera, const bw_sim *s, float dt);
 
 /* the grounding gate (tests/bowling-ground.mjs). Environment: BOWLING_GROUND_CAM=1 (a low camera behind the rack) or 2
  * (low, looking back at the ball and the ball return), BOWLING_GROUND_HIDE=1 (those props left out: the reference

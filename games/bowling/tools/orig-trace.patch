@@ -1,0 +1,39 @@
+diff --git a/bowling/app/main.lua b/bowling/app/main.lua
+index be0a671..16780b2 100644
+--- a/bowling/app/main.lua
++++ b/bowling/app/main.lua
+@@ -1025,6 +1025,8 @@ local function throw()
+   -- about y span the ball like a top and did nothing at all.
+   b3.body_set_angular_velocity(ballBody, 0, 0, -aimSpin * MAX_SPIN)
+   throwSpin = aimSpin
++  TRACE_N = 0
++  love.log(string.format("BT %.6f %.6f %.6f", aimAngle, frac, aimSpin))
+   state = "rolling"
+   settleT = 0
+   -- The roll runs under the whole shot. Pitched slightly by how hard it was
+@@ -1148,6 +1150,13 @@ end
+ 
+ local function endOfBall()
+   local down = countDown()
++  do
++    local tx, ty, tz = b3.body_position(ballBody)
++    love.log(string.format("BE %d %d %.2f %.2f %.2f", down, inGutter and 1 or 0, tx, ty, tz))
++    rolls = {}; frameNo, ballNo = 1, 1; standingAtFrameStart = 10
++    resetPins(); placeBall(); state = "aim"; sounds.stop("roll"); rollingSound = false
++    return
++  end
+   local knockedThisBall = down - (10 - standingAtFrameStart)
+   rolls[#rolls + 1] = knockedThisBall
+ 
+@@ -1478,6 +1487,11 @@ function love.update(dt)
+     end
+ 
+     b3.world_step(world, 1 / 60, 8)
++    do
++      local tx, ty, tz = b3.body_position(ballBody)
++      TRACE_N = (TRACE_N or 0) + 1
++      if TRACE_N <= 600 then love.log(string.format("BP %d %.2f %.2f %.2f", TRACE_N, tx, ty, tz)) end
++    end
+ 
+     local vx, vy, vz = b3.body_velocity(ballBody)
+     local speed = math.sqrt(vx * vx + vy * vy + vz * vz)

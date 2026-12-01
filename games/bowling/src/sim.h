@@ -31,6 +31,7 @@ typedef struct bw_sim {
   bw_pin pins[10];
   /* the shot in flight */
   float throw_spin;
+  int hook_control;      /* 1: the hook check's control (bw_hook_force_only), never in play */
   bool rolling;
   float settle_t;
   bool hit_rack, in_gutter;

@@ -9,6 +9,7 @@
  *   {"kind":"hash", ...}   the world's state hash after a fixed sequence (the same on every run and host) */
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "../src/bowl.h"
@@ -45,6 +46,8 @@ static void fresh_rack(void) { bw_sim_reset_rack(&S); }
 
 int main(void) {
   bw_sim_build(&S);
+  /* BOWLING_HOOK=force020: the hook check's control (the push-only hook the port first shipped with) */
+  S.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020");
   const float travel = BW_PIN_ROW_Z - BW_FOUL_Z;
   static const struct { float target; const char *label; } AIMS[] = {
     { 0, "dead centre" }, { 24, "slight right" }, { 48, "right pocket" }, { 90, "wide right" }, { 130, "edge right" },
@@ -75,8 +78,10 @@ int main(void) {
     bool gut;
     int steps;
     int down = roll(0, 0.6f, 1.0f, &xp, &mo, &gut, &steps);
-    printf("{\"kind\":\"hook\",\"spin\":1,\"power\":0.6,\"x_at_pins\":%.1f,\"max_off\":%.1f,\"gutter\":%s,\"down\":%d,\"steps\":%d}\n", xp, mo,
-           gut ? "true" : "false", down, steps);
+    float ex, ey, ez;
+    bw_sim_ball_pos(&S, &ex, &ey, &ez);
+    printf("{\"kind\":\"hook\",\"spin\":1,\"power\":0.6,\"x_at_pins\":%.1f,\"max_off\":%.1f,\"gutter\":%s,\"down\":%d,\"steps\":%d,\"x_end\":%.1f}\n", xp, mo,
+           gut ? "true" : "false", down, steps, ex);
   }
 
   /* the pinsetter: a ball that leaves pins standing, then the deadwood cycle */

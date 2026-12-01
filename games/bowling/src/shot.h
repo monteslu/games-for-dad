@@ -51,16 +51,14 @@ void bw_shot_stop_meter(bw_shot *s);
 /* the launch velocity (px/s, along x and z); false when too slow to leave the hand */
 bool bw_shot_launch(const bw_shot *s, float *vx, float *vz);
 
-/* THE HOOK, for one step while the ball rolls on the boards: f is how far down the run the ball is (0 at the foul
- * line, 1 at the head pin), throw_spin the curve it was thrown with (-1..1). Returns the lateral acceleration in px/s^2
- * along +x (0 outside the bite).
- *
- * The original re-asserted a side roll about the direction of travel every step and pushed the other way with this
- * force. Measured in its own physics (tools/simcheck.c, the same Box3D calls), the two fought: the roll's friction
- * replaced the ball's forward roll each step, slowed it to half its speed, and at anything under full power drove it
- * into the gutter on the WRONG side whatever the curve. Here the ball leaves the hand skidding with no roll at all (a
- * straight ball is the original's, step for step) and the curve is the force alone, with the original's value,
- * ramp and taper: it hooks the way the meter says, late, and finishes on the boards at full power. */
-float bw_hook(float throw_spin, float f);
+/* THE HOOK, the original's, for one step while the ball rolls: f is how far down the run the ball is (0 at the foul
+ * line, 1 at the head pin), throw_spin the curve it was thrown with (-1..1). Returns false outside the bite. Inside it,
+ * *spin is the side roll to hold the ball at (rad/s about +z, the line of the lane: the original sets the ball's whole
+ * angular velocity to it every step, which also takes away its forward roll, so the ball skids) and *acc the sideways
+ * push in px/s^2 along +x. The roll's grip and the push pull against each other; what wins depends on the speed, and
+ * that is the original's hook as it was played, so the port keeps it exactly (tests/bowling-hook.mjs). */
+bool bw_hook(float throw_spin, float f, float *spin, float *acc);
+/* the control the hook check must fail: the hook as a sideways push alone, at 0.20 of the weight, no roll */
+float bw_hook_force_only(float throw_spin, float f);
 
 #endif

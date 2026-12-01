@@ -16,7 +16,17 @@
 #define BW_LANE_W 344.0f
 #define BW_LANE_LEN 4140.0f          /* the near end of the model to the pit */
 #define BW_FOUL_Z 620.0f             /* where the boards start; the ball sits at FOUL_Z + BALL_R */
-#define BW_GUTTER_W 90.0f
+#define BW_GUTTER_W 90.0f           /* the original's flat gutter */
+/* the gutters as built (sim.c, view.c): a circular channel just wide enough for the ball to drop into and run along
+ * its bottom. A real lane's gutter is 9.25 in, 77 px here, a little wider than its 8.5 in ball; this game's ball is
+ * half again life size (52 px, so it reads from the couch), so the channel is one ball wide, 104 px (12.5 in): 1.35
+ * times life against the ball's 1.5. Then the capping between this lane's gutter and the next one's, 18 px (2.2 in)
+ * a side. The original's flat gutters were 90 px with 12 px walls. */
+#define BW_GUT_W 104.0f
+#define BW_GUT_R 54.0f
+#define BW_GUT_DEPTH 44.0f
+#define BW_CAP_W 18.0f
+#define BW_CAP_H 24.0f
 #define BW_WALL_H 60.0f
 #define BW_PIT_LEN 680.0f
 #define BW_PIT_DEPTH 150.0f
@@ -49,14 +59,11 @@
 #define BW_MAX_SPEED 1500.0f         /* px per second at full power */
 #define BW_PULL_WORLD 760.0f         /* how far back up the lane the drawn arrow reaches at full power */
 #define BW_MIN_SPEED 200.0f          /* a throw slower than this does not leave the hand */
-/* THE HOOK's peak lateral force, in the ball's own weight. SOLVED against the original's stated aim, not copied: its
- * last value, 0.34, was chosen so that "a full curve lands near 110px, a big clearly visible arc that still finishes
- * on the boards" (an estimate scaled from 0.62's measured 201px). With the hook working as a force alone (shot.h says
- * why), 0.34 measures 188px from a centre line at full power, into the gutter at the head pin; 0.20 measures 111px.
- * tests/bowling-sim.mjs holds the full curve between 90 and 130px and on the boards. */
-#ifndef BW_HOOK_FORCE
-#define BW_HOOK_FORCE 0.20f
-#endif
+/* THE HOOK, as the original tuned it: the side roll the curve meter sets (MAX_SPIN rad/s about the line of the lane at a
+ * full curve), re-asserted every step while the hook bites, and a sideways push of HOOK_FORCE times the ball's weight
+ * against it (shot.h). tests/bowling-hook.mjs holds the port's paths to the original cart's, recorded in romdev. */
+#define BW_HOOK_FORCE 0.34f
+#define BW_MAX_SPIN 3.2f             /* rad/s of side roll at a full curve */
 #define BW_HOOK_START 0.18f          /* where down the run the hook starts to bite */
 #define BW_HOOK_TAPER 0.35f          /* how much of the side roll is spent by the pins */
 #define BW_SPIN_SWEEP 1.7f           /* seconds for one end-to-end pass of the curve meter */

@@ -19,10 +19,11 @@ static float smooth(float t) { t = clampf(t, 0, 1); return t * t * (3 - 2 * t); 
 
 /* the gutter's channel: a circular trough under each side of the lane (bowl.h keeps the original's flat GUTTER_W for
  * the record; the channel is what the ball and pins meet) */
-#define GW 128.0f                       /* channel width, px */
-#define G_R 70.0f                       /* its radius */
-#define G_DEPTH 48.0f                   /* its bottom below the lane */
-#define CAP_H 24.0f                     /* the capping beside it, above the lane */
+#define GW BW_GUT_W                      /* channel width, px */
+#define G_R BW_GUT_R                     /* its radius */
+#define G_DEPTH BW_GUT_DEPTH             /* its bottom below the lane */
+#define CAP_H BW_CAP_H                   /* the capping beside it, above the lane */
+#define CAP_HW (BW_CAP_W * 0.5f)
 #define KICK_H 380.0f                   /* the kickbacks beside the deck */
 #define KICK_Z0 (BW_PIN_ROW_Z - 150.0f)
 
@@ -75,10 +76,10 @@ static void build_alley(bw_sim *s) {
     float side = k ? 1.0f : -1.0f;
     channel(a, &sd, side, BW_FOUL_Z, BW_LANE_LEN);
     /* the capping beyond the channel (the original's outer wall: the ball cannot leave the building) */
-    box(a, &sd, side * (BW_LANE_W * 0.5f + GW + 14), (CAP_H - G_DEPTH) * 0.5f - 6, lane_mid, 14, (CAP_H + G_DEPTH) * 0.5f + 6, lane_half);
+    box(a, &sd, side * (BW_LANE_W * 0.5f + GW + CAP_HW), (CAP_H - G_DEPTH) * 0.5f - 6, lane_mid, CAP_HW, (CAP_H + G_DEPTH) * 0.5f + 6, lane_half);
     /* the kickbacks: tall side walls beside the deck and the pit that pins rattle off */
     float kz0 = KICK_Z0, kz1 = BW_DECK_END_Z + BW_PIT_LEN;
-    box(a, &sd, side * (BW_LANE_W * 0.5f + GW + 14), (KICK_H - BW_PIT_DEPTH) * 0.5f, (kz0 + kz1) * 0.5f, 14,
+    box(a, &sd, side * (BW_LANE_W * 0.5f + GW + CAP_HW), (KICK_H - BW_PIT_DEPTH) * 0.5f, (kz0 + kz1) * 0.5f, CAP_HW,
         (KICK_H + BW_PIT_DEPTH) * 0.5f, (kz1 - kz0) * 0.5f);
   }
 
@@ -193,7 +194,8 @@ void bw_sim_place_ball(bw_sim *s) {
 void bw_sim_throw(bw_sim *s, float vx, float vz, float throw_spin) {
   if (s->cycling) bw_sim_finish_cycle(s);
   cw_body3d_set_velocity(s->ball, (t3_vec3){ U(vx), 0, U(vz) });
-  cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, 0 });
+  /* the original releases the ball with the curve's side roll about the line of the lane */
+  cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, s->hook_control ? 0 : -throw_spin * BW_MAX_SPIN });
   s->throw_spin = throw_spin;
   s->rolling = true, s->settle_t = 0;
   s->hit_rack = s->in_gutter = false;
@@ -243,8 +245,13 @@ bool bw_sim_step(bw_sim *s, float dt) {
     /* THE HOOK BITES, before the step, every step, while the ball is on the boards */
     cw_xform3 b = cw_body3d_transform(s->ball);
     float f = (P(b.p.z) - BW_FOUL_Z) / (BW_PIN_ROW_Z - BW_FOUL_Z);
-    float acc = P(b.p.y) > -40 ? bw_hook(s->throw_spin, f) : 0;
-    if (acc != 0) {
+    float spin = 0, acc = 0;
+    bool bites = false;
+    if (P(b.p.y) > -40) {
+      if (s->hook_control) acc = bw_hook_force_only(s->throw_spin, f), bites = acc != 0;
+      else if ((bites = bw_hook(s->throw_spin, f, &spin, &acc))) cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, spin });
+    }
+    if (bites) {
       float m = cw_body3d_mass(s->ball);
       cw_body3d_apply_force(s->ball, (t3_vec3){ U(acc) * m, 0, 0 }, NULL);
     }

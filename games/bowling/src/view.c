@@ -13,14 +13,14 @@
 #include "tex.h"
 
 /* the gutters, capping and kickbacks, as sim.c builds them */
-#define GW 128.0f
-#define G_R 70.0f
-#define G_DEPTH 48.0f
-#define CAP_H 24.0f
+#define GW BW_GUT_W
+#define G_R BW_GUT_R
+#define G_DEPTH BW_GUT_DEPTH
+#define CAP_H BW_CAP_H
 #define CAP_X (BW_LANE_W * 0.5f + GW)          /* the capping's inner face */
-#define CAP_W 28.0f
+#define CAP_W BW_CAP_W
 #define KICK_H 210.0f                           /* drawn lower than sim.c's 380 so they never wall off the racks beside ours */
-#define KICK_NEAR_H 150.0f                      /* drawn lower on the camera's side, so it never hides the rack */
+#define KICK_NEAR_H 100.0f                      /* drawn lower on the camera's side (under a pin's height), so it never hides the rack */
 #define KICK_Z0 (BW_PIN_ROW_Z - 150.0f)
 #define PIT_Z1 (BW_DECK_END_Z + BW_PIT_LEN)
 #define PITCH ((CAP_X + CAP_W) * 2.0f)          /* one lane to the next */
@@ -146,6 +146,7 @@ static t3_geometry *pin_geometry(void) {
 /* one lane's fixed parts, x0 its centre: the boards, the gutters, the capping either side, the kickbacks, the pit */
 static void lane_module(cw_node parent, float x0, bool ours, t3_material *lane_m, t3_material *app_m, t3_material *gut_m, t3_material *cap_m,
                         t3_material *kick_m, t3_material *pit_m, t3_material *curtain_m, t3_material *trim_m) {
+  (void)ours;
   /* the boards */
   {
     gb b = { 0 };
@@ -190,12 +191,13 @@ static void lane_module(cw_node parent, float x0, bool ours, t3_material *lane_m
     piece(parent, "Capping", gb_geometry(&b), cap_m, true, true);
     piece(parent, "CappingTrim", gb_geometry(&t), trim_m, false, true);
   }
-  /* the kickbacks beside the deck and the pit (the one on the camera's side of our lane is drawn low) */
+  /* the kickbacks beside the deck and the pit (the pair between our lane and the camera is drawn low, and so is every
+   * lane's on the camera's side) */
   {
     gb b = { 0 };
     for (int s = -1; s <= 1; s += 2) {
-      float h = (ours && s < 0) || (!ours && x0 < 0 && s < 0) ? KICK_NEAR_H : KICK_H;
       float cx = x0 + (float)s * (CAP_X + CAP_W * 0.5f);
+      float h = (s < 0 || (cx < 0 && cx > -PITCH)) ? KICK_NEAR_H : KICK_H;
       gb_box(&b, VW(cx), VW((h - BW_PIT_DEPTH) * 0.5f), VW((KICK_Z0 + PIT_Z1) * 0.5f), VW(CAP_W * 0.5f), VW((h + BW_PIT_DEPTH) * 0.5f), VW((PIT_Z1 - KICK_Z0) * 0.5f), 0);
     }
     t3_retain(kick_m);
@@ -233,8 +235,9 @@ static void masking(cw_node parent, float x0, int style, t3_material *box_m, t3_
   t3_material_set_texture(m, T3_EMISSIVE_MAP, art);
   t3_release(art);
   piece(parent, "MaskingArt", gb_geometry(&f), m, false, false);
+  /* the light bar under the panel, tucked under its overhang (seen from above it is hidden; it lights the deck) */
   gb l = { 0 };
-  gb_box(&l, VW(x0), VW(MASK_Y0 - 6), VW(MASK_Z - 30), VW(hx - 30), VW(5), VW(12), 0);
+  gb_box(&l, VW(x0), VW(MASK_Y0 - 4), VW(MASK_Z + 40), VW(hx - 30), VW(3), VW(10), 0);
   t3_retain(bar_m);
   piece(parent, "LightBar", gb_geometry(&l), bar_m, false, false);
 }
@@ -292,19 +295,22 @@ bool view_build_step(void) {
   case 0:
     V.alley = cw_node_new("Node3D", "Alley");
     cw_node_add_child(V.root, V.alley);
-    M_lane = lacquer(texture(bw_tex_lane(), BW_LANE_TEX_W, BW_LANE_TEX_H, false), 1, 1, 1, 0.16f, 1, 0.02f);
+    M_lane = lacquer(texture(bw_tex_lane(), BW_LANE_TEX_W, BW_LANE_TEX_H, false), 1, 1, 1, 0.24f, 0.8f, 0.16f);
     return false;
   case 1:
-    M_app = lacquer(texture(bw_tex_approach(), BW_APPROACH_TEX_W, BW_APPROACH_TEX_H, false), 1, 1, 1, 0.32f, 0.7f, 0.08f);
-    M_gut = standard(0.012f, 0.012f, 0.015f, 0.62f, 0.1f);
-    M_cap = lacquer(NULL, 0.030f, 0.026f, 0.034f, 0.35f, 1, 0.06f);
-    M_kick = lacquer(NULL, 0.045f, 0.020f, 0.040f, 0.45f, 0.6f, 0.15f);
+    M_app = lacquer(texture(bw_tex_approach(), BW_APPROACH_TEX_W, BW_APPROACH_TEX_H, false), 1, 1, 1, 0.5f, 0.35f, 0.3f);
+    /* the gutters: brushed, anodised aluminium (a grey that takes the lamps softly, never a mirror); the capping: a
+     * lacquered composite in deep teal with a satin coat; the kickbacks: walnut-stained panels */
+    M_gut = standard(0.13f, 0.135f, 0.15f, 0.58f, 0.5f);
+    M_cap = lacquer(NULL, 0.035f, 0.17f, 0.19f, 0.42f, 0.8f, 0.22f);
+    M_kick = lacquer(texture(bw_tex_kick(), BW_KICK_TEX_W, BW_KICK_TEX_H, false), 0.42f, 0.26f, 0.18f, 0.45f, 0.6f, 0.25f);
     M_pit = standard(0.012f, 0.012f, 0.014f, 0.95f, 0);
     M_curtain = t3_mesh_physical_material_new(0xffffff);
     M_curtain->color = (t3_color){ 0.008f, 0.008f, 0.01f }, M_curtain->roughness = 1, M_curtain->sheen = 1;
     M_curtain->sheen_color = (t3_color){ 0.08f, 0.06f, 0.1f }, M_curtain->sheen_roughness = 0.5f;
-    M_trim = standard(0.8f, 0.78f, 0.74f, 0.22f, 1);
-    M_maskbox = standard(0.02f, 0.018f, 0.025f, 0.6f, 0);
+    /* the capping's edge: brushed steel, rough enough that a lamp spreads along it instead of burning a point */
+    M_trim = standard(0.55f, 0.55f, 0.56f, 0.5f, 1);
+    M_maskbox = standard(0.10f, 0.09f, 0.12f, 0.6f, 0);
     M_bar = standard(0.1f, 0.1f, 0.1f, 0.5f, 0);
     M_bar->emissive = (t3_color){ 1.0f, 0.92f, 0.8f }, M_bar->emissive_intensity = 1.5f;
     M_hood = lacquer(NULL, 0.10f, 0.03f, 0.06f, 0.3f, 1, 0.05f);
@@ -342,7 +348,9 @@ bool view_build_step(void) {
   case 5: {
     /* the pins: ours, and the neighbours' racks standing (one instanced draw) */
     V.pin_geo = pin_geometry();
-    V.pin_mat = lacquer(texture(bw_tex_pin(), BW_PIN_TEX_W, BW_PIN_TEX_H, false), 1, 1, 1, 0.28f, 1, 0.04f);
+    /* BOWLING_PIN_STRIPES_LOW: the pin check's control, the stripes at the height the port first drew them (round the
+     * belly, the texture read upside down) */
+    V.pin_mat = lacquer(texture(bw_tex_pin(getenv("BOWLING_PIN_STRIPES_LOW") != NULL), BW_PIN_TEX_W, BW_PIN_TEX_H, false), 1, 1, 1, 0.36f, 0.5f, 0.22f);
     for (int i = 0; i < 10; i++) {
       t3_retain(V.pin_geo), t3_retain(V.pin_mat);
       V.pins[i] = piece(V.alley, "Pin", V.pin_geo, V.pin_mat, true, true);
@@ -394,11 +402,13 @@ bool view_build_step(void) {
      * (two lane lamps, the deck lamp, the lamp over the bowlers' end behind the ball returns, which throws their shadows
      * forward onto the approach), then four plain */
     for (int i = 0; i < 2; i++) {
-      float z = 900 + 1700 * (float)i;
-      V.lamps[i] = spot(V.alley, "LaneLamp", P3(-120, 1500, z), P3(0, 0, z + 200), warm, 1300, 0.78f, 0.75f, true);
+      float z = 1000 + 1350 * (float)i;
+      /* a cone that pools on our lane and its gutters and stops short of the next lane, whose lacquer would otherwise
+       * mirror the lamp as a hot spot right under the camera */
+      V.lamps[i] = spot(V.alley, "LaneLamp", P3(-120, 1500, z), P3(0, 0, z + 200), warm, 1500, 0.52f, 0.85f, true);
     }
     V.deck_light = spot(V.alley, "DeckLamp", P3(0, MASK_Y0 - 20, MASK_Z - 520), P3(0, 0, BW_PIN_ROW_Z + 120), (t3_color){ 1, 0.95f, 0.88f }, 700, 0.75f, 0.6f, true);
-    spot(V.alley, "ApproachLamp", P3(PITCH * 0.5f, 1500, -1300), P3(PITCH * 0.5f, 0, -300), warm, 900, 0.7f, 0.7f, true);
+    spot(V.alley, "ApproachLamp", P3(PITCH * 0.5f, 1500, -1300), P3(PITCH * 0.3f, 0, 0), warm, 1500, 0.8f, 0.7f, true);
     /* the plain lamps light the lanes two and more away only: their cones stop short of our lane, so nothing of ours is
      * lit where its shadow should be (tests/bowling-ground.mjs) */
     static const int FAR[4] = { 2, 3, 4, -1 };
@@ -473,18 +483,68 @@ void view_celebrate(int kind) {
   V.glow_target = 1, V.glow_kind = (float)kind;
 }
 
-void view_camera(cw_node camera) {
-  /* the original's fit: the near end of the approach to the back row, with slack, across the frame's width */
-  const float tilt = 52.0f * 3.14159265f / 180.0f, fov = 42.0f;
-  float half_h = atanf(tanf(fov * 0.5f * 3.14159265f / 180.0f) * (1920.0f / 1080.0f));
-  float back_z = BW_PIN_ROW_Z + 3 * BW_PIN_SPACING * 0.87f, near_z = BW_FOUL_Z - 620;
-  float mid_z = (near_z + back_z) * 0.5f, span = ((back_z - near_z) + 260) * 1.10f;
-  float slant = span * 0.5f / tanf(half_h);
-  float dist = fmaxf(900, slant * cosf(tilt));
+/* A framing: the stretch of the lane from near_z to far_z fitted across the frame's width (with the original's slack),
+ * seen from beside the lane on the bowler's left, tilted down by tilt degrees, the look-at point lifted by lift (as a
+ * fraction of the original's 300 px at its distance) so the lane sits low in the frame, under the score sheet. */
+typedef struct { float near_z, far_z, tilt, lift, cx; } framing;
+
+#define CAM_FOV 42.0f
+static const framing AIM_FRAME = { BW_FOUL_Z - 620, BW_BACK_ROW_Z, 52, 1, 0 };
+/* the rack close up: from a little in front of the head pin to just past the back row, lower, so a standing pin reads as
+ * standing and a falling one as falling, and still high enough to see the whole deck over the near kickback */
+static const framing RACK_FRAME = { BW_PIN_ROW_Z - 460, BW_BACK_ROW_Z + 160, 40, 0.7f, -20 };
+
+static float frame_dist(framing f) {
+  float half_h = atanf(tanf(CAM_FOV * 0.5f * 3.14159265f / 180.0f) * (1920.0f / 1080.0f));
+  float span = ((f.far_z - f.near_z) + 260) * 1.10f;
+  return span * 0.5f / tanf(half_h) * cosf(f.tilt * 3.14159265f / 180.0f);
+}
+
+static void place(cw_node camera, framing f) {
+  float tilt = f.tilt * 3.14159265f / 180.0f;
+  float mid_z = (f.near_z + f.far_z) * 0.5f, dist = frame_dist(f);
   float tgt_y = BW_PIN_H * 0.5f;
-  cw_node3d_set_position(camera, P3(-dist, tgt_y + dist * tanf(tilt), mid_z));
-  cw_node3d_look_at(camera, P3(0, tgt_y + 300, mid_z), (t3_vec3){ 0, 1, 0 });
-  cw_node_set(camera, "fov", cw_val_float(fov));
+  /* the original lifted its look-at 300 px at its framing's distance: the same angle at any distance */
+  float lift = f.lift * 300.0f * dist / frame_dist(AIM_FRAME);
+  cw_node3d_set_position(camera, P3(f.cx - dist, tgt_y + dist * tanf(tilt), mid_z));
+  cw_node3d_look_at(camera, P3(f.cx, tgt_y + lift, mid_z), (t3_vec3){ 0, 1, 0 });
+  cw_node_set(camera, "fov", cw_val_float(CAM_FOV));
+}
+
+static framing mix(framing a, framing b, float t) {
+  return (framing){ a.near_z + (b.near_z - a.near_z) * t, a.far_z + (b.far_z - a.far_z) * t, a.tilt + (b.tilt - a.tilt) * t,
+                    a.lift + (b.lift - a.lift) * t, a.cx + (b.cx - a.cx) * t };
+}
+
+static struct { framing now; float hold; bool was_rolling, set; } CAM;
+
+void view_camera(cw_node camera) {
+  CAM.now = AIM_FRAME, CAM.set = true;
+  place(camera, AIM_FRAME);
+}
+
+void view_camera_update(cw_node camera, const bw_sim *s, float dt) {
+  if (!CAM.set) CAM.now = AIM_FRAME, CAM.set = true;
+  framing want = AIM_FRAME;
+  float bx, by, bz;
+  bw_sim_ball_pos(s, &bx, &by, &bz);
+  if (s->rolling) {
+    /* the camera rides with the ball and closes in on the rack as it arrives: half way down the run it starts to push
+     * in, and by the head pin the rack fills the frame */
+    float u = (bz - BW_FOUL_Z) / (BW_PIN_ROW_Z - BW_FOUL_Z);
+    u = u < 0.25f ? 0 : u > 0.95f ? 1 : (u - 0.25f) / 0.70f;
+    want = mix(AIM_FRAME, RACK_FRAME, u * u * (3 - 2 * u));
+    /* the ball stays in the frame (a slow ball that stops short is still seen) */
+    if (bz > -500 && bz < BW_PIN_ROW_Z && want.near_z > bz - 260) want.near_z = bz - 260;
+    CAM.hold = 1.0f;
+  } else if (CAM.hold > 0) {
+    /* the count: hold on the rack a moment after the ball is counted, then ease back out for the next */
+    CAM.hold -= dt;
+    want = CAM.now;
+  }
+  float k = 1 - expf(-dt * (s->rolling ? 5.0f : 3.5f));
+  CAM.now = mix(CAM.now, want, k);
+  place(camera, CAM.now);
 }
 
 /* ── the grounding gate ─────────────────────────────────────────────────── */
@@ -530,13 +590,18 @@ float view_ground_worst(const bw_sim *s, int *n, const char **what) {
 }
 
 /* the low cameras: 1 behind the rack in the pit, looking back up the lane along the deck; 2 low on the lane beyond
- * the foul line, looking back at the ball and the ball return */
+ * the foul line, looking back at the ball and the ball return; 3 level with the head pin, in front of it, close (the
+ * pin check, tests/bowling-pin.mjs) */
 bool view_ground_camera(cw_node camera) {
   if (ground_cam <= 0) return false;
   if (ground_cam == 1) {
     cw_node3d_set_position(camera, P3(-60, 95, 4330));
     cw_node3d_look_at(camera, P3(0, 20, 3760), (t3_vec3){ 0, 1, 0 });
     cw_node_set(camera, "fov", cw_val_float(36));
+  } else if (ground_cam == 3) {
+    cw_node3d_set_position(camera, P3(0, BW_PIN_H * 0.5f, BW_PIN_ROW_Z - 700));
+    cw_node3d_look_at(camera, P3(0, BW_PIN_H * 0.5f, BW_PIN_ROW_Z), (t3_vec3){ 0, 1, 0 });
+    cw_node_set(camera, "fov", cw_val_float(14));
   } else {
     cw_node3d_set_position(camera, P3(150, 110, 1180));
     cw_node3d_look_at(camera, P3(150, 20, 0), (t3_vec3){ 0, 1, 0 });
@@ -561,6 +626,12 @@ int view_ground_bases(const bw_sim *s, float (*out)[4], int cap) {
     out[n][0] = b.p.x * BW_PPM, out[n][1] = 0, out[n][2] = b.p.z * BW_PPM + BW_BALL_R * 0.2f, out[n][3] = BW_BALL_R * 0.35f, n++;
     /* a flat base (no ground under it to see): its radius negative */
     if (n < cap) out[n][0] = V.ret_x, out[n][1] = 0, out[n][2] = V.ret_z1, out[n][3] = -V.ret_w, n++;
+  } else if (ground_cam == 3 && cap >= 2) {
+    /* the head pin's foot and crown on its axis: the pin check measures heights on the pin between them */
+    cw_xform3 x = cw_body3d_transform(s->pins[0].body);
+    float base = x.p.y * BW_PPM - BW_PIN_H * 0.5f;
+    out[n][0] = x.p.x * BW_PPM, out[n][1] = base, out[n][2] = x.p.z * BW_PPM, out[n][3] = 1, n++;
+    out[n][0] = x.p.x * BW_PPM, out[n][1] = base + BW_PIN_H, out[n][2] = x.p.z * BW_PPM, out[n][3] = 1, n++;
   }
   return n;
 }

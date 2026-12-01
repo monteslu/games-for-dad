@@ -91,12 +91,20 @@ bool bw_shot_launch(const bw_shot *s, float *vx, float *vz) {
   return true;
 }
 
-float bw_hook(float throw_spin, float f) {
-  if (throw_spin == 0 || f <= BW_HOOK_START || f >= 1.15f) return 0;
-  /* 0 at the start of the bite, 1 by the pins: the ball tracks straight through the oil and turns on the dry back end */
+bool bw_hook(float throw_spin, float f, float *spin, float *acc) {
+  if (throw_spin == 0 || f <= BW_HOOK_START || f >= 1.15f) return false;
+  /* 0 at the start of the bite, 1 by the pins */
   float bite = fminf(1, (f - BW_HOOK_START) / (1 - BW_HOOK_START));
-  /* the side roll the curve comes from, a third of it spent by the pins */
+  /* the side roll, a third of it spent by the pins */
   float left = throw_spin * (1 - bite * BW_HOOK_TAPER);
-  /* a right curve (+) has to send the ball to the bowler's right, which is -x */
-  return -left * BW_HOOK_FORCE * BW_GRAVITY * BW_PPM * bite;
+  *spin = -left * BW_MAX_SPIN;
+  /* a right curve (+) pushes toward the bowler's right, which is -x */
+  *acc = -left * BW_HOOK_FORCE * BW_GRAVITY * BW_PPM * bite;
+  return true;
+}
+
+float bw_hook_force_only(float throw_spin, float f) {
+  if (throw_spin == 0 || f <= BW_HOOK_START || f >= 1.15f) return 0;
+  float bite = fminf(1, (f - BW_HOOK_START) / (1 - BW_HOOK_START));
+  return -throw_spin * (1 - bite * BW_HOOK_TAPER) * 0.20f * BW_GRAVITY * BW_PPM * bite;
 }

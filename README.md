@@ -57,9 +57,10 @@ the pass, confirm picks a card and up sends the four.
 ### Bowling
 
 Ten frames of ten-pin on a polished alley, seen from beside the lane so the ball rolls left to right with the rack in
-view. Pull back from the ball and let go: the angle aims, the distance is power. Then a curve meter sweeps; stop it
-with a tap (its wide middle rolls straight, either end hooks late into the pins). On a pad, up and down steer the
-line, left draws the ball back and the throw button locks it in and stops the meter. Nothing is timed, the pins knock
+view; the camera rides along with the ball and closes in on the rack as it arrives, so the pin action reads big. Pull back from the ball and let go: the angle aims, the distance is power. Then a curve meter sweeps; stop it
+with a tap (its wide middle rolls straight, either end hooks late into the pins). On a pad, as in the original game, left
+and right steer the line, down draws the ball back (up eases it off) and the throw button locks it in and stops the
+meter. Nothing is timed, the pins knock
 each other down in real physics, and a pinsetter sweeps the deadwood and resets the rack while the next ball is
 aimed. The rules, throw and hook keep the original game's tuning.
 

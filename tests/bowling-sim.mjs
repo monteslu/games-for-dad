@@ -8,9 +8,11 @@
 //               pins; a pocket hit must take 7+, an edge hit 3+, and not every aim may strike (aim that cannot miss
 //               is aim that does not matter). Control: bowling_simcheck_nopins (pins pass through each other) must
 //               fail the same rule.
-//   hook        a full curve from a centre line at full power lands 90-130px off at the head pin (the original's
-//               stated aim: about 110, a big arc that finishes on the boards), right goes right (-x), left goes +x,
-//               mirror images, and a straight ball stays straight.
+//   hook        the original's hook (tests/bowling-hook.mjs holds it to the original cart's paths; this is the quick
+//               check without a window): a full curve from a centre line at full power swings hard the way the meter
+//               says (right to -x, left to +x, more than 120 px by the head pin), mirror images; a straight ball stays
+//               straight; and at 0.6 power the side roll wins and a right curve runs into the +x gutter, as it does in
+//               the original. Control: BOWLING_HOOK=force020 (the push-only hook) must fail it.
 //   pinsetter   after a ball that leaves pins standing: every standing pin is back where it stood (within 4px,
 //               upright), every fallen one swept away; after a fresh rack all ten stand on their spots.
 //   determinism two runs give the same world hash.
@@ -80,16 +82,24 @@ const ctl = pinRule(run(findBin('bowling_simcheck_nopins')));
 if (!ctl.bad.length) fails.push('pin action control (pins pass through each other) passed: the rule cannot see pin action');
 else ok(`pin action control fails as it must (${ctl.bad.length} rules broken)`);
 
-const hooks = rows.filter((r) => r.kind === 'hook' && r.power === undefined);
-const h = (s) => hooks.find((r) => r.spin === s);
-const right = h(1), left = h(-1), straight = h(0);
-if (!(right.x_at_pins <= -90 && right.x_at_pins >= -130)) fails.push(`hook: a full right curve landed ${right.x_at_pins}px (wanted -90..-130)`);
-else ok(`hook: a full right curve lands ${right.x_at_pins}px at the head pin`);
-if (Math.abs(left.x_at_pins + right.x_at_pins) > 2) fails.push(`hook: left (${left.x_at_pins}) and right (${right.x_at_pins}) are not mirror images`);
-else ok(`hook: the left curve mirrors it (${left.x_at_pins}px)`);
-if (right.gutter || left.gutter) fails.push('hook: a full curve from the centre went into the gutter');
-if (Math.abs(straight.x_at_pins) > 1) fails.push(`hook: a straight ball drifted ${straight.x_at_pins}px`);
-else ok('hook: a straight ball stays straight');
+const hookRule = (rows) => {
+  const hooks = rows.filter((r) => r.kind === 'hook' && r.power === undefined);
+  const h = (s) => hooks.find((r) => r.spin === s);
+  const right = h(1), left = h(-1), straight = h(0), soft = rows.find((r) => r.kind === 'hook' && r.power !== undefined);
+  const bad = [], good = [];
+  const rx = right.x_at_pins, lx = left.x_at_pins;
+  if (!(rx < -120)) bad.push(`a full right curve reached ${rx}px (wanted beyond -120)`); else good.push(`a full right curve swings to ${rx}px`);
+  if (Math.abs(lx + rx) > 2) bad.push(`left (${lx}) and right (${rx}) are not mirror images`); else good.push(`the left mirrors it (${lx}px)`);
+  if (Math.abs(straight.x_at_pins) > 1) bad.push(`a straight ball drifted ${straight.x_at_pins}px`); else good.push('a straight ball stays straight');
+  if (!(soft.gutter && soft.x_end > 172)) bad.push(`a right curve at 0.6 power stayed on the boards (the original runs it into the +x gutter)`);
+  else good.push('a right curve at 0.6 power runs into the gutter before the rack, as in the original');
+  return { bad, good, soft };
+};
+const hr = hookRule(rows);
+if (hr.bad.length) fails.push(...hr.bad.map((b) => 'hook: ' + b)); else hr.good.forEach((g) => ok('hook: ' + g));
+const hctl = hookRule(execFileSync(bin, { encoding: 'utf8', env: { ...process.env, BOWLING_HOOK: 'force020' } }).trim().split('\n').map((l) => JSON.parse(l)));
+if (!hctl.bad.length) fails.push('hook control (the push-only hook) passed: the rule cannot see the hook');
+else ok(`hook control (the push-only hook) fails as it must (${hctl.bad[0]})`);
 
 const dw = rows.find((r) => r.kind === 'cycle' && r.rack === 'deadwood');
 if (dw.stood === 0 || dw.down === 10) fails.push('pinsetter: the check ball left nothing standing; aim it wider');
