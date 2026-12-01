@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  # pull requests: one run per branch, the newest wins. Pushes: one group per commit, so a push to main never cancels
+  # the run before it (a v* tag's release waits for its commit's run on main)
+  group: ci-${{ github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The game list is games.txt (scripts/games.sh reads it); nothing here names a game.
+jobs:
+  carts:
+    name: Carts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags, for the carts' version
+          filter: tree:0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build mesa-vulkan-drivers libvulkan1 libgles2 libgles-dev libegl1 libegl-mesa0 libgl1-mesa-dri zip unzip
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: deps
+          key: deps-sdk-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/deps.lock', 'scripts/fetch-deps.sh') }}
+      - name: Fetch the SDKs
+        run: scripts/fetch-deps.sh
+      - name: The game list
+        run: |
+          echo "GAMES=$(scripts/games.sh | tr '\n' ' ')" >> "$GITHUB_ENV"
+          echo "TARGETS_LIST=$(scripts/games.sh targets | tr '\n' ' ')" >> "$GITHUB_ENV"
+      # controls are shown with the engine's button prompts (cartwheel/prompt.h), never a maker's button names
+      - name: Check prompts
+        run: |
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          for g in $GAMES; do node deps/cartwheel-engine/tools/check-prompts.mjs games/$g || exit 1; done
+      # the table-game kit's headless tests, each with a control that must fail
+      - name: Kit tests
+        run: node tests/boardkit.mjs
+      # the contrast check's measurement on drawn frames (the rendered-frame check runs through romdev: tests/contrast.mjs)
+      - name: Contrast self-test
+        run: node tests/contrast.mjs --selftest
+      # each game's own headless rules tests where it has them (tests/<game>-rules.mjs, the port against the original), each with its controls
+      - name: Game rules tests
+        run: |
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          for g in $GAMES; do if [ -f tests/$g-rules.mjs ]; then node tests/$g-rules.mjs || exit 1; fi; done
+      # pushes to main link the carts as releases ship (ThinLTO, wasm-opt); pull requests link dev carts
+      - name: Build the carts (each game, and its self-playing <game>_auto where it has one)
+        run: |
+          [ "${GITHUB_EVENT_NAME}" = pull_request ] || export RELEASE=1
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          TARGETS=cart-wgpu scripts/build.sh $TARGETS_LIST
+      # every release cart carries its launcher art (games/<game>/art); the control (no cover) must fail
+      - name: Cart art
+        run: node tests/cart-art.mjs
+      - name: Cart art (the engine's check-art)
+        run: |
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          node deps/cartwheel-engine/tools/check-art.mjs $(for g in $(scripts/games.sh release); do echo build/cart-wgpu/carts/$g.wasc; done)
+      - name: Cart version
+        run: |
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          node tests/cart-version.mjs $GAMES
+      - name: Smoke test (each game's cart in wasmcart's Node host on lavapipe, WebGPU)
+        run: |
+          # shellcheck disable=SC2086,SC2046 # the game list splits into words on purpose
+          VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json node tests/cart-smoke.mjs --frames 60 $GAMES
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cart-smoke
+          path: out/cart-smoke/
+          retention-days: 7
+
+  # every release game as an Android APK (cwexport's android-arm64 preset), then launched on an emulator
+  android:
+    name: Android APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags: the APKs carry the carts' version
+          filter: tree:0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build zip unzip
+      - name: Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Cache dependencies
+        uses: actions/cache@v6
+        with:
+          path: deps
+          key: deps-sdk-android-arm64-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/deps.lock', 'scripts/fetch-deps.sh') }}
+      - name: Fetch the SDKs and the toolchain
+        run: CW_SDK_TARGETS=android-arm64 CW_TOOLCHAINS=1 scripts/fetch-deps.sh
+      - name: Build and package an APK per game
+        run: scripts/apk.sh
+      - name: Every APK carries this build's version in its name
+        run: |
+          mkdir -p out/check && cp out/apk/*.apk out/check/
+          # (cart-version also wants a cart beside the packages: the first game's, built for the check)
+          g=$(scripts/games.sh release | head -1)
+          TARGETS=cart-wgpu scripts/build.sh "$g" && cp "build/cart-wgpu/carts/$g.wasc" out/check/
+          node tests/cart-version.mjs --dir out/check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          path: out/apk/*.apk
+          retention-days: 14
+          if-no-files-found: error
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch each game on an emulator (x86_64 image with arm64 translation)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: scripts/apk-smoke.sh out/apk 25
