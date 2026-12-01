@@ -23,7 +23,11 @@ for f in "${apks[@]}"; do
   pid="$(running "$id")"
   backend="$(adb logcat -d -s 'cartwheel:*' 'SDL:*' | grep -E 'WebGPU|GL:' | head -3 || true)"
   if [ -z "$pid" ]; then
-    echo "FAIL $game: not running after $WAIT s"; adb logcat -d | tail -40; failed=1
+    echo "FAIL $game: not running after $WAIT s"
+    echo "  -- crash buffer"; adb logcat -d -b crash | tail -60
+    echo "  -- the game's process, ActivityManager and the engine"
+    adb logcat -d | grep -E "$id|ActivityManager|lowmemorykiller|cartwheel|SDL|DEBUG|libc|F/" | tail -80
+    failed=1
   elif [ -z "$backend" ]; then
     echo "FAIL $game: running (pid $pid) but logged no render backend"; adb logcat -d | tail -40; failed=1
   else
