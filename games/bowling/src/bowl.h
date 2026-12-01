@@ -1,0 +1,84 @@
+/* bowling: the alley's numbers, shared by the simulation, the view and the tests.
+ *
+ * Every length here is in the original game's units, "px": the lane runs at 8 px per inch (pins on 12 in centres
+ * are PIN_SPACING = 96 px apart), and the physics world is those px divided by PPM (90 px to the simulated metre), as
+ * the original's Box3D world was. Keeping the original's numbers, and its scale, is what keeps the throw, the hook
+ * and the pin action exactly as they were tuned: see the original's docs/BOWLING.md for why each value is what it is.
+ * tests/bowling-rack.mjs reads these #defines straight out of this file. */
+#ifndef BOWLING_BOWL_H
+#define BOWLING_BOWL_H
+
+#define BW_PPM 90.0f                 /* px to the simulated metre */
+#define BW_GRAVITY 9.81f             /* simulated metres per second squared */
+
+/* the lane: its width is set by the rack (the corner pins must stand on the boards), its run is shortened from life
+ * so the ball stays big enough to see */
+#define BW_LANE_W 344.0f
+#define BW_LANE_LEN 4140.0f          /* the near end of the model to the pit */
+#define BW_FOUL_Z 620.0f             /* where the boards start; the ball sits at FOUL_Z + BALL_R */
+#define BW_GUTTER_W 90.0f
+#define BW_WALL_H 60.0f
+#define BW_PIT_LEN 680.0f
+#define BW_PIT_DEPTH 150.0f
+
+/* the ball, deliberately oversized (8.5 in would be lost at this camera distance) */
+#define BW_BALL_R 52.0f
+/* the pin: its belly radius and its height, true to scale */
+#define BW_PIN_R 19.0f
+#define BW_PIN_H 120.0f
+#define BW_PIN_SPACING 96.0f
+#define BW_PIN_ROW_Z 3740.0f         /* the head pin */
+#define BW_PIN_SEG 22                /* sides of each of the pin's hulls */
+
+/* pin action (BOWLING.md "Pin action is the game") */
+#define BW_BALL_FRICTION 0.18f
+#define BW_BALL_REST 0.05f
+#define BW_BALL_ROLL 0.004f
+#define BW_PIN_FRICTION 0.22f
+#define BW_PIN_REST 0.55f
+#define BW_PIN_DENSITY 0.9f          /* against the pin's computed volume: 4:1 ball to pin */
+#define BW_BALL_DENSITY 0.40f
+#define BW_PIN_LIN_DAMP 0.04f
+#define BW_PIN_ANG_DAMP 0.06f
+#define BW_BALL_LIN_DAMP 0.08f
+#define BW_BALL_ANG_DAMP 0.12f
+#define BW_SUBSTEPS 8
+
+/* the throw: one pull sets direction and power, a sweeping meter sets the curve */
+#define BW_MAX_PULL 300.0f           /* finger travel for full power (the newest tuning: 180 -> 300) */
+#define BW_MAX_SPEED 1500.0f         /* px per second at full power */
+#define BW_PULL_WORLD 760.0f         /* how far back up the lane the drawn arrow reaches at full power */
+#define BW_MIN_SPEED 200.0f          /* a throw slower than this does not leave the hand */
+/* THE HOOK's peak lateral force, in the ball's own weight. SOLVED against the original's stated aim, not copied: its
+ * last value, 0.34, was chosen so that "a full curve lands near 110px, a big clearly visible arc that still finishes
+ * on the boards" (an estimate scaled from 0.62's measured 201px). With the hook working as a force alone (shot.h says
+ * why), 0.34 measures 188px from a centre line at full power, into the gutter at the head pin; 0.20 measures 111px.
+ * tests/bowling-sim.mjs holds the full curve between 90 and 130px and on the boards. */
+#ifndef BW_HOOK_FORCE
+#define BW_HOOK_FORCE 0.20f
+#endif
+#define BW_HOOK_START 0.18f          /* where down the run the hook starts to bite */
+#define BW_HOOK_TAPER 0.35f          /* how much of the side roll is spent by the pins */
+#define BW_SPIN_SWEEP 1.7f           /* seconds for one end-to-end pass of the curve meter */
+#define BW_SPIN_DEAD 0.16f           /* the middle of the meter that reads as straight */
+#define BW_MAX_AIM_DEG 30.0f         /* the aim goes where you point it, gutter included */
+
+/* settling: a beat of stillness before a ball is counted */
+#define BW_SETTLE_S 1.1f
+#define BW_STILL_BALL 40.0f          /* px/s */
+#define BW_STILL_PIN 30.0f
+#define BW_DOWN_TILT 0.72f           /* a pin whose up vector's y is below this is down */
+
+#define BW_DECK_END_Z (BW_PIN_ROW_Z + 3.0f * BW_PIN_SPACING * 0.87f + BW_PIN_R * 2.0f)
+#define BW_BACK_ROW_Z (BW_PIN_ROW_Z + 3.0f * BW_PIN_SPACING * 0.87f)
+
+/* the ten spots, head pin first, row by row from the bowler's left (x < 0 is the bowler's left) */
+static inline void bw_pin_spot(int i, float *x, float *z) {
+  static const int row_of[10] = { 0, 1, 1, 2, 2, 2, 3, 3, 3, 3 };
+  static const int idx_of[10] = { 0, 0, 1, 0, 1, 2, 0, 1, 2, 3 };
+  int row = row_of[i], k = idx_of[i];
+  *x = ((float)k - (float)row * 0.5f) * BW_PIN_SPACING;
+  *z = BW_PIN_ROW_Z + (float)row * BW_PIN_SPACING * 0.87f;
+}
+
+#endif
