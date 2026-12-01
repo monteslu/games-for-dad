@@ -21,7 +21,7 @@ for f in "${apks[@]}"; do
   adb shell monkey -p "$id" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
   sleep "$WAIT"
   pid="$(running "$id")"
-  backend="$(adb logcat -d -s cartwheel:* SDL:* | grep -E 'WebGPU|GL:' | head -3 || true)"
+  backend="$(adb logcat -d -s 'cartwheel:*' 'SDL:*' | grep -E 'WebGPU|GL:' | head -3 || true)"
   if [ -z "$pid" ]; then
     echo "FAIL $game: not running after $WAIT s"; adb logcat -d | tail -40; failed=1
   elif [ -z "$backend" ]; then
