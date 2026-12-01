@@ -1,0 +1,3589 @@
+game jacks 1
+i 1 8 0 -1
+s 1 idle 1000 0 --,--,--,--,-- - - 0 - false false
+i 11 0 0 -1
+i 36 0 1 0
+s 36 dealing 995 0 4Sf,6Df,4Hf,9Sf,7Df - - 0 - false false
+i 38 0 0 -1
+i 39 8 0 -1
+i 51 0 0 -1
+s 59 dealing 995 0 4S,6Df,4Hf,9Sf,7Df - - 0 - false false
+s 68 dealing 995 0 4S,6D,4Hf,9Sf,7Df - - 0 - false false
+s 77 dealing 995 0 4S,6D,4H,9Sf,7Df - - 0 - false false
+s 86 dealing 995 0 4S,6D,4H,9S,7Df - - 0 - false false
+i 94 4 0 -1
+s 95 holding 995 1 4S,6D,4H,9S,7D - - 0 - false false
+i 99 0 0 -1
+i 107 1 0 -1
+s 107 holding 995 1 4Sh,6D,4H,9S,7D - - 0 - false false
+i 113 0 0 -1
+i 116 1 0 -1
+s 116 holding 995 1 4S,6D,4H,9S,7D - - 0 - false false
+i 118 0 0 -1
+i 128 1 0 -1
+s 128 holding 995 1 4Sh,6D,4H,9S,7D - - 0 - false false
+i 139 0 0 -1
+i 145 1 0 -1
+s 145 holding 995 1 4S,6D,4H,9S,7D - - 0 - false false
+i 149 0 0 -1
+i 178 32 0 -1
+s 178 holding 995 0 4S,6D,4H,9S,7D - - 0 - false false
+i 180 0 0 -1
+i 189 16 0 -1
+s 189 holding 995 3 4S,6D,4H,9S,7D - - 0 - false false
+i 198 0 0 -1
+i 226 32 0 -1
+s 226 holding 995 0 4S,6D,4H,9S,7D - - 0 - false false
+i 236 0 0 -1
+i 240 2 0 -1
+s 240 drawing 995 0 5Hf,QCf,5Cf,AHf,9Hf - - 0 - false false
+i 247 0 0 -1
+i 263 2 0 -1
+i 270 0 0 -1
+s 272 drawing 995 0 5H,QCf,5Cf,AHf,9Hf - - 0 - false false
+i 277 16 0 -1
+i 281 0 0 -1
+s 281 drawing 995 0 5H,QC,5Cf,AHf,9Hf - - 0 - false false
+s 290 drawing 995 0 5H,QC,5C,AHf,9Hf - - 0 - false false
+s 299 drawing 995 0 5H,QC,5C,AH,9Hf - - 0 - false false
+s 308 result 995 0 5H,QC,5C,AH,9H PAIR 10100 0 loss false false
+i 319 4 0 -1
+i 326 0 0 -1
+i 333 16 0 -1
+i 334 0 0 -1
+i 343 16 0 -1
+i 349 0 0 -1
+i 363 0 1 2
+i 373 0 0 -1
+i 403 3 0 -1
+s 403 dealing 990 0 8Sf,KSf,ADf,7Sf,9Df - - 0 - false false
+i 405 0 0 -1
+i 413 0 1 5
+i 420 0 0 -1
+s 426 dealing 990 0 8S,KSf,ADf,7Sf,9Df - - 0 - false false
+i 432 1 0 -1
+s 435 dealing 990 0 8S,KS,ADf,7Sf,9Df - - 0 - false false
+i 442 0 0 -1
+i 444 0 1 4
+s 444 dealing 990 0 8S,KS,AD,7Sf,9Df - - 0 - false false
+i 453 0 0 -1
+s 453 dealing 990 0 8S,KS,AD,7S,9Df - - 0 - false false
+s 462 holding 990 1 8S,KS,AD,7S,9D - - 0 - false false
+i 494 16 0 -1
+i 502 0 0 -1
+i 529 8 0 -1
+s 529 holding 990 2 8S,KS,AD,7S,9D - - 0 - false false
+i 540 0 0 -1
+i 567 4 0 -1
+s 567 holding 990 1 8S,KS,AD,7S,9D - - 0 - false false
+i 579 0 0 -1
+i 614 0 1 4
+s 614 holding 990 4 8S,KS,AD,7Sh,9D - - 0 - false false
+i 618 0 0 -1
+i 650 0 1 1
+s 650 holding 990 1 8Sh,KS,AD,7Sh,9D - - 0 - false false
+i 662 0 0 -1
+i 673 2 0 -1
+s 673 holding 990 1 8S,KS,AD,7Sh,9D - - 0 - false false
+i 681 0 0 -1
+i 689 0 1 3
+s 689 holding 990 3 8S,KS,ADh,7Sh,9D - - 0 - false false
+i 701 0 0 -1
+i 741 32 0 -1
+s 741 holding 990 0 8S,KS,ADh,7Sh,9D - - 0 - false false
+i 751 0 0 -1
+i 782 1 0 -1
+s 782 drawing 990 0 QDf,5Df,ADh,7Sh,KHf - - 0 - false false
+i 784 0 0 -1
+s 814 drawing 990 0 QD,5Df,ADh,7Sh,KHf - - 0 - false false
+i 823 1 0 -1
+s 823 drawing 990 0 QD,5D,ADh,7Sh,KHf - - 0 - false false
+s 832 result 990 0 QD,5D,ADh,7Sh,KH HIGH_CARD 00100 0 loss false true
+i 835 0 0 -1
+s 835 result 990 0 QD,5D,ADh,7Sh,KH HIGH_CARD 00100 0 loss false false
+i 851 2 0 -1
+s 851 dealing 985 0 6Cf,3Df,9Sf,AHf,JSf - - 0 - false false
+i 860 0 0 -1
+s 874 dealing 985 0 6C,3Df,9Sf,AHf,JSf - - 0 - false false
+s 883 dealing 985 0 6C,3D,9Sf,AHf,JSf - - 0 - false false
+i 890 1 0 -1
+s 892 dealing 985 0 6C,3D,9S,AHf,JSf - - 0 - false false
+i 896 0 0 -1
+s 901 dealing 985 0 6C,3D,9S,AH,JSf - - 0 - false false
+s 910 holding 985 1 6C,3D,9S,AH,JS - - 0 - false false
+i 933 0 1 3
+s 933 holding 985 3 6C,3D,9Sh,AH,JS - - 0 - false false
+i 938 0 0 -1
+i 942 0 1 -1
+i 945 0 0 -1
+i 982 1 0 -1
+s 982 holding 985 3 6C,3D,9S,AH,JS - - 0 - false false
+i 990 0 0 -1
+i 998 0 1 4
+s 998 holding 985 4 6C,3D,9S,AHh,JS - - 0 - false false
+i 999 0 0 -1
+i 1029 0 1 2
+s 1029 holding 985 2 6C,3Dh,9S,AHh,JS - - 0 - false false
+i 1033 0 0 -1
+i 1037 32 0 -1
+s 1037 holding 985 0 6C,3Dh,9S,AHh,JS - - 0 - false false
+i 1040 0 0 -1
+i 1052 1 0 -1
+s 1052 drawing 985 0 QSf,3Dh,THf,AHh,8Df - - 0 - false false
+i 1059 0 0 -1
+i 1082 0 1 -1
+s 1084 drawing 985 0 QS,3Dh,THf,AHh,8Df - - 0 - false false
+i 1089 0 0 -1
+s 1093 drawing 985 0 QS,3Dh,TH,AHh,8Df - - 0 - false false
+s 1102 result 985 0 QS,3Dh,TH,AHh,8D HIGH_CARD 00010 0 loss false false
+i 1132 1 0 -1
+s 1132 dealing 980 0 KSf,8Cf,ADf,5Sf,6Hf - - 0 - false false
+i 1142 0 0 -1
+i 1153 1 0 -1
+s 1155 dealing 980 0 KS,8Cf,ADf,5Sf,6Hf - - 0 - false false
+i 1160 0 0 -1
+s 1164 dealing 980 0 KS,8C,ADf,5Sf,6Hf - - 0 - false false
+s 1173 dealing 980 0 KS,8C,AD,5Sf,6Hf - - 0 - false false
+i 1178 1 0 -1
+i 1179 0 0 -1
+s 1182 dealing 980 0 KS,8C,AD,5S,6Hf - - 0 - false false
+s 1191 holding 980 1 KS,8C,AD,5S,6H - - 0 - false false
+i 1208 1 0 -1
+s 1208 holding 980 1 KSh,8C,AD,5S,6H - - 0 - false false
+i 1209 0 0 -1
+i 1232 0 1 3
+s 1232 holding 980 3 KSh,8C,ADh,5S,6H - - 0 - false false
+i 1238 0 0 -1
+i 1275 1 0 -1
+s 1275 holding 980 3 KSh,8C,AD,5S,6H - - 0 - false false
+i 1286 0 0 -1
+i 1323 4 0 -1
+s 1323 holding 980 2 KSh,8C,AD,5S,6H - - 0 - false false
+i 1331 0 0 -1
+i 1362 4 0 -1
+s 1362 holding 980 1 KSh,8C,AD,5S,6H - - 0 - false false
+i 1373 0 0 -1
+i 1399 1 0 -1
+s 1399 holding 980 1 KS,8C,AD,5S,6H - - 0 - false false
+i 1403 0 0 -1
+i 1410 1 0 -1
+s 1410 holding 980 1 KSh,8C,AD,5S,6H - - 0 - false false
+i 1415 0 0 -1
+i 1428 32 0 -1
+s 1428 holding 980 0 KSh,8C,AD,5S,6H - - 0 - false false
+i 1433 0 0 -1
+i 1451 16 0 -1
+s 1451 holding 980 3 KSh,8C,AD,5S,6H - - 0 - false false
+i 1458 0 0 -1
+i 1496 4 0 -1
+s 1496 holding 980 2 KSh,8C,AD,5S,6H - - 0 - false false
+i 1505 0 0 -1
+i 1544 1 0 -1
+s 1544 holding 980 2 KSh,8Ch,AD,5S,6H - - 0 - false false
+i 1554 0 0 -1
+i 1588 3 0 -1
+s 1588 holding 980 2 KSh,8C,AD,5S,6H - - 0 - false false
+i 1591 0 0 -1
+i 1597 0 1 5
+s 1597 holding 980 5 KSh,8C,AD,5S,6Hh - - 0 - false false
+i 1604 0 0 -1
+i 1617 1 0 -1
+s 1617 holding 980 5 KSh,8C,AD,5S,6H - - 0 - false false
+i 1626 0 0 -1
+i 1647 1 0 -1
+s 1647 holding 980 5 KSh,8C,AD,5S,6Hh - - 0 - false false
+i 1653 0 0 -1
+i 1678 16 0 -1
+i 1684 0 0 -1
+i 1688 0 1 0
+s 1688 drawing 980 5 KSh,9Cf,KHf,6Sf,6Hh - - 0 - false false
+i 1693 0 0 -1
+i 1704 3 0 -1
+i 1708 0 0 -1
+s 1720 drawing 980 5 KSh,9C,KHf,6Sf,6Hh - - 0 - false false
+i 1726 1 0 -1
+i 1727 0 0 -1
+s 1729 drawing 980 5 KSh,9C,KH,6Sf,6Hh - - 0 - false false
+s 1738 result 990 5 KSh,9C,KH,6S,6Hh TWO_PAIR! 10111 10 win false false
+i 1741 4 0 -1
+i 1748 0 0 -1
+i 1762 1 0 -1
+s 1762 dealing 985 5 3Df,JSf,5Df,2Sf,TSf - - 0 - false false
+i 1772 0 0 -1
+s 1785 dealing 985 5 3D,JSf,5Df,2Sf,TSf - - 0 - false false
+s 1794 dealing 985 5 3D,JS,5Df,2Sf,TSf - - 0 - false false
+i 1798 1 0 -1
+s 1803 dealing 985 5 3D,JS,5D,2Sf,TSf - - 0 - false false
+i 1805 0 0 -1
+s 1812 dealing 985 5 3D,JS,5D,2S,TSf - - 0 - false false
+s 1821 holding 985 1 3D,JS,5D,2S,TS - - 0 - false false
+i 1825 0 1 1
+s 1825 holding 985 1 3Dh,JS,5D,2S,TS - - 0 - false false
+i 1831 0 0 -1
+i 1841 1 0 -1
+s 1841 holding 985 1 3D,JS,5D,2S,TS - - 0 - false false
+i 1842 0 0 -1
+i 1844 1 0 -1
+i 1847 0 0 -1
+i 1862 1 0 -1
+s 1862 holding 985 1 3Dh,JS,5D,2S,TS - - 0 - false false
+i 1870 0 0 -1
+i 1901 32 0 -1
+s 1901 holding 985 0 3Dh,JS,5D,2S,TS - - 0 - false false
+i 1912 0 0 -1
+i 1921 16 0 -1
+s 1921 holding 985 3 3Dh,JS,5D,2S,TS - - 0 - false false
+i 1930 0 0 -1
+i 1968 2 0 -1
+s 1968 holding 985 3 3Dh,JS,5Dh,2S,TS - - 0 - false false
+i 1971 0 0 -1
+i 1975 0 1 1
+s 1975 holding 985 1 3D,JS,5Dh,2S,TS - - 0 - false false
+i 1982 0 0 -1
+i 1990 0 1 2
+s 1990 holding 985 2 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2001 0 0 -1
+i 2028 1 0 -1
+s 2028 holding 985 2 3D,JS,5Dh,2S,TS - - 0 - false false
+i 2038 0 0 -1
+i 2070 16 0 -1
+i 2071 0 0 -1
+i 2076 1 0 -1
+s 2076 holding 985 2 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2081 0 0 -1
+i 2120 1 0 -1
+s 2120 holding 985 2 3D,JS,5Dh,2S,TS - - 0 - false false
+i 2132 0 0 -1
+i 2148 2 0 -1
+s 2148 holding 985 2 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2160 0 0 -1
+i 2181 1 0 -1
+s 2181 holding 985 2 3D,JS,5Dh,2S,TS - - 0 - false false
+i 2183 0 0 -1
+i 2192 1 0 -1
+s 2192 holding 985 2 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2193 0 0 -1
+i 2233 8 0 -1
+s 2233 holding 985 3 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2234 0 0 -1
+i 2246 4 0 -1
+s 2246 holding 985 2 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2251 0 0 -1
+i 2279 0 1 3
+s 2279 holding 985 3 3D,JSh,5D,2S,TS - - 0 - false false
+i 2280 0 0 -1
+i 2318 2 0 -1
+s 2318 holding 985 3 3D,JSh,5Dh,2S,TS - - 0 - false false
+i 2324 0 0 -1
+i 2346 0 1 0
+s 2346 drawing 985 3 7Hf,JSh,5Dh,3Sf,4Sf - - 0 - false false
+i 2355 0 0 -1
+s 2378 drawing 985 3 7H,JSh,5Dh,3Sf,4Sf - - 0 - false false
+i 2385 16 0 -1
+s 2387 drawing 985 3 7H,JSh,5Dh,3S,4Sf - - 0 - false false
+i 2390 0 0 -1
+i 2395 0 1 5
+s 2396 result 985 3 7H,JSh,5Dh,3S,4S HIGH_CARD 01000 0 loss false false
+i 2398 0 0 -1
+i 2406 4 0 -1
+i 2413 0 0 -1
+i 2453 0 1 3
+i 2460 0 0 -1
+i 2488 16 0 -1
+i 2490 0 0 -1
+i 2532 0 1 -1
+i 2541 0 0 -1
+i 2554 1 0 -1
+s 2554 dealing 980 3 QHf,2Hf,4Sf,6Sf,ADf - - 0 - false false
+i 2563 0 0 -1
+s 2577 dealing 980 3 QH,2Hf,4Sf,6Sf,ADf - - 0 - false false
+i 2585 4 0 -1
+i 2586 0 0 -1
+s 2586 dealing 980 3 QH,2H,4Sf,6Sf,ADf - - 0 - false false
+s 2595 dealing 980 3 QH,2H,4S,6Sf,ADf - - 0 - false false
+i 2604 16 0 -1
+s 2604 dealing 980 3 QH,2H,4S,6S,ADf - - 0 - false false
+i 2609 0 0 -1
+i 2611 4 0 -1
+s 2613 holding 980 1 QH,2H,4S,6S,AD - - 0 - false false
+i 2623 0 0 -1
+i 2650 3 0 -1
+s 2650 holding 980 1 QHh,2H,4S,6S,AD - - 0 - false false
+i 2662 0 0 -1
+i 2669 1 0 -1
+s 2669 holding 980 1 QH,2H,4S,6S,AD - - 0 - false false
+i 2672 0 0 -1
+i 2699 32 0 -1
+s 2699 holding 980 0 QH,2H,4S,6S,AD - - 0 - false false
+i 2710 0 0 -1
+i 2731 4 0 -1
+s 2731 holding 980 3 QH,2H,4S,6S,AD - - 0 - false false
+i 2742 0 0 -1
+i 2748 2 0 -1
+s 2748 holding 980 3 QH,2H,4Sh,6S,AD - - 0 - false false
+i 2749 0 0 -1
+i 2753 1 0 -1
+s 2753 holding 980 3 QH,2H,4S,6S,AD - - 0 - false false
+i 2756 0 0 -1
+i 2764 4 0 -1
+s 2764 holding 980 2 QH,2H,4S,6S,AD - - 0 - false false
+i 2775 0 0 -1
+i 2796 2 0 -1
+s 2796 holding 980 2 QH,2Hh,4S,6S,AD - - 0 - false false
+i 2801 0 0 -1
+i 2809 2 0 -1
+s 2809 holding 980 2 QH,2H,4S,6S,AD - - 0 - false false
+i 2816 0 0 -1
+i 2845 4 0 -1
+s 2845 holding 980 1 QH,2H,4S,6S,AD - - 0 - false false
+i 2851 0 0 -1
+i 2856 2 0 -1
+s 2856 holding 980 1 QHh,2H,4S,6S,AD - - 0 - false false
+i 2867 0 0 -1
+i 2892 32 0 -1
+s 2892 holding 980 0 QHh,2H,4S,6S,AD - - 0 - false false
+i 2897 0 0 -1
+i 2905 0 1 4
+s 2905 holding 980 4 QHh,2H,4S,6Sh,AD - - 0 - false false
+i 2912 0 0 -1
+i 2937 1 0 -1
+s 2937 holding 980 4 QHh,2H,4S,6S,AD - - 0 - false false
+i 2939 0 0 -1
+i 2944 1 0 -1
+i 2951 0 0 -1
+i 2959 1 0 -1
+s 2959 holding 980 4 QHh,2H,4S,6Sh,AD - - 0 - false false
+i 2964 0 0 -1
+i 3003 2 0 -1
+s 3003 holding 980 4 QHh,2H,4S,6S,AD - - 0 - false false
+i 3013 0 0 -1
+i 3027 3 0 -1
+s 3027 holding 980 4 QHh,2H,4S,6Sh,AD - - 0 - false false
+i 3033 0 0 -1
+i 3063 16 0 -1
+i 3074 0 0 -1
+i 3085 1 0 -1
+s 3085 holding 980 4 QHh,2H,4S,6S,AD - - 0 - false false
+i 3097 0 0 -1
+i 3098 1 0 -1
+s 3098 holding 980 4 QHh,2H,4S,6Sh,AD - - 0 - false false
+i 3108 0 0 -1
+i 3120 0 1 3
+s 3120 holding 980 3 QHh,2H,4Sh,6Sh,AD - - 0 - false false
+i 3130 0 0 -1
+i 3173 1 0 -1
+s 3173 holding 980 3 QHh,2H,4S,6Sh,AD - - 0 - false false
+i 3179 0 0 -1
+i 3186 0 1 1
+s 3186 holding 980 1 QH,2H,4S,6Sh,AD - - 0 - false false
+i 3194 0 0 -1
+i 3221 0 1 2
+s 3221 holding 980 2 QH,2Hh,4S,6Sh,AD - - 0 - false false
+i 3228 0 0 -1
+i 3258 1 0 -1
+s 3258 holding 980 2 QH,2H,4S,6Sh,AD - - 0 - false false
+i 3270 0 0 -1
+i 3299 0 1 5
+s 3299 holding 980 5 QH,2H,4S,6Sh,ADh - - 0 - false false
+i 3305 0 0 -1
+i 3315 16 0 -1
+i 3324 0 0 -1
+i 3347 2 0 -1
+s 3347 holding 980 5 QH,2H,4S,6Sh,AD - - 0 - false false
+i 3352 0 0 -1
+i 3376 1 0 -1
+s 3376 holding 980 5 QH,2H,4S,6Sh,ADh - - 0 - false false
+i 3381 0 0 -1
+i 3388 16 0 -1
+i 3392 0 0 -1
+i 3417 32 0 -1
+s 3417 holding 980 0 QH,2H,4S,6Sh,ADh - - 0 - false false
+i 3428 0 0 -1
+i 3435 1 0 -1
+s 3435 drawing 980 0 7Sf,9Sf,6Cf,6Sh,ADh - - 0 - false false
+i 3444 0 0 -1
+s 3467 drawing 980 0 7S,9Sf,6Cf,6Sh,ADh - - 0 - false false
+i 3475 4 0 -1
+s 3476 drawing 980 0 7S,9S,6Cf,6Sh,ADh - - 0 - false false
+i 3484 0 0 -1
+s 3485 result 980 0 7S,9S,6C,6Sh,ADh PAIR 00110 0 loss false false
+i 3488 4 0 -1
+i 3500 0 0 -1
+i 3507 1 0 -1
+s 3507 dealing 975 0 QDf,TCf,6Cf,7Hf,KSf - - 0 - false false
+i 3513 0 0 -1
+s 3530 dealing 975 0 QD,TCf,6Cf,7Hf,KSf - - 0 - false false
+i 3534 1 0 -1
+i 3537 0 0 -1
+s 3539 dealing 975 0 QD,TC,6Cf,7Hf,KSf - - 0 - false false
+s 3548 dealing 975 0 QD,TC,6C,7Hf,KSf - - 0 - false false
+s 3557 dealing 975 0 QD,TC,6C,7H,KSf - - 0 - false false
+i 3559 0 1 3
+i 3563 0 0 -1
+s 3566 holding 975 1 QD,TC,6C,7H,KS - - 0 - false false
+i 3587 16 0 -1
+i 3593 0 0 -1
+i 3632 0 1 5
+s 3632 holding 975 5 QD,TC,6C,7H,KSh - - 0 - false false
+i 3638 0 0 -1
+i 3652 32 0 -1
+s 3652 holding 975 0 QD,TC,6C,7H,KSh - - 0 - false false
+i 3662 0 0 -1
+i 3681 32 0 -1
+i 3692 0 0 -1
+i 3723 1 0 -1
+s 3723 drawing 975 0 TDf,JDf,2Hf,3Sf,KSh - - 0 - false false
+i 3725 0 0 -1
+i 3731 8 0 -1
+i 3733 0 0 -1
+s 3755 drawing 975 0 TD,JDf,2Hf,3Sf,KSh - - 0 - false false
+i 3764 2 0 -1
+s 3764 drawing 975 0 TD,JD,2Hf,3Sf,KSh - - 0 - false false
+s 3773 drawing 975 0 TD,JD,2H,3Sf,KSh - - 0 - false false
+i 3775 0 0 -1
+i 3779 0 1 4
+s 3782 result 975 0 TD,JD,2H,3S,KSh HIGH_CARD 00001 0 loss false false
+i 3785 0 0 -1
+i 3804 1 0 -1
+s 3804 dealing 970 0 8Cf,JCf,4Cf,QHf,5Df - - 0 - false false
+i 3814 0 0 -1
+i 3820 32 0 -1
+s 3827 dealing 970 0 8C,JCf,4Cf,QHf,5Df - - 0 - false false
+i 3831 0 0 -1
+i 3832 32 0 -1
+s 3836 dealing 970 0 8C,JC,4Cf,QHf,5Df - - 0 - false false
+i 3841 0 0 -1
+s 3845 dealing 970 0 8C,JC,4C,QHf,5Df - - 0 - false false
+s 3854 dealing 970 0 8C,JC,4C,QH,5Df - - 0 - false false
+s 3863 holding 970 1 8C,JC,4C,QH,5D - - 0 - false false
+i 3864 2 0 -1
+s 3864 holding 970 1 8Ch,JC,4C,QH,5D - - 0 - false false
+i 3875 0 0 -1
+i 3911 4 0 -1
+s 3911 holding 970 5 8Ch,JC,4C,QH,5D - - 0 - false false
+i 3913 0 0 -1
+i 3956 3 0 -1
+s 3956 holding 970 5 8Ch,JC,4C,QH,5Dh - - 0 - false false
+i 3960 0 0 -1
+i 3997 0 1 2
+s 3997 holding 970 2 8Ch,JCh,4C,QH,5Dh - - 0 - false false
+i 4002 0 0 -1
+i 4023 1 0 -1
+s 4023 holding 970 2 8Ch,JC,4C,QH,5Dh - - 0 - false false
+i 4035 0 0 -1
+i 4040 0 1 4
+s 4040 holding 970 4 8Ch,JC,4C,QHh,5Dh - - 0 - false false
+i 4047 0 0 -1
+i 4052 16 0 -1
+i 4059 0 0 -1
+i 4075 1 0 -1
+s 4075 holding 970 4 8Ch,JC,4C,QH,5Dh - - 0 - false false
+i 4076 0 0 -1
+i 4080 0 1 5
+s 4080 holding 970 5 8Ch,JC,4C,QH,5D - - 0 - false false
+i 4082 0 0 -1
+i 4113 0 1 1
+s 4113 holding 970 1 8C,JC,4C,QH,5D - - 0 - false false
+i 4122 0 0 -1
+i 4142 1 0 -1
+s 4142 holding 970 1 8Ch,JC,4C,QH,5D - - 0 - false false
+i 4153 0 0 -1
+i 4168 0 1 5
+s 4168 holding 970 5 8Ch,JC,4C,QH,5Dh - - 0 - false false
+i 4179 0 0 -1
+i 4216 16 0 -1
+i 4217 0 0 -1
+i 4254 1 0 -1
+s 4254 holding 970 5 8Ch,JC,4C,QH,5D - - 0 - false false
+i 4257 0 0 -1
+i 4263 8 0 -1
+s 4263 holding 970 1 8Ch,JC,4C,QH,5D - - 0 - false false
+i 4274 0 0 -1
+i 4316 0 1 0
+s 4316 drawing 970 1 8Ch,2Df,5Sf,THf,9Cf - - 0 - false false
+i 4323 0 0 -1
+s 4348 drawing 970 1 8Ch,2D,5Sf,THf,9Cf - - 0 - false false
+i 4349 1 0 -1
+i 4356 0 0 -1
+s 4357 drawing 970 1 8Ch,2D,5S,THf,9Cf - - 0 - false false
+i 4360 1 0 -1
+s 4366 drawing 970 1 8Ch,2D,5S,TH,9Cf - - 0 - false false
+i 4368 0 0 -1
+s 4375 result 970 1 8Ch,2D,5S,TH,9C HIGH_CARD 00010 0 loss false false
+i 4392 1 0 -1
+s 4392 dealing 965 1 JSf,6Df,ACf,2Cf,5Sf - - 0 - false false
+i 4402 0 0 -1
+i 4414 0 1 2
+s 4415 dealing 965 1 JS,6Df,ACf,2Cf,5Sf - - 0 - false false
+i 4423 0 0 -1
+s 4424 dealing 965 1 JS,6D,ACf,2Cf,5Sf - - 0 - false false
+s 4433 dealing 965 1 JS,6D,AC,2Cf,5Sf - - 0 - false false
+i 4439 1 0 -1
+i 4442 0 0 -1
+s 4442 dealing 965 1 JS,6D,AC,2C,5Sf - - 0 - false false
+s 4451 holding 965 1 JS,6D,AC,2C,5S - - 0 - false false
+i 4452 32 0 -1
+s 4452 holding 965 0 JS,6D,AC,2C,5S - - 0 - false false
+i 4462 0 0 -1
+i 4482 0 1 5
+s 4482 holding 965 5 JS,6D,AC,2C,5Sh - - 0 - false false
+i 4483 0 0 -1
+i 4507 8 0 -1
+s 4507 holding 965 1 JS,6D,AC,2C,5Sh - - 0 - false false
+i 4510 0 0 -1
+i 4545 32 0 -1
+s 4545 holding 965 0 JS,6D,AC,2C,5Sh - - 0 - false false
+i 4554 0 0 -1
+i 4577 3 0 -1
+s 4577 drawing 965 0 5Cf,JHf,JCf,8Df,5Sh - - 0 - false false
+i 4581 0 0 -1
+i 4592 1 0 -1
+i 4593 0 0 -1
+s 4609 drawing 965 0 5C,JHf,JCf,8Df,5Sh - - 0 - false false
+i 4618 0 1 0
+s 4618 drawing 965 0 5C,JH,JCf,8Df,5Sh - - 0 - false false
+i 4627 0 0 -1
+s 4627 drawing 965 0 5C,JH,JC,8Df,5Sh - - 0 - false false
+s 4636 result 975 0 5C,JH,JC,8D,5Sh TWO_PAIR! 11101 10 win false false
+i 4637 0 1 1
+i 4647 0 0 -1
+i 4661 0 1 2
+i 4662 0 0 -1
+i 4700 0 1 0
+s 4700 dealing 970 0 KCf,3Sf,TDf,8Hf,ACf - - 0 - false false
+i 4701 0 0 -1
+i 4706 1 0 -1
+i 4714 0 0 -1
+s 4723 dealing 970 0 KC,3Sf,TDf,8Hf,ACf - - 0 - false false
+s 4732 dealing 970 0 KC,3S,TDf,8Hf,ACf - - 0 - false false
+i 4734 1 0 -1
+i 4737 0 0 -1
+s 4741 dealing 970 0 KC,3S,TD,8Hf,ACf - - 0 - false false
+s 4750 dealing 970 0 KC,3S,TD,8H,ACf - - 0 - false false
+s 4759 holding 970 1 KC,3S,TD,8H,AC - - 0 - false false
+i 4779 32 0 -1
+s 4779 holding 970 0 KC,3S,TD,8H,AC - - 0 - false false
+i 4788 0 0 -1
+i 4821 0 1 4
+s 4821 holding 970 4 KC,3S,TD,8Hh,AC - - 0 - false false
+i 4823 0 0 -1
+i 4829 8 0 -1
+s 4829 holding 970 5 KC,3S,TD,8Hh,AC - - 0 - false false
+i 4835 0 0 -1
+i 4846 4 0 -1
+s 4846 holding 970 4 KC,3S,TD,8Hh,AC - - 0 - false false
+i 4852 0 0 -1
+i 4861 1 0 -1
+s 4861 holding 970 4 KC,3S,TD,8H,AC - - 0 - false false
+i 4862 0 0 -1
+i 4870 8 0 -1
+s 4870 holding 970 5 KC,3S,TD,8H,AC - - 0 - false false
+i 4875 0 0 -1
+i 4891 1 0 -1
+s 4891 holding 970 5 KC,3S,TD,8H,ACh - - 0 - false false
+i 4895 0 0 -1
+i 4897 3 0 -1
+s 4897 holding 970 5 KC,3S,TD,8H,AC - - 0 - false false
+i 4902 0 0 -1
+i 4918 1 0 -1
+s 4918 holding 970 5 KC,3S,TD,8H,ACh - - 0 - false false
+i 4919 0 0 -1
+i 4927 0 1 2
+s 4927 holding 970 2 KC,3Sh,TD,8H,ACh - - 0 - false false
+i 4928 0 0 -1
+i 4955 16 0 -1
+i 4967 0 0 -1
+i 5008 2 0 -1
+s 5008 holding 970 2 KC,3S,TD,8H,ACh - - 0 - false false
+i 5014 0 0 -1
+i 5056 1 0 -1
+s 5056 holding 970 2 KC,3Sh,TD,8H,ACh - - 0 - false false
+i 5066 0 0 -1
+i 5070 1 0 -1
+s 5070 holding 970 2 KC,3S,TD,8H,ACh - - 0 - false false
+i 5082 0 0 -1
+i 5109 4 0 -1
+s 5109 holding 970 1 KC,3S,TD,8H,ACh - - 0 - false false
+i 5112 0 0 -1
+i 5148 0 1 5
+s 5148 holding 970 5 KC,3S,TD,8H,AC - - 0 - false false
+i 5160 0 0 -1
+i 5172 1 0 -1
+s 5172 holding 970 5 KC,3S,TD,8H,ACh - - 0 - false false
+i 5175 0 0 -1
+i 5178 1 0 -1
+i 5181 0 0 -1
+i 5188 32 0 -1
+s 5188 holding 970 0 KC,3S,TD,8H,ACh - - 0 - false false
+i 5196 0 0 -1
+i 5212 0 1 -1
+i 5219 0 0 -1
+i 5235 1 0 -1
+s 5235 drawing 970 0 ADf,QSf,KDf,4Df,ACh - - 0 - false false
+i 5238 0 0 -1
+i 5252 1 0 -1
+i 5260 0 0 -1
+i 5267 0 1 5
+s 5267 drawing 970 0 AD,QSf,KDf,4Df,ACh - - 0 - false false
+i 5269 0 0 -1
+i 5276 32 0 -1
+s 5276 drawing 970 0 AD,QS,KDf,4Df,ACh - - 0 - false false
+s 5285 drawing 970 0 AD,QS,KD,4Df,ACh - - 0 - false false
+i 5287 0 0 -1
+s 5294 result 975 0 AD,QS,KD,4D,ACh JACKS_OR_BETTER! 10001 5 win false false
+i 5320 8 0 -1
+i 5323 0 0 -1
+i 5351 1 0 -1
+s 5351 dealing 970 0 8Hf,7Df,2Hf,7Cf,TCf - - 0 - false false
+i 5352 0 0 -1
+i 5358 32 0 -1
+i 5364 0 0 -1
+i 5371 0 1 2
+s 5374 dealing 970 0 8H,7Df,2Hf,7Cf,TCf - - 0 - false false
+i 5380 0 0 -1
+s 5383 dealing 970 0 8H,7D,2Hf,7Cf,TCf - - 0 - false false
+s 5392 dealing 970 0 8H,7D,2H,7Cf,TCf - - 0 - false false
+s 5401 dealing 970 0 8H,7D,2H,7C,TCf - - 0 - false false
+i 5410 8 0 -1
+s 5410 holding 970 2 8H,7D,2H,7C,TC - - 0 - false false
+i 5411 0 0 -1
+i 5415 8 0 -1
+i 5427 0 0 -1
+i 5445 4 0 -1
+s 5445 holding 970 1 8H,7D,2H,7C,TC - - 0 - false false
+i 5447 0 0 -1
+i 5481 1 0 -1
+s 5481 holding 970 1 8Hh,7D,2H,7C,TC - - 0 - false false
+i 5490 0 0 -1
+i 5508 2 0 -1
+s 5508 holding 970 1 8H,7D,2H,7C,TC - - 0 - false false
+i 5514 0 0 -1
+i 5531 1 0 -1
+s 5531 holding 970 1 8Hh,7D,2H,7C,TC - - 0 - false false
+i 5543 0 0 -1
+i 5579 3 0 -1
+s 5579 holding 970 1 8H,7D,2H,7C,TC - - 0 - false false
+i 5587 0 0 -1
+i 5609 1 0 -1
+s 5609 holding 970 1 8Hh,7D,2H,7C,TC - - 0 - false false
+i 5614 0 0 -1
+i 5622 0 1 5
+s 5622 holding 970 5 8Hh,7D,2H,7C,TCh - - 0 - false false
+i 5633 0 0 -1
+i 5673 32 0 -1
+s 5673 holding 970 0 8Hh,7D,2H,7C,TCh - - 0 - false false
+i 5684 0 0 -1
+i 5687 1 0 -1
+s 5687 drawing 970 0 8Hh,8Df,QCf,9Hf,TCh - - 0 - false false
+i 5693 0 0 -1
+i 5701 1 0 -1
+i 5705 0 0 -1
+i 5712 32 0 -1
+s 5719 drawing 970 0 8Hh,8D,QCf,9Hf,TCh - - 0 - false false
+i 5722 0 0 -1
+s 5728 drawing 970 0 8Hh,8D,QC,9Hf,TCh - - 0 - false false
+s 5737 result 970 0 8Hh,8D,QC,9H,TCh PAIR 11000 0 loss false false
+i 5754 1 0 -1
+s 5754 dealing 965 0 7Cf,9Cf,7Hf,7Sf,6Df - - 0 - false false
+i 5762 0 0 -1
+s 5777 dealing 965 0 7C,9Cf,7Hf,7Sf,6Df - - 0 - false false
+s 5786 dealing 965 0 7C,9C,7Hf,7Sf,6Df - - 0 - false false
+s 5795 dealing 965 0 7C,9C,7H,7Sf,6Df - - 0 - false false
+i 5796 1 0 -1
+s 5804 dealing 965 0 7C,9C,7H,7S,6Df - - 0 - false false
+i 5806 0 0 -1
+s 5813 holding 965 1 7C,9C,7H,7S,6D - - 0 - false false
+i 5843 1 0 -1
+s 5843 holding 965 1 7Ch,9C,7H,7S,6D - - 0 - false false
+i 5845 0 0 -1
+i 5872 0 1 -1
+i 5876 0 0 -1
+i 5908 8 0 -1
+s 5908 holding 965 2 7Ch,9C,7H,7S,6D - - 0 - false false
+i 5910 0 0 -1
+i 5917 1 0 -1
+s 5917 holding 965 2 7Ch,9Ch,7H,7S,6D - - 0 - false false
+i 5927 0 0 -1
+i 5934 1 0 -1
+s 5934 holding 965 2 7Ch,9C,7H,7S,6D - - 0 - false false
+i 5935 0 0 -1
+i 5954 1 0 -1
+s 5954 holding 965 2 7Ch,9Ch,7H,7S,6D - - 0 - false false
+i 5959 0 0 -1
+i 5975 0 1 5
+s 5975 holding 965 5 7Ch,9Ch,7H,7S,6Dh - - 0 - false false
+i 5984 0 0 -1
+i 5990 16 0 -1
+i 6001 0 0 -1
+i 6042 1 0 -1
+s 6042 holding 965 5 7Ch,9Ch,7H,7S,6D - - 0 - false false
+i 6045 0 0 -1
+i 6052 0 1 1
+s 6052 holding 965 1 7C,9Ch,7H,7S,6D - - 0 - false false
+i 6058 0 0 -1
+i 6060 8 0 -1
+s 6060 holding 965 2 7C,9Ch,7H,7S,6D - - 0 - false false
+i 6063 0 0 -1
+i 6079 1 0 -1
+s 6079 holding 965 2 7C,9C,7H,7S,6D - - 0 - false false
+i 6091 0 0 -1
+i 6113 8 0 -1
+s 6113 holding 965 3 7C,9C,7H,7S,6D - - 0 - false false
+i 6118 0 0 -1
+i 6137 32 0 -1
+s 6137 holding 965 0 7C,9C,7H,7S,6D - - 0 - false false
+i 6146 0 0 -1
+i 6183 0 1 1
+s 6183 holding 965 1 7Ch,9C,7H,7S,6D - - 0 - false false
+i 6187 0 0 -1
+i 6193 16 0 -1
+i 6205 0 0 -1
+i 6223 0 1 -1
+i 6226 0 0 -1
+i 6264 16 0 -1
+i 6265 0 0 -1
+i 6278 1 0 -1
+s 6278 holding 965 1 7C,9C,7H,7S,6D - - 0 - false false
+i 6288 0 0 -1
+i 6297 0 1 1
+s 6297 holding 965 1 7Ch,9C,7H,7S,6D - - 0 - false false
+i 6304 0 0 -1
+i 6316 1 0 -1
+s 6316 holding 965 1 7C,9C,7H,7S,6D - - 0 - false false
+i 6319 0 0 -1
+i 6328 1 0 -1
+s 6328 holding 965 1 7Ch,9C,7H,7S,6D - - 0 - false false
+i 6330 0 0 -1
+i 6351 1 0 -1
+s 6351 holding 965 1 7C,9C,7H,7S,6D - - 0 - false false
+i 6360 0 0 -1
+i 6362 1 0 -1
+s 6362 holding 965 1 7Ch,9C,7H,7S,6D - - 0 - false false
+i 6372 0 0 -1
+i 6376 1 0 -1
+s 6376 holding 965 1 7C,9C,7H,7S,6D - - 0 - false false
+i 6388 0 0 -1
+i 6418 32 0 -1
+s 6418 holding 965 0 7C,9C,7H,7S,6D - - 0 - false false
+i 6429 0 0 -1
+i 6441 0 1 0
+s 6441 drawing 965 0 5Sf,4Cf,KHf,9Df,4Hf - - 0 - false false
+i 6447 0 0 -1
+s 6473 drawing 965 0 5S,4Cf,KHf,9Df,4Hf - - 0 - false false
+s 6482 drawing 965 0 5S,4C,KHf,9Df,4Hf - - 0 - false false
+i 6487 0 1 0
+s 6491 drawing 965 0 5S,4C,KH,9Df,4Hf - - 0 - false false
+i 6492 0 0 -1
+s 6500 drawing 965 0 5S,4C,KH,9D,4Hf - - 0 - false false
+s 6509 result 965 0 5S,4C,KH,9D,4H PAIR 01001 0 loss false false
+i 6513 1 0 -1
+s 6513 dealing 960 0 2Sf,9Df,5Cf,JDf,3Df - - 0 - false false
+i 6519 0 0 -1
+i 6520 1 0 -1
+i 6524 0 0 -1
+i 6532 32 0 -1
+i 6533 0 0 -1
+s 6536 dealing 960 0 2S,9Df,5Cf,JDf,3Df - - 0 - false false
+s 6545 dealing 960 0 2S,9D,5Cf,JDf,3Df - - 0 - false false
+i 6548 8 0 -1
+i 6552 0 0 -1
+s 6554 dealing 960 0 2S,9D,5C,JDf,3Df - - 0 - false false
+s 6563 dealing 960 0 2S,9D,5C,JD,3Df - - 0 - false false
+i 6572 0 1 3
+s 6572 holding 960 3 2S,9D,5Ch,JD,3D - - 0 - false false
+i 6574 0 0 -1
+i 6609 1 0 -1
+s 6609 holding 960 3 2S,9D,5C,JD,3D - - 0 - false false
+i 6611 0 0 -1
+i 6646 1 0 -1
+s 6646 holding 960 3 2S,9D,5Ch,JD,3D - - 0 - false false
+i 6658 0 0 -1
+i 6662 16 0 -1
+i 6667 0 0 -1
+i 6674 1 0 -1
+s 6674 holding 960 3 2S,9D,5C,JD,3D - - 0 - false false
+i 6682 0 0 -1
+i 6709 1 0 -1
+s 6709 holding 960 3 2S,9D,5Ch,JD,3D - - 0 - false false
+i 6711 0 0 -1
+i 6716 0 1 -1
+i 6723 0 0 -1
+i 6729 32 0 -1
+s 6729 holding 960 0 2S,9D,5Ch,JD,3D - - 0 - false false
+i 6741 0 0 -1
+i 6775 0 1 2
+s 6775 holding 960 2 2S,9Dh,5Ch,JD,3D - - 0 - false false
+i 6781 0 0 -1
+i 6818 32 0 -1
+s 6818 holding 960 0 2S,9Dh,5Ch,JD,3D - - 0 - false false
+i 6830 0 0 -1
+i 6832 1 0 -1
+s 6832 drawing 960 0 8Sf,9Dh,5Ch,QCf,THf - - 0 - false false
+i 6836 0 0 -1
+i 6852 16 0 -1
+i 6863 0 0 -1
+s 6864 drawing 960 0 8S,9Dh,5Ch,QCf,THf - - 0 - false false
+s 6873 drawing 960 0 8S,9Dh,5Ch,QC,THf - - 0 - false false
+i 6881 16 0 -1
+s 6882 result 960 0 8S,9Dh,5Ch,QC,TH HIGH_CARD 00010 0 loss false false
+i 6883 0 0 -1
+i 6896 32 0 -1
+i 6906 0 0 -1
+i 6928 8 0 -1
+i 6935 0 0 -1
+i 6976 4 0 -1
+i 6980 0 0 -1
+i 7007 16 0 -1
+i 7017 0 0 -1
+i 7042 1 0 -1
+s 7042 dealing 955 0 KDf,4Sf,QDf,QHf,ASf - - 0 - false false
+i 7053 0 0 -1
+s 7065 dealing 955 0 KD,4Sf,QDf,QHf,ASf - - 0 - false false
+s 7074 dealing 955 0 KD,4S,QDf,QHf,ASf - - 0 - false false
+s 7083 dealing 955 0 KD,4S,QD,QHf,ASf - - 0 - false false
+s 7092 dealing 955 0 KD,4S,QD,QH,ASf - - 0 - false false
+i 7094 0 1 -1
+s 7101 holding 955 1 KD,4S,QD,QH,AS - - 0 - false false
+i 7102 0 0 -1
+i 7113 1 0 -1
+s 7113 holding 955 1 KDh,4S,QD,QH,AS - - 0 - false false
+i 7124 0 0 -1
+i 7145 32 0 -1
+s 7145 holding 955 0 KDh,4S,QD,QH,AS - - 0 - false false
+i 7146 0 0 -1
+i 7189 2 0 -1
+s 7189 drawing 955 0 KDh,THf,AHf,KCf,6Hf - - 0 - false false
+i 7190 0 0 -1
+i 7207 0 1 0
+i 7208 0 0 -1
+s 7221 drawing 955 0 KDh,TH,AHf,KCf,6Hf - - 0 - false false
+s 7230 drawing 955 0 KDh,TH,AH,KCf,6Hf - - 0 - false false
+i 7238 16 0 -1
+s 7239 drawing 955 0 KDh,TH,AH,KC,6Hf - - 0 - false false
+i 7245 0 0 -1
+s 7248 result 960 0 KDh,TH,AH,KC,6H JACKS_OR_BETTER! 10010 5 win false false
+i 7287 4 0 -1
+i 7292 0 0 -1
+i 7303 1 0 -1
+s 7303 dealing 955 0 ADf,2Df,4Sf,8Hf,8Df - - 0 - false false
+i 7313 0 0 -1
+s 7326 dealing 955 0 AD,2Df,4Sf,8Hf,8Df - - 0 - false false
+s 7335 dealing 955 0 AD,2D,4Sf,8Hf,8Df - - 0 - false false
+s 7344 dealing 955 0 AD,2D,4S,8Hf,8Df - - 0 - false false
+i 7351 32 0 -1
+s 7353 dealing 955 0 AD,2D,4S,8H,8Df - - 0 - false false
+i 7358 0 0 -1
+s 7362 holding 955 1 AD,2D,4S,8H,8D - - 0 - false false
+i 7400 1 0 -1
+s 7400 holding 955 1 ADh,2D,4S,8H,8D - - 0 - false false
+i 7405 0 0 -1
+i 7438 16 0 -1
+i 7439 0 0 -1
+i 7459 8 0 -1
+s 7459 holding 955 2 ADh,2D,4S,8H,8D - - 0 - false false
+i 7461 0 0 -1
+i 7466 3 0 -1
+s 7466 holding 955 2 ADh,2Dh,4S,8H,8D - - 0 - false false
+i 7477 0 0 -1
+i 7504 0 1 3
+s 7504 holding 955 3 ADh,2Dh,4Sh,8H,8D - - 0 - false false
+i 7511 0 0 -1
+i 7547 3 0 -1
+s 7547 holding 955 3 ADh,2Dh,4S,8H,8D - - 0 - false false
+i 7551 0 0 -1
+i 7576 1 0 -1
+s 7576 holding 955 3 ADh,2Dh,4Sh,8H,8D - - 0 - false false
+i 7583 0 0 -1
+i 7598 8 0 -1
+s 7598 holding 955 4 ADh,2Dh,4Sh,8H,8D - - 0 - false false
+i 7607 0 0 -1
+i 7639 1 0 -1
+s 7639 holding 955 4 ADh,2Dh,4Sh,8Hh,8D - - 0 - false false
+i 7651 0 0 -1
+i 7692 2 0 -1
+s 7692 holding 955 4 ADh,2Dh,4Sh,8H,8D - - 0 - false false
+i 7699 0 0 -1
+i 7707 1 0 -1
+s 7707 holding 955 4 ADh,2Dh,4Sh,8Hh,8D - - 0 - false false
+i 7712 0 0 -1
+i 7726 1 0 -1
+s 7726 holding 955 4 ADh,2Dh,4Sh,8H,8D - - 0 - false false
+i 7731 0 0 -1
+i 7764 0 1 0
+s 7764 drawing 955 4 ADh,2Dh,4Sh,9Cf,2Sf - - 0 - false false
+i 7771 0 0 -1
+s 7796 drawing 955 4 ADh,2Dh,4Sh,9C,2Sf - - 0 - false false
+i 7803 32 0 -1
+s 7805 result 955 4 ADh,2Dh,4Sh,9C,2S PAIR 01001 0 loss false false
+i 7815 0 0 -1
+i 7822 0 1 5
+i 7825 0 0 -1
+i 7857 16 0 -1
+i 7863 0 0 -1
+i 7889 1 0 -1
+s 7889 dealing 950 4 KHf,3Sf,6Sf,TSf,QHf - - 0 - false false
+i 7901 0 0 -1
+i 7908 1 0 -1
+i 7912 0 0 -1
+s 7912 dealing 950 4 KH,3Sf,6Sf,TSf,QHf - - 0 - false false
+s 7921 dealing 950 4 KH,3S,6Sf,TSf,QHf - - 0 - false false
+s 7930 dealing 950 4 KH,3S,6S,TSf,QHf - - 0 - false false
+s 7939 dealing 950 4 KH,3S,6S,TS,QHf - - 0 - false false
+s 7948 holding 950 1 KH,3S,6S,TS,QH - - 0 - false false
+i 7954 16 0 -1
+i 7964 0 0 -1
+i 8006 4 0 -1
+s 8006 holding 950 5 KH,3S,6S,TS,QH - - 0 - false false
+i 8012 0 0 -1
+i 8020 8 0 -1
+s 8020 holding 950 1 KH,3S,6S,TS,QH - - 0 - false false
+i 8026 0 0 -1
+i 8050 2 0 -1
+s 8050 holding 950 1 KHh,3S,6S,TS,QH - - 0 - false false
+i 8054 0 0 -1
+i 8058 1 0 -1
+s 8058 holding 950 1 KH,3S,6S,TS,QH - - 0 - false false
+i 8063 0 0 -1
+i 8078 4 0 -1
+s 8078 holding 950 5 KH,3S,6S,TS,QH - - 0 - false false
+i 8088 0 0 -1
+i 8116 1 0 -1
+s 8116 holding 950 5 KH,3S,6S,TS,QHh - - 0 - false false
+i 8127 0 0 -1
+i 8165 1 0 -1
+s 8165 holding 950 5 KH,3S,6S,TS,QH - - 0 - false false
+i 8176 0 0 -1
+i 8181 0 1 0
+s 8181 drawing 950 5 JHf,2Cf,AHf,7Cf,5Hf - - 0 - false false
+i 8186 0 0 -1
+i 8198 32 0 -1
+i 8199 0 0 -1
+s 8213 drawing 950 5 JH,2Cf,AHf,7Cf,5Hf - - 0 - false false
+s 8222 drawing 950 5 JH,2C,AHf,7Cf,5Hf - - 0 - false false
+i 8231 0 1 2
+s 8231 drawing 950 5 JH,2C,AH,7Cf,5Hf - - 0 - false false
+s 8240 drawing 950 5 JH,2C,AH,7C,5Hf - - 0 - false false
+i 8242 0 0 -1
+i 8248 1 0 -1
+s 8249 result 950 5 JH,2C,AH,7C,5H HIGH_CARD 00100 0 loss false true
+i 8253 0 0 -1
+s 8253 result 950 5 JH,2C,AH,7C,5H HIGH_CARD 00100 0 loss false false
+i 8258 0 1 4
+i 8261 0 0 -1
+i 8267 2 0 -1
+s 8267 dealing 945 5 7Cf,JCf,6Cf,ADf,9Df - - 0 - false false
+i 8269 0 0 -1
+i 8279 32 0 -1
+s 8290 dealing 945 5 7C,JCf,6Cf,ADf,9Df - - 0 - false false
+i 8291 0 0 -1
+s 8299 dealing 945 5 7C,JC,6Cf,ADf,9Df - - 0 - false false
+s 8308 dealing 945 5 7C,JC,6C,ADf,9Df - - 0 - false false
+s 8317 dealing 945 5 7C,JC,6C,AD,9Df - - 0 - false false
+s 8326 holding 945 1 7C,JC,6C,AD,9D - - 0 - false false
+i 8333 4 0 -1
+s 8333 holding 945 5 7C,JC,6C,AD,9D - - 0 - false false
+i 8336 0 0 -1
+i 8370 4 0 -1
+s 8370 holding 945 4 7C,JC,6C,AD,9D - - 0 - false false
+i 8372 0 0 -1
+i 8405 1 0 -1
+s 8405 holding 945 4 7C,JC,6C,ADh,9D - - 0 - false false
+i 8412 0 0 -1
+i 8413 1 0 -1
+i 8422 0 0 -1
+i 8455 0 1 0
+s 8455 drawing 945 4 QCf,2Cf,QDf,ADh,7Hf - - 0 - false false
+i 8464 0 0 -1
+i 8469 3 0 -1
+i 8474 0 0 -1
+s 8487 drawing 945 4 QC,2Cf,QDf,ADh,7Hf - - 0 - false false
+i 8488 1 0 -1
+i 8489 0 0 -1
+s 8496 drawing 945 4 QC,2C,QDf,ADh,7Hf - - 0 - false false
+s 8505 drawing 945 4 QC,2C,QD,ADh,7Hf - - 0 - false false
+s 8514 result 950 4 QC,2C,QD,ADh,7H JACKS_OR_BETTER! 10100 5 win false false
+i 8522 0 1 0
+s 8522 dealing 945 4 THf,5Hf,JHf,TDf,KHf - - 0 - false false
+i 8534 0 0 -1
+s 8545 dealing 945 4 TH,5Hf,JHf,TDf,KHf - - 0 - false false
+i 8549 1 0 -1
+s 8554 dealing 945 4 TH,5H,JHf,TDf,KHf - - 0 - false false
+i 8560 0 0 -1
+i 8561 0 1 4
+s 8563 dealing 945 4 TH,5H,JH,TDf,KHf - - 0 - false false
+i 8568 0 0 -1
+i 8572 0 1 2
+s 8572 dealing 945 4 TH,5H,JH,TD,KHf - - 0 - false false
+i 8579 0 0 -1
+s 8581 holding 945 1 TH,5H,JH,TD,KH - - 0 - false false
+i 8585 1 0 -1
+s 8585 holding 945 1 THh,5H,JH,TD,KH - - 0 - false false
+i 8596 0 0 -1
+i 8601 4 0 -1
+s 8601 holding 945 5 THh,5H,JH,TD,KH - - 0 - false false
+i 8602 0 0 -1
+i 8613 3 0 -1
+s 8613 holding 945 5 THh,5H,JH,TD,KHh - - 0 - false false
+i 8620 0 0 -1
+i 8635 2 0 -1
+s 8635 holding 945 5 THh,5H,JH,TD,KH - - 0 - false false
+i 8646 0 0 -1
+i 8647 4 0 -1
+s 8647 holding 945 4 THh,5H,JH,TD,KH - - 0 - false false
+i 8648 0 0 -1
+i 8652 0 1 4
+s 8652 holding 945 4 THh,5H,JH,TDh,KH - - 0 - false false
+i 8655 0 0 -1
+i 8660 32 0 -1
+s 8660 holding 945 0 THh,5H,JH,TDh,KH - - 0 - false false
+i 8665 0 0 -1
+i 8707 1 0 -1
+s 8707 drawing 945 0 THh,TCf,JCf,TDh,QCf - - 0 - false false
+i 8715 0 0 -1
+s 8739 drawing 945 0 THh,TC,JCf,TDh,QCf - - 0 - false false
+s 8748 drawing 945 0 THh,TC,JC,TDh,QCf - - 0 - false false
+i 8755 3 0 -1
+s 8757 result 960 0 THh,TC,JC,TDh,QC THREE_OF_A_KIND! 11010 15 win false true
+i 8767 0 0 -1
+s 8767 result 960 0 THh,TC,JC,TDh,QC THREE_OF_A_KIND! 11010 15 win false false
+i 8790 1 0 -1
+s 8790 dealing 955 0 ADf,4Df,3Hf,3Sf,KDf - - 0 - false false
+i 8793 0 0 -1
+s 8813 dealing 955 0 AD,4Df,3Hf,3Sf,KDf - - 0 - false false
+s 8822 dealing 955 0 AD,4D,3Hf,3Sf,KDf - - 0 - false false
+i 8828 0 1 4
+s 8831 dealing 955 0 AD,4D,3H,3Sf,KDf - - 0 - false false
+i 8838 0 0 -1
+s 8840 dealing 955 0 AD,4D,3H,3S,KDf - - 0 - false false
+i 8842 1 0 -1
+i 8849 0 0 -1
+s 8849 holding 955 1 AD,4D,3H,3S,KD - - 0 - false false
+i 8880 0 1 3
+s 8880 holding 955 3 AD,4D,3Hh,3S,KD - - 0 - false false
+i 8885 0 0 -1
+i 8916 0 1 2
+s 8916 holding 955 2 AD,4Dh,3Hh,3S,KD - - 0 - false false
+i 8921 0 0 -1
+i 8950 2 0 -1
+s 8950 holding 955 2 AD,4D,3Hh,3S,KD - - 0 - false false
+i 8957 0 0 -1
+i 8983 32 0 -1
+s 8983 holding 955 0 AD,4D,3Hh,3S,KD - - 0 - false false
+i 8990 0 0 -1
+i 9025 3 0 -1
+s 9025 drawing 955 0 4Hf,9Hf,3Hh,TDf,6Df - - 0 - false false
+i 9030 0 0 -1
+i 9036 1 0 -1
+i 9041 0 0 -1
+i 9047 1 0 -1
+i 9052 0 0 -1
+s 9057 drawing 955 0 4H,9Hf,3Hh,TDf,6Df - - 0 - false false
+s 9066 drawing 955 0 4H,9H,3Hh,TDf,6Df - - 0 - false false
+s 9075 drawing 955 0 4H,9H,3Hh,TD,6Df - - 0 - false false
+s 9084 result 955 0 4H,9H,3Hh,TD,6D HIGH_CARD 00010 0 loss false false
+i 9090 1 0 -1
+s 9090 dealing 950 0 TCf,7Cf,8Cf,5Df,3Sf - - 0 - false false
+i 9102 0 0 -1
+s 9113 dealing 950 0 TC,7Cf,8Cf,5Df,3Sf - - 0 - false false
+s 9122 dealing 950 0 TC,7C,8Cf,5Df,3Sf - - 0 - false false
+i 9130 0 1 0
+s 9131 dealing 950 0 TC,7C,8C,5Df,3Sf - - 0 - false false
+i 9132 0 0 -1
+s 9140 dealing 950 0 TC,7C,8C,5D,3Sf - - 0 - false false
+s 9149 holding 950 1 TC,7C,8C,5D,3S - - 0 - false false
+i 9157 32 0 -1
+s 9157 holding 950 0 TC,7C,8C,5D,3S - - 0 - false false
+i 9166 0 0 -1
+i 9209 8 0 -1
+s 9209 holding 950 3 TC,7C,8C,5D,3S - - 0 - false false
+i 9219 0 0 -1
+i 9224 1 0 -1
+s 9224 holding 950 3 TC,7C,8Ch,5D,3S - - 0 - false false
+i 9228 0 0 -1
+i 9230 4 0 -1
+s 9230 holding 950 2 TC,7C,8Ch,5D,3S - - 0 - false false
+i 9233 0 0 -1
+i 9239 1 0 -1
+s 9239 holding 950 2 TC,7Ch,8Ch,5D,3S - - 0 - false false
+i 9249 0 0 -1
+i 9281 32 0 -1
+s 9281 holding 950 0 TC,7Ch,8Ch,5D,3S - - 0 - false false
+i 9284 0 0 -1
+i 9311 3 0 -1
+s 9311 drawing 950 0 ACf,7Ch,8Ch,8Sf,4Cf - - 0 - false false
+i 9312 0 0 -1
+s 9343 drawing 950 0 AC,7Ch,8Ch,8Sf,4Cf - - 0 - false false
+i 9351 0 1 2
+s 9352 drawing 950 0 AC,7Ch,8Ch,8S,4Cf - - 0 - false false
+i 9355 0 0 -1
+i 9359 1 0 -1
+s 9361 result 950 0 AC,7Ch,8Ch,8S,4C PAIR 00110 0 loss false true
+i 9371 0 0 -1
+s 9371 result 950 0 AC,7Ch,8Ch,8S,4C PAIR 00110 0 loss false false
+i 9409 0 1 0
+s 9409 dealing 945 0 6Hf,9Df,6Cf,TDf,AHf - - 0 - false false
+i 9418 0 0 -1
+s 9432 dealing 945 0 6H,9Df,6Cf,TDf,AHf - - 0 - false false
+s 9441 dealing 945 0 6H,9D,6Cf,TDf,AHf - - 0 - false false
+s 9450 dealing 945 0 6H,9D,6C,TDf,AHf - - 0 - false false
+i 9456 1 0 -1
+s 9459 dealing 945 0 6H,9D,6C,TD,AHf - - 0 - false false
+i 9461 0 0 -1
+s 9468 holding 945 1 6H,9D,6C,TD,AH - - 0 - false false
+i 9483 32 0 -1
+s 9483 holding 945 0 6H,9D,6C,TD,AH - - 0 - false false
+i 9485 0 0 -1
+i 9496 1 0 -1
+s 9496 drawing 945 0 ASf,7Cf,3Hf,9Sf,7Df - - 0 - false false
+i 9499 0 0 -1
+i 9501 8 0 -1
+i 9510 0 0 -1
+s 9528 drawing 945 0 AS,7Cf,3Hf,9Sf,7Df - - 0 - false false
+s 9537 drawing 945 0 AS,7C,3Hf,9Sf,7Df - - 0 - false false
+i 9539 0 1 -1
+s 9546 drawing 945 0 AS,7C,3H,9Sf,7Df - - 0 - false false
+i 9550 0 0 -1
+i 9553 1 0 -1
+s 9555 drawing 945 0 AS,7C,3H,9S,7Df - - 0 - false false
+i 9560 0 0 -1
+s 9564 result 945 0 AS,7C,3H,9S,7D PAIR 01001 0 loss false false
+i 9602 1 0 -1
+s 9602 dealing 940 0 8Hf,QCf,6Df,QSf,KSf - - 0 - false false
+i 9612 0 0 -1
+i 9618 1 0 -1
+i 9624 0 0 -1
+s 9625 dealing 940 0 8H,QCf,6Df,QSf,KSf - - 0 - false false
+s 9634 dealing 940 0 8H,QC,6Df,QSf,KSf - - 0 - false false
+s 9643 dealing 940 0 8H,QC,6D,QSf,KSf - - 0 - false false
+i 9647 2 0 -1
+s 9652 dealing 940 0 8H,QC,6D,QS,KSf - - 0 - false false
+i 9655 0 0 -1
+s 9661 holding 940 1 8H,QC,6D,QS,KS - - 0 - false false
+i 9664 4 0 -1
+s 9664 holding 940 5 8H,QC,6D,QS,KS - - 0 - false false
+i 9674 0 0 -1
+i 9691 1 0 -1
+s 9691 holding 940 5 8H,QC,6D,QS,KSh - - 0 - false false
+i 9699 0 0 -1
+i 9729 8 0 -1
+s 9729 holding 940 1 8H,QC,6D,QS,KSh - - 0 - false false
+i 9737 0 0 -1
+i 9739 32 0 -1
+s 9739 holding 940 0 8H,QC,6D,QS,KSh - - 0 - false false
+i 9743 0 0 -1
+i 9782 1 0 -1
+s 9782 drawing 940 0 3Df,QHf,4Hf,8Cf,KSh - - 0 - false false
+i 9789 0 0 -1
+s 9814 drawing 940 0 3D,QHf,4Hf,8Cf,KSh - - 0 - false false
+s 9823 drawing 940 0 3D,QH,4Hf,8Cf,KSh - - 0 - false false
+i 9832 1 0 -1
+s 9832 drawing 940 0 3D,QH,4H,8Cf,KSh - - 0 - false false
+i 9833 0 0 -1
+s 9841 result 940 0 3D,QH,4H,8C,KSh HIGH_CARD 00001 0 loss false false
+i 9861 1 0 -1
+s 9861 dealing 935 0 QCf,KSf,JHf,8Df,4Hf - - 0 - false false
+i 9867 0 0 -1
+s 9884 dealing 935 0 QC,KSf,JHf,8Df,4Hf - - 0 - false false
+s 9893 dealing 935 0 QC,KS,JHf,8Df,4Hf - - 0 - false false
+i 9896 1 0 -1
+s 9902 dealing 935 0 QC,KS,JH,8Df,4Hf - - 0 - false false
+i 9908 0 0 -1
+s 9911 dealing 935 0 QC,KS,JH,8D,4Hf - - 0 - false false
+s 9920 holding 935 1 QC,KS,JH,8D,4H - - 0 - false false
+i 9950 2 0 -1
+s 9950 holding 935 1 QCh,KS,JH,8D,4H - - 0 - false false
+i 9959 0 0 -1
+i 9998 0 1 1
+s 9998 holding 935 1 QC,KS,JH,8D,4H - - 0 - false false
+i 10002 0 0 -1
+i 10019 32 0 -1
+s 10019 holding 935 0 QC,KS,JH,8D,4H - - 0 - false false
+i 10026 0 0 -1
+i 10038 0 1 3
+s 10038 holding 935 3 QC,KS,JHh,8D,4H - - 0 - false false
+i 10048 0 0 -1
+i 10082 3 0 -1
+s 10082 holding 935 3 QC,KS,JH,8D,4H - - 0 - false false
+i 10087 0 0 -1
+i 10095 1 0 -1
+s 10095 holding 935 3 QC,KS,JHh,8D,4H - - 0 - false false
+i 10106 0 0 -1
+i 10142 1 0 -1
+s 10142 holding 935 3 QC,KS,JH,8D,4H - - 0 - false false
+i 10147 0 0 -1
+i 10155 0 1 0
+s 10155 drawing 935 3 KCf,QDf,8Cf,QSf,3Sf - - 0 - false false
+i 10157 0 0 -1
+i 10176 4 0 -1
+i 10177 0 0 -1
+s 10187 drawing 935 3 KC,QDf,8Cf,QSf,3Sf - - 0 - false false
+s 10196 drawing 935 3 KC,QD,8Cf,QSf,3Sf - - 0 - false false
+s 10205 drawing 935 3 KC,QD,8C,QSf,3Sf - - 0 - false false
+i 10209 1 0 -1
+s 10214 drawing 935 3 KC,QD,8C,QS,3Sf - - 0 - false false
+i 10220 0 0 -1
+s 10223 result 940 3 KC,QD,8C,QS,3S JACKS_OR_BETTER! 01010 5 win false false
+i 10231 1 0 -1
+s 10231 dealing 935 3 7Df,5Hf,QCf,3Cf,KDf - - 0 - false false
+i 10242 0 0 -1
+s 10254 dealing 935 3 7D,5Hf,QCf,3Cf,KDf - - 0 - false false
+i 10263 2 0 -1
+s 10263 dealing 935 3 7D,5H,QCf,3Cf,KDf - - 0 - false false
+s 10272 dealing 935 3 7D,5H,QC,3Cf,KDf - - 0 - false false
+i 10275 0 0 -1
+s 10281 dealing 935 3 7D,5H,QC,3C,KDf - - 0 - false false
+i 10282 1 0 -1
+s 10290 holding 935 1 7D,5H,QC,3C,KD - - 0 - false false
+i 10292 0 0 -1
+i 10295 2 0 -1
+s 10295 holding 935 1 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10297 0 0 -1
+i 10311 0 1 1
+s 10311 holding 935 1 7D,5H,QC,3C,KD - - 0 - false false
+i 10317 0 0 -1
+i 10331 1 0 -1
+s 10331 holding 935 1 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10332 0 0 -1
+i 10373 4 0 -1
+s 10373 holding 935 5 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10379 0 0 -1
+i 10402 1 0 -1
+s 10402 holding 935 5 7Dh,5H,QC,3C,KDh - - 0 - false false
+i 10407 0 0 -1
+i 10444 1 0 -1
+s 10444 holding 935 5 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10449 0 0 -1
+i 10461 1 0 -1
+s 10461 holding 935 5 7Dh,5H,QC,3C,KDh - - 0 - false false
+i 10465 0 0 -1
+i 10473 1 0 -1
+s 10473 holding 935 5 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10476 0 0 -1
+i 10489 32 0 -1
+s 10489 holding 935 0 7Dh,5H,QC,3C,KD - - 0 - false false
+i 10501 0 0 -1
+i 10541 1 0 -1
+s 10541 drawing 935 0 7Dh,3Df,6Df,QHf,THf - - 0 - false false
+i 10543 0 0 -1
+i 10544 8 0 -1
+i 10551 0 0 -1
+s 10573 drawing 935 0 7Dh,3D,6Df,QHf,THf - - 0 - false false
+i 10582 0 1 0
+s 10582 drawing 935 0 7Dh,3D,6D,QHf,THf - - 0 - false false
+i 10591 0 0 -1
+s 10591 drawing 935 0 7Dh,3D,6D,QH,THf - - 0 - false false
+s 10600 result 935 0 7Dh,3D,6D,QH,TH HIGH_CARD 00010 0 loss false false
+i 10602 0 1 0
+s 10602 dealing 930 0 3Sf,5Sf,9Cf,8Cf,4Cf - - 0 - false false
+i 10606 0 0 -1
+s 10625 dealing 930 0 3S,5Sf,9Cf,8Cf,4Cf - - 0 - false false
+s 10634 dealing 930 0 3S,5S,9Cf,8Cf,4Cf - - 0 - false false
+i 10638 2 0 -1
+s 10643 dealing 930 0 3S,5S,9C,8Cf,4Cf - - 0 - false false
+i 10648 0 0 -1
+s 10652 dealing 930 0 3S,5S,9C,8C,4Cf - - 0 - false false
+s 10661 holding 930 1 3S,5S,9C,8C,4C - - 0 - false false
+i 10678 0 1 1
+s 10678 holding 930 1 3Sh,5S,9C,8C,4C - - 0 - false false
+i 10684 0 0 -1
+i 10721 32 0 -1
+s 10721 holding 930 0 3Sh,5S,9C,8C,4C - - 0 - false false
+i 10730 0 0 -1
+i 10750 1 0 -1
+s 10750 drawing 930 0 3Sh,9Df,6Df,5Hf,5Df - - 0 - false false
+i 10760 0 0 -1
+i 10770 2 0 -1
+i 10771 0 0 -1
+s 10782 drawing 930 0 3Sh,9D,6Df,5Hf,5Df - - 0 - false false
+s 10791 drawing 930 0 3Sh,9D,6D,5Hf,5Df - - 0 - false false
+s 10800 drawing 930 0 3Sh,9D,6D,5H,5Df - - 0 - false false
+i 10802 1 0 -1
+s 10809 result 930 0 3Sh,9D,6D,5H,5D PAIR 00011 0 loss false true
+i 10811 0 0 -1
+s 10811 result 930 0 3Sh,9D,6D,5H,5D PAIR 00011 0 loss false false
+i 10843 2 0 -1
+s 10843 dealing 925 0 4Cf,3Hf,5Cf,5Sf,KCf - - 0 - false false
+i 10850 0 0 -1
+i 10865 1 0 -1
+s 10866 dealing 925 0 4C,3Hf,5Cf,5Sf,KCf - - 0 - false false
+i 10871 0 0 -1
+s 10875 dealing 925 0 4C,3H,5Cf,5Sf,KCf - - 0 - false false
+s 10884 dealing 925 0 4C,3H,5C,5Sf,KCf - - 0 - false false
+i 10890 0 1 2
+i 10892 0 0 -1
+s 10893 dealing 925 0 4C,3H,5C,5S,KCf - - 0 - false false
+s 10902 holding 925 1 4C,3H,5C,5S,KC - - 0 - false false
+i 10904 16 0 -1
+i 10910 0 0 -1
+i 10923 1 0 -1
+s 10923 holding 925 1 4Ch,3H,5C,5S,KC - - 0 - false false
+i 10935 0 0 -1
+i 10937 0 1 3
+s 10937 holding 925 3 4Ch,3H,5Ch,5S,KC - - 0 - false false
+i 10941 0 0 -1
+i 10946 1 0 -1
+s 10946 holding 925 3 4Ch,3H,5C,5S,KC - - 0 - false false
+i 10947 0 0 -1
+i 10967 0 1 1
+s 10967 holding 925 1 4C,3H,5C,5S,KC - - 0 - false false
+i 10969 0 0 -1
+i 11004 0 1 1
+s 11004 holding 925 1 4Ch,3H,5C,5S,KC - - 0 - false false
+i 11006 0 0 -1
+i 11013 4 0 -1
+s 11013 holding 925 5 4Ch,3H,5C,5S,KC - - 0 - false false
+i 11023 0 0 -1
+i 11038 0 1 1
+s 11038 holding 925 1 4C,3H,5C,5S,KC - - 0 - false false
+i 11043 0 0 -1
+i 11050 16 0 -1
+i 11062 0 0 -1
+i 11091 1 0 -1
+s 11091 holding 925 1 4Ch,3H,5C,5S,KC - - 0 - false false
+i 11101 0 0 -1
+i 11139 2 0 -1
+s 11139 holding 925 1 4C,3H,5C,5S,KC - - 0 - false false
+i 11145 0 0 -1
+i 11164 16 0 -1
+i 11176 0 0 -1
+i 11212 0 1 3
+s 11212 holding 925 3 4C,3H,5Ch,5S,KC - - 0 - false false
+i 11217 0 0 -1
+i 11224 0 1 2
+s 11224 holding 925 2 4C,3Hh,5Ch,5S,KC - - 0 - false false
+i 11229 0 0 -1
+i 11243 1 0 -1
+s 11243 holding 925 2 4C,3H,5Ch,5S,KC - - 0 - false false
+i 11255 0 0 -1
+i 11280 16 0 -1
+i 11291 0 0 -1
+i 11310 4 0 -1
+s 11310 holding 925 1 4C,3H,5Ch,5S,KC - - 0 - false false
+i 11319 0 0 -1
+i 11361 4 0 -1
+s 11361 holding 925 5 4C,3H,5Ch,5S,KC - - 0 - false false
+i 11370 0 0 -1
+i 11388 0 1 3
+s 11388 holding 925 3 4C,3H,5C,5S,KC - - 0 - false false
+i 11399 0 0 -1
+i 11400 8 0 -1
+s 11400 holding 925 4 4C,3H,5C,5S,KC - - 0 - false false
+i 11410 0 0 -1
+i 11438 1 0 -1
+s 11438 holding 925 4 4C,3H,5C,5Sh,KC - - 0 - false false
+i 11447 0 0 -1
+i 11478 32 0 -1
+s 11478 holding 925 0 4C,3H,5C,5Sh,KC - - 0 - false false
+i 11480 0 0 -1
+i 11489 4 0 -1
+s 11489 holding 925 3 4C,3H,5C,5Sh,KC - - 0 - false false
+i 11490 0 0 -1
+i 11528 1 0 -1
+s 11528 holding 925 3 4C,3H,5Ch,5Sh,KC - - 0 - false false
+i 11531 0 0 -1
+i 11550 1 0 -1
+s 11550 holding 925 3 4C,3H,5C,5Sh,KC - - 0 - false false
+i 11561 0 0 -1
+i 11573 16 0 -1
+i 11576 0 0 -1
+i 11584 4 0 -1
+s 11584 holding 925 2 4C,3H,5C,5Sh,KC - - 0 - false false
+i 11595 0 0 -1
+i 11614 16 0 -1
+i 11624 0 0 -1
+i 11633 2 0 -1
+s 11633 holding 925 2 4C,3Hh,5C,5Sh,KC - - 0 - false false
+i 11643 0 0 -1
+i 11648 0 1 0
+s 11648 drawing 925 2 QSf,3Hh,3Df,5Sh,JDf - - 0 - false false
+i 11649 0 0 -1
+i 11654 3 0 -1
+i 11664 0 0 -1
+i 11672 0 1 4
+i 11673 0 0 -1
+s 11680 drawing 925 2 QS,3Hh,3Df,5Sh,JDf - - 0 - false false
+i 11685 0 1 5
+s 11689 drawing 925 2 QS,3Hh,3D,5Sh,JDf - - 0 - false false
+i 11692 0 0 -1
+s 11698 result 925 2 QS,3Hh,3D,5Sh,JD PAIR 01100 0 loss false false
+i 11699 8 0 -1
+i 11706 0 0 -1
+i 11710 1 0 -1
+s 11710 dealing 920 2 7Hf,5Df,QCf,JDf,JHf - - 0 - false false
+i 11721 0 0 -1
+s 11733 dealing 920 2 7H,5Df,QCf,JDf,JHf - - 0 - false false
+s 11742 dealing 920 2 7H,5D,QCf,JDf,JHf - - 0 - false false
+i 11743 2 0 -1
+i 11747 0 0 -1
+s 11751 dealing 920 2 7H,5D,QC,JDf,JHf - - 0 - false false
+s 11760 dealing 920 2 7H,5D,QC,JD,JHf - - 0 - false false
+s 11769 holding 920 1 7H,5D,QC,JD,JH - - 0 - false false
+i 11786 2 0 -1
+s 11786 holding 920 1 7Hh,5D,QC,JD,JH - - 0 - false false
+i 11792 0 0 -1
+i 11810 8 0 -1
+s 11810 holding 920 2 7Hh,5D,QC,JD,JH - - 0 - false false
+i 11821 0 0 -1
+i 11833 32 0 -1
+s 11833 holding 920 0 7Hh,5D,QC,JD,JH - - 0 - false false
+i 11835 0 0 -1
+i 11849 3 0 -1
+s 11849 drawing 920 0 7Hh,KCf,TCf,7Df,JSf - - 0 - false false
+i 11855 0 0 -1
+i 11861 0 1 4
+i 11871 0 0 -1
+s 11881 drawing 920 0 7Hh,KC,TCf,7Df,JSf - - 0 - false false
+i 11890 0 1 4
+s 11890 drawing 920 0 7Hh,KC,TC,7Df,JSf - - 0 - false false
+i 11897 0 0 -1
+s 11899 drawing 920 0 7Hh,KC,TC,7D,JSf - - 0 - false false
+s 11908 result 920 0 7Hh,KC,TC,7D,JS PAIR 10010 0 loss false false
+i 11909 1 0 -1
+s 11909 dealing 915 0 TDf,QHf,4Cf,ADf,5Hf - - 0 - false false
+i 11919 0 0 -1
+s 11932 dealing 915 0 TD,QHf,4Cf,ADf,5Hf - - 0 - false false
+i 11941 1 0 -1
+s 11941 dealing 915 0 TD,QH,4Cf,ADf,5Hf - - 0 - false false
+i 11947 0 0 -1
+s 11950 dealing 915 0 TD,QH,4C,ADf,5Hf - - 0 - false false
+i 11958 4 0 -1
+i 11959 0 0 -1
+s 11959 dealing 915 0 TD,QH,4C,AD,5Hf - - 0 - false false
+i 11964 0 1 5
+s 11968 holding 915 1 TD,QH,4C,AD,5H - - 0 - false false
+i 11976 0 0 -1
+i 12008 0 1 5
+s 12008 holding 915 5 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12009 0 0 -1
+i 12016 0 1 0
+i 12028 0 0 -1
+i 12046 0 1 2
+s 12046 holding 915 2 TD,QHh,4C,AD,5Hh - - 0 - false false
+i 12053 0 0 -1
+i 12085 2 0 -1
+s 12085 holding 915 2 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12095 0 0 -1
+i 12117 4 0 -1
+s 12117 holding 915 1 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12129 0 0 -1
+i 12172 1 0 -1
+s 12172 holding 915 1 TDh,QH,4C,AD,5Hh - - 0 - false false
+i 12175 0 0 -1
+i 12195 1 0 -1
+s 12195 holding 915 1 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12197 0 0 -1
+i 12205 16 0 -1
+i 12213 0 0 -1
+i 12218 4 0 -1
+s 12218 holding 915 5 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12225 0 0 -1
+i 12227 32 0 -1
+s 12227 holding 915 0 TD,QH,4C,AD,5Hh - - 0 - false false
+i 12230 0 0 -1
+i 12237 1 0 -1
+s 12237 drawing 915 0 KHf,4Hf,5Cf,4Sf,5Hh - - 0 - false false
+i 12242 0 0 -1
+s 12269 drawing 915 0 KH,4Hf,5Cf,4Sf,5Hh - - 0 - false false
+s 12278 drawing 915 0 KH,4H,5Cf,4Sf,5Hh - - 0 - false false
+i 12284 1 0 -1
+s 12287 drawing 915 0 KH,4H,5C,4Sf,5Hh - - 0 - false false
+i 12289 0 0 -1
+s 12296 result 925 0 KH,4H,5C,4S,5Hh TWO_PAIR! 01111 10 win false false
+i 12320 0 1 4
+i 12325 0 0 -1
+i 12354 0 1 -1
+i 12357 0 0 -1
+i 12389 8 0 -1
+i 12396 0 0 -1
+i 12404 0 1 0
+s 12404 dealing 920 0 4Df,3Hf,KDf,4Hf,3Cf - - 0 - false false
+i 12415 0 0 -1
+i 12419 1 0 -1
+s 12427 dealing 920 0 4D,3Hf,KDf,4Hf,3Cf - - 0 - false false
+i 12429 0 0 -1
+s 12436 dealing 920 0 4D,3H,KDf,4Hf,3Cf - - 0 - false false
+s 12445 dealing 920 0 4D,3H,KD,4Hf,3Cf - - 0 - false false
+s 12454 dealing 920 0 4D,3H,KD,4H,3Cf - - 0 - false false
+i 12458 0 1 0
+s 12463 holding 920 1 4D,3H,KD,4H,3C - - 0 - false false
+i 12467 0 0 -1
+i 12476 16 0 -1
+i 12480 0 0 -1
+i 12491 2 0 -1
+s 12491 holding 920 1 4Dh,3H,KD,4H,3C - - 0 - false false
+i 12494 0 0 -1
+i 12518 32 0 -1
+s 12518 holding 920 0 4Dh,3H,KD,4H,3C - - 0 - false false
+i 12527 0 0 -1
+i 12564 32 0 -1
+i 12574 0 0 -1
+i 12581 0 1 5
+s 12581 holding 920 5 4Dh,3H,KD,4H,3Ch - - 0 - false false
+i 12587 0 0 -1
+i 12594 1 0 -1
+s 12594 holding 920 5 4Dh,3H,KD,4H,3C - - 0 - false false
+i 12595 0 0 -1
+i 12602 1 0 -1
+i 12614 0 0 -1
+i 12616 0 1 0
+s 12616 drawing 920 5 4Dh,9Hf,3Df,ACf,7Hf - - 0 - false false
+i 12617 0 0 -1
+i 12625 1 0 -1
+i 12637 0 0 -1
+i 12646 1 0 -1
+s 12648 drawing 920 5 4Dh,9H,3Df,ACf,7Hf - - 0 - false false
+i 12650 0 0 -1
+i 12657 0 1 0
+s 12657 drawing 920 5 4Dh,9H,3D,ACf,7Hf - - 0 - false false
+i 12666 0 0 -1
+s 12666 drawing 920 5 4Dh,9H,3D,AC,7Hf - - 0 - false false
+i 12673 1 0 -1
+s 12675 result 920 5 4Dh,9H,3D,AC,7H HIGH_CARD 00010 0 loss false true
+i 12676 0 0 -1
+s 12676 result 920 5 4Dh,9H,3D,AC,7H HIGH_CARD 00010 0 loss false false
+i 12680 1 0 -1
+i 12688 0 0 -1
+i 12701 1 0 -1
+s 12701 dealing 915 5 JHf,4Sf,6Df,QHf,QDf - - 0 - false false
+i 12710 0 0 -1
+s 12724 dealing 915 5 JH,4Sf,6Df,QHf,QDf - - 0 - false false
+s 12733 dealing 915 5 JH,4S,6Df,QHf,QDf - - 0 - false false
+i 12736 8 0 -1
+s 12742 dealing 915 5 JH,4S,6D,QHf,QDf - - 0 - false false
+i 12746 0 0 -1
+s 12751 dealing 915 5 JH,4S,6D,QH,QDf - - 0 - false false
+i 12754 16 0 -1
+s 12760 holding 915 1 JH,4S,6D,QH,QD - - 0 - false false
+i 12762 0 0 -1
+i 12767 0 1 4
+s 12767 holding 915 4 JH,4S,6D,QHh,QD - - 0 - false false
+i 12778 0 0 -1
+i 12786 2 0 -1
+s 12786 holding 915 4 JH,4S,6D,QH,QD - - 0 - false false
+i 12791 0 0 -1
+i 12805 4 0 -1
+s 12805 holding 915 3 JH,4S,6D,QH,QD - - 0 - false false
+i 12811 0 0 -1
+i 12821 16 0 -1
+i 12829 0 0 -1
+i 12858 3 0 -1
+s 12858 holding 915 3 JH,4S,6Dh,QH,QD - - 0 - false false
+i 12870 0 0 -1
+i 12872 16 0 -1
+i 12884 0 0 -1
+i 12890 2 0 -1
+s 12890 holding 915 3 JH,4S,6D,QH,QD - - 0 - false false
+i 12900 0 0 -1
+i 12921 1 0 -1
+s 12921 holding 915 3 JH,4S,6Dh,QH,QD - - 0 - false false
+i 12925 0 0 -1
+i 12938 0 1 0
+s 12938 drawing 915 3 AHf,4Df,6Dh,6Sf,9Hf - - 0 - false false
+i 12950 0 0 -1
+s 12970 drawing 915 3 AH,4Df,6Dh,6Sf,9Hf - - 0 - false false
+s 12979 drawing 915 3 AH,4D,6Dh,6Sf,9Hf - - 0 - false false
+i 12986 1 0 -1
+s 12988 drawing 915 3 AH,4D,6Dh,6S,9Hf - - 0 - false false
+i 12994 0 0 -1
+s 12997 result 915 3 AH,4D,6Dh,6S,9H PAIR 00110 0 loss false false
+i 13010 1 0 -1
+s 13010 dealing 910 3 4Sf,4Hf,ADf,ASf,ACf - - 0 - false false
+i 13014 0 0 -1
+i 13019 2 0 -1
+i 13031 0 0 -1
+s 13033 dealing 910 3 4S,4Hf,ADf,ASf,ACf - - 0 - false false
+s 13042 dealing 910 3 4S,4H,ADf,ASf,ACf - - 0 - false false
+s 13051 dealing 910 3 4S,4H,AD,ASf,ACf - - 0 - false false
+s 13060 dealing 910 3 4S,4H,AD,AS,ACf - - 0 - false false
+i 13061 16 0 -1
+i 13067 0 0 -1
+s 13069 holding 910 1 4S,4H,AD,AS,AC - - 0 - false false
+i 13086 16 0 -1
+i 13098 0 0 -1
+i 13107 4 0 -1
+s 13107 holding 910 5 4S,4H,AD,AS,AC - - 0 - false false
+i 13118 0 0 -1
+i 13122 0 1 1
+s 13122 holding 910 1 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13129 0 0 -1
+i 13154 1 0 -1
+s 13154 holding 910 1 4S,4H,AD,AS,AC - - 0 - false false
+i 13165 0 0 -1
+i 13197 2 0 -1
+s 13197 holding 910 1 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13205 0 0 -1
+i 13230 1 0 -1
+s 13230 holding 910 1 4S,4H,AD,AS,AC - - 0 - false false
+i 13241 0 0 -1
+i 13267 1 0 -1
+s 13267 holding 910 1 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13274 0 0 -1
+i 13280 1 0 -1
+s 13280 holding 910 1 4S,4H,AD,AS,AC - - 0 - false false
+i 13288 0 0 -1
+i 13321 8 0 -1
+s 13321 holding 910 2 4S,4H,AD,AS,AC - - 0 - false false
+i 13332 0 0 -1
+i 13337 16 0 -1
+i 13347 0 0 -1
+i 13357 0 1 1
+s 13357 holding 910 1 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13361 0 0 -1
+i 13399 1 0 -1
+s 13399 holding 910 1 4S,4H,AD,AS,AC - - 0 - false false
+i 13411 0 0 -1
+i 13426 1 0 -1
+s 13426 holding 910 1 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13433 0 0 -1
+i 13461 32 0 -1
+s 13461 holding 910 0 4Sh,4H,AD,AS,AC - - 0 - false false
+i 13468 0 0 -1
+i 13469 1 0 -1
+s 13469 drawing 910 0 4Sh,9Df,TSf,6Cf,THf - - 0 - false false
+i 13472 0 0 -1
+s 13501 drawing 910 0 4Sh,9D,TSf,6Cf,THf - - 0 - false false
+s 13510 drawing 910 0 4Sh,9D,TS,6Cf,THf - - 0 - false false
+i 13513 8 0 -1
+s 13519 drawing 910 0 4Sh,9D,TS,6C,THf - - 0 - false false
+i 13520 0 0 -1
+s 13528 result 910 0 4Sh,9D,TS,6C,TH PAIR 00101 0 loss false false
+i 13538 8 0 -1
+i 13539 0 0 -1
+i 13546 4 0 -1
+i 13556 0 0 -1
+i 13593 3 0 -1
+s 13593 dealing 905 0 KCf,5Hf,7Sf,8Df,3Sf - - 0 - false false
+i 13596 0 0 -1
+s 13616 dealing 905 0 KC,5Hf,7Sf,8Df,3Sf - - 0 - false false
+i 13619 0 1 4
+s 13625 dealing 905 0 KC,5H,7Sf,8Df,3Sf - - 0 - false false
+i 13631 0 0 -1
+s 13634 dealing 905 0 KC,5H,7S,8Df,3Sf - - 0 - false false
+s 13643 dealing 905 0 KC,5H,7S,8D,3Sf - - 0 - false false
+i 13648 16 0 -1
+i 13652 0 0 -1
+s 13652 holding 905 1 KC,5H,7S,8D,3S - - 0 - false false
+i 13683 3 0 -1
+s 13683 holding 905 1 KCh,5H,7S,8D,3S - - 0 - false false
+i 13686 0 0 -1
+i 13700 32 0 -1
+s 13700 holding 905 0 KCh,5H,7S,8D,3S - - 0 - false false
+i 13703 0 0 -1
+i 13717 32 0 -1
+i 13719 0 0 -1
+i 13722 16 0 -1
+s 13722 holding 905 3 KCh,5H,7S,8D,3S - - 0 - false false
+i 13724 0 0 -1
+i 13754 0 1 2
+s 13754 holding 905 2 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13760 0 0 -1
+i 13796 8 0 -1
+s 13796 holding 905 3 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13802 0 0 -1
+i 13838 1 0 -1
+s 13838 holding 905 3 KCh,5Hh,7Sh,8D,3S - - 0 - false false
+i 13850 0 0 -1
+i 13858 1 0 -1
+s 13858 holding 905 3 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13859 0 0 -1
+i 13870 4 0 -1
+s 13870 holding 905 2 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13876 0 0 -1
+i 13884 3 0 -1
+s 13884 holding 905 2 KCh,5H,7S,8D,3S - - 0 - false false
+i 13887 0 0 -1
+i 13929 1 0 -1
+s 13929 holding 905 2 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13932 0 0 -1
+i 13949 3 0 -1
+s 13949 holding 905 2 KCh,5H,7S,8D,3S - - 0 - false false
+i 13950 0 0 -1
+i 13966 1 0 -1
+s 13966 holding 905 2 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 13976 0 0 -1
+i 14003 0 1 1
+s 14003 holding 905 1 KC,5Hh,7S,8D,3S - - 0 - false false
+i 14008 0 0 -1
+i 14045 0 1 -1
+i 14048 0 0 -1
+i 14049 0 1 3
+i 14052 0 0 -1
+i 14064 1 0 -1
+s 14064 holding 905 1 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 14069 0 0 -1
+i 14071 0 1 3
+s 14071 holding 905 3 KCh,5Hh,7Sh,8D,3S - - 0 - false false
+i 14077 0 0 -1
+i 14081 16 0 -1
+i 14082 0 0 -1
+i 14107 2 0 -1
+s 14107 holding 905 3 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 14111 0 0 -1
+i 14112 16 0 -1
+i 14118 0 0 -1
+i 14144 0 1 3
+s 14144 holding 905 3 KCh,5Hh,7Sh,8D,3S - - 0 - false false
+i 14145 0 0 -1
+i 14147 3 0 -1
+s 14147 holding 905 3 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 14152 0 0 -1
+i 14166 4 0 -1
+s 14166 holding 905 2 KCh,5Hh,7S,8D,3S - - 0 - false false
+i 14167 0 0 -1
+i 14174 1 0 -1
+s 14174 holding 905 2 KCh,5H,7S,8D,3S - - 0 - false false
+i 14183 0 0 -1
+i 14188 32 0 -1
+s 14188 holding 905 0 KCh,5H,7S,8D,3S - - 0 - false false
+i 14200 0 0 -1
+i 14227 1 0 -1
+s 14227 drawing 905 0 KCh,JSf,6Cf,9Hf,8Hf - - 0 - false false
+i 14230 0 0 -1
+i 14254 16 0 -1
+s 14259 drawing 905 0 KCh,JS,6Cf,9Hf,8Hf - - 0 - false false
+i 14261 0 0 -1
+s 14268 drawing 905 0 KCh,JS,6C,9Hf,8Hf - - 0 - false false
+s 14277 drawing 905 0 KCh,JS,6C,9H,8Hf - - 0 - false false
+s 14286 result 905 0 KCh,JS,6C,9H,8H HIGH_CARD 10000 0 loss false false
+i 14296 32 0 -1
+i 14303 0 0 -1
+i 14308 1 0 -1
+s 14308 dealing 900 0 5Cf,3Hf,THf,9Df,4Df - - 0 - false false
+i 14319 0 0 -1
+s 14331 dealing 900 0 5C,3Hf,THf,9Df,4Df - - 0 - false false
+s 14340 dealing 900 0 5C,3H,THf,9Df,4Df - - 0 - false false
+i 14344 2 0 -1
+i 14349 0 0 -1
+s 14349 dealing 900 0 5C,3H,TH,9Df,4Df - - 0 - false false
+i 14352 16 0 -1
+s 14358 dealing 900 0 5C,3H,TH,9D,4Df - - 0 - false false
+i 14362 0 0 -1
+s 14367 holding 900 1 5C,3H,TH,9D,4D - - 0 - false false
+i 14370 1 0 -1
+s 14370 holding 900 1 5Ch,3H,TH,9D,4D - - 0 - false false
+i 14373 0 0 -1
+i 14389 1 0 -1
+s 14389 holding 900 1 5C,3H,TH,9D,4D - - 0 - false false
+i 14394 0 0 -1
+i 14427 16 0 -1
+i 14437 0 0 -1
+i 14458 4 0 -1
+s 14458 holding 900 5 5C,3H,TH,9D,4D - - 0 - false false
+i 14460 0 0 -1
+i 14465 32 0 -1
+s 14465 holding 900 0 5C,3H,TH,9D,4D - - 0 - false false
+i 14468 0 0 -1
+i 14472 32 0 -1
+i 14484 0 0 -1
+i 14511 0 1 5
+s 14511 holding 900 5 5C,3H,TH,9D,4Dh - - 0 - false false
+i 14515 0 0 -1
+i 14520 0 1 0
+s 14520 drawing 900 5 5Hf,KCf,7Df,QCf,4Dh - - 0 - false false
+i 14521 0 0 -1
+i 14524 1 0 -1
+i 14536 0 0 -1
+i 14552 0 1 -1
+s 14552 drawing 900 5 5H,KCf,7Df,QCf,4Dh - - 0 - false false
+s 14561 drawing 900 5 5H,KC,7Df,QCf,4Dh - - 0 - false false
+i 14564 0 0 -1
+s 14570 drawing 900 5 5H,KC,7D,QCf,4Dh - - 0 - false false
+s 14579 result 900 5 5H,KC,7D,QC,4Dh HIGH_CARD 01000 0 loss false false
+i 14600 0 1 5
+i 14607 0 0 -1
+i 14629 1 0 -1
+s 14629 dealing 895 5 5Hf,TDf,4Df,4Cf,7Sf - - 0 - false false
+i 14640 0 0 -1
+s 14652 dealing 895 5 5H,TDf,4Df,4Cf,7Sf - - 0 - false false
+s 14661 dealing 895 5 5H,TD,4Df,4Cf,7Sf - - 0 - false false
+s 14670 dealing 895 5 5H,TD,4D,4Cf,7Sf - - 0 - false false
+i 14674 32 0 -1
+i 14677 0 0 -1
+i 14678 32 0 -1
+s 14679 dealing 895 5 5H,TD,4D,4C,7Sf - - 0 - false false
+i 14680 0 0 -1
+s 14688 holding 895 1 5H,TD,4D,4C,7S - - 0 - false false
+i 14708 0 1 0
+s 14708 drawing 895 1 9Df,4Sf,ACf,KSf,7Cf - - 0 - false false
+i 14713 0 0 -1
+s 14740 drawing 895 1 9D,4Sf,ACf,KSf,7Cf - - 0 - false false
+s 14749 drawing 895 1 9D,4S,ACf,KSf,7Cf - - 0 - false false
+i 14755 0 1 3
+s 14758 drawing 895 1 9D,4S,AC,KSf,7Cf - - 0 - false false
+i 14759 0 0 -1
+s 14767 drawing 895 1 9D,4S,AC,KS,7Cf - - 0 - false false
+s 14776 result 895 1 9D,4S,AC,KS,7C HIGH_CARD 00100 0 loss false false
+i 14786 32 0 -1
+i 14793 0 0 -1
+i 14815 16 0 -1
+i 14823 0 0 -1
+i 14842 1 0 -1
+s 14842 dealing 890 1 6Df,JCf,6Cf,3Cf,8Hf - - 0 - false false
+i 14848 0 0 -1
+s 14865 dealing 890 1 6D,JCf,6Cf,3Cf,8Hf - - 0 - false false
+s 14874 dealing 890 1 6D,JC,6Cf,3Cf,8Hf - - 0 - false false
+s 14883 dealing 890 1 6D,JC,6C,3Cf,8Hf - - 0 - false false
+i 14889 1 0 -1
+s 14892 dealing 890 1 6D,JC,6C,3C,8Hf - - 0 - false false
+i 14897 0 0 -1
+s 14901 holding 890 1 6D,JC,6C,3C,8H - - 0 - false false
+i 14903 1 0 -1
+s 14903 holding 890 1 6Dh,JC,6C,3C,8H - - 0 - false false
+i 14910 0 0 -1
+i 14933 2 0 -1
+s 14933 holding 890 1 6D,JC,6C,3C,8H - - 0 - false false
+i 14934 0 0 -1
+i 14950 1 0 -1
+s 14950 holding 890 1 6Dh,JC,6C,3C,8H - - 0 - false false
+i 14959 0 0 -1
+i 14990 1 0 -1
+s 14990 holding 890 1 6D,JC,6C,3C,8H - - 0 - false false
+i 14998 0 0 -1
+i 15014 16 0 -1
+i 15026 0 0 -1
+i 15034 4 0 -1
+s 15034 holding 890 5 6D,JC,6C,3C,8H - - 0 - false false
+i 15039 0 0 -1
+i 15078 4 0 -1
+s 15078 holding 890 4 6D,JC,6C,3C,8H - - 0 - false false
+i 15083 0 0 -1
+i 15087 1 0 -1
+s 15087 holding 890 4 6D,JC,6C,3Ch,8H - - 0 - false false
+i 15099 0 0 -1
+i 15142 1 0 -1
+s 15142 holding 890 4 6D,JC,6C,3C,8H - - 0 - false false
+i 15145 0 0 -1
+i 15188 2 0 -1
+s 15188 holding 890 4 6D,JC,6C,3Ch,8H - - 0 - false false
+i 15200 0 0 -1
+i 15210 0 1 -1
+i 15216 0 0 -1
+i 15225 1 0 -1
+s 15225 holding 890 4 6D,JC,6C,3C,8H - - 0 - false false
+i 15227 0 0 -1
+i 15261 2 0 -1
+s 15261 holding 890 4 6D,JC,6C,3Ch,8H - - 0 - false false
+i 15269 0 0 -1
+i 15298 16 0 -1
+i 15304 0 0 -1
+i 15306 32 0 -1
+s 15306 holding 890 0 6D,JC,6C,3Ch,8H - - 0 - false false
+i 15316 0 0 -1
+i 15342 1 0 -1
+s 15342 drawing 890 0 QSf,KCf,5Hf,3Ch,4Df - - 0 - false false
+i 15352 0 0 -1
+s 15374 drawing 890 0 QS,KCf,5Hf,3Ch,4Df - - 0 - false false
+s 15383 drawing 890 0 QS,KC,5Hf,3Ch,4Df - - 0 - false false
+s 15392 drawing 890 0 QS,KC,5H,3Ch,4Df - - 0 - false false
+i 15393 0 1 2
+i 15400 0 0 -1
+s 15401 result 890 0 QS,KC,5H,3Ch,4D HIGH_CARD 01000 0 loss false false
+i 15402 32 0 -1
+i 15404 0 0 -1
+i 15422 1 0 -1
+s 15422 dealing 885 0 ACf,9Hf,7Cf,7Sf,TCf - - 0 - false false
+i 15426 0 0 -1
+i 15431 3 0 -1
+i 15435 0 0 -1
+s 15445 dealing 885 0 AC,9Hf,7Cf,7Sf,TCf - - 0 - false false
+s 15454 dealing 885 0 AC,9H,7Cf,7Sf,TCf - - 0 - false false
+s 15463 dealing 885 0 AC,9H,7C,7Sf,TCf - - 0 - false false
+s 15472 dealing 885 0 AC,9H,7C,7S,TCf - - 0 - false false
+i 15478 8 0 -1
+s 15481 holding 885 1 AC,9H,7C,7S,TC - - 0 - false false
+i 15490 0 0 -1
+i 15532 2 0 -1
+s 15532 holding 885 1 ACh,9H,7C,7S,TC - - 0 - false false
+i 15535 0 0 -1
+i 15567 8 0 -1
+s 15567 holding 885 2 ACh,9H,7C,7S,TC - - 0 - false false
+i 15575 0 0 -1
+i 15600 1 0 -1
+s 15600 holding 885 2 ACh,9Hh,7C,7S,TC - - 0 - false false
+i 15604 0 0 -1
+i 15607 16 0 -1
+i 15608 0 0 -1
+i 15631 8 0 -1
+s 15631 holding 885 3 ACh,9Hh,7C,7S,TC - - 0 - false false
+i 15637 0 0 -1
+i 15653 1 0 -1
+s 15653 holding 885 3 ACh,9Hh,7Ch,7S,TC - - 0 - false false
+i 15661 0 0 -1
+i 15677 1 0 -1
+s 15677 holding 885 3 ACh,9Hh,7C,7S,TC - - 0 - false false
+i 15687 0 0 -1
+i 15700 4 0 -1
+s 15700 holding 885 2 ACh,9Hh,7C,7S,TC - - 0 - false false
+i 15704 0 0 -1
+i 15743 1 0 -1
+s 15743 holding 885 2 ACh,9H,7C,7S,TC - - 0 - false false
+i 15746 0 0 -1
+i 15754 0 1 4
+s 15754 holding 885 4 ACh,9H,7C,7Sh,TC - - 0 - false false
+i 15759 0 0 -1
+i 15799 32 0 -1
+s 15799 holding 885 0 ACh,9H,7C,7Sh,TC - - 0 - false false
+i 15807 0 0 -1
+i 15809 32 0 -1
+i 15818 0 0 -1
+i 15853 1 0 -1
+s 15853 drawing 885 0 ACh,KDf,3Df,7Sh,7Df - - 0 - false false
+i 15861 0 0 -1
+s 15885 drawing 885 0 ACh,KD,3Df,7Sh,7Df - - 0 - false false
+s 15894 drawing 885 0 ACh,KD,3D,7Sh,7Df - - 0 - false false
+i 15898 0 1 3
+s 15903 result 885 0 ACh,KD,3D,7Sh,7D PAIR 00011 0 loss false false
+i 15906 0 0 -1
+i 15941 2 0 -1
+s 15941 dealing 880 0 3Df,AHf,QHf,5Sf,5Cf - - 0 - false false
+i 15944 0 0 -1
+i 15946 32 0 -1
+i 15957 0 0 -1
+s 15964 dealing 880 0 3D,AHf,QHf,5Sf,5Cf - - 0 - false false
+s 15973 dealing 880 0 3D,AH,QHf,5Sf,5Cf - - 0 - false false
+s 15982 dealing 880 0 3D,AH,QH,5Sf,5Cf - - 0 - false false
+i 15990 8 0 -1
+s 15991 dealing 880 0 3D,AH,QH,5S,5Cf - - 0 - false false
+i 15992 0 0 -1
+s 16000 holding 880 1 3D,AH,QH,5S,5C - - 0 - false false
+i 16032 1 0 -1
+s 16032 holding 880 1 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16036 0 0 -1
+i 16054 8 0 -1
+s 16054 holding 880 2 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16061 0 0 -1
+i 16067 1 0 -1
+s 16067 holding 880 2 3Dh,AHh,QH,5S,5C - - 0 - false false
+i 16079 0 0 -1
+i 16089 0 1 -1
+i 16095 0 0 -1
+i 16103 1 0 -1
+s 16103 holding 880 2 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16115 0 0 -1
+i 16116 1 0 -1
+s 16116 holding 880 2 3Dh,AHh,QH,5S,5C - - 0 - false false
+i 16127 0 0 -1
+i 16133 2 0 -1
+s 16133 holding 880 2 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16145 0 0 -1
+i 16157 8 0 -1
+s 16157 holding 880 3 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16162 0 0 -1
+i 16170 1 0 -1
+s 16170 holding 880 3 3Dh,AH,QHh,5S,5C - - 0 - false false
+i 16177 0 0 -1
+i 16192 0 1 -1
+i 16195 0 0 -1
+i 16202 1 0 -1
+s 16202 holding 880 3 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16206 0 0 -1
+i 16211 1 0 -1
+s 16211 holding 880 3 3Dh,AH,QHh,5S,5C - - 0 - false false
+i 16212 0 0 -1
+i 16253 1 0 -1
+s 16253 holding 880 3 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16260 0 0 -1
+i 16266 8 0 -1
+s 16266 holding 880 4 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16277 0 0 -1
+i 16281 1 0 -1
+s 16281 holding 880 4 3Dh,AH,QH,5Sh,5C - - 0 - false false
+i 16288 0 0 -1
+i 16293 1 0 -1
+s 16293 holding 880 4 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16294 0 0 -1
+i 16301 1 0 -1
+i 16312 0 0 -1
+i 16317 4 0 -1
+s 16317 holding 880 3 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16329 0 0 -1
+i 16332 1 0 -1
+s 16332 holding 880 3 3Dh,AH,QHh,5S,5C - - 0 - false false
+i 16344 0 0 -1
+i 16385 1 0 -1
+s 16385 holding 880 3 3Dh,AH,QH,5S,5C - - 0 - false false
+i 16389 0 0 -1
+i 16422 3 0 -1
+s 16422 holding 880 3 3Dh,AH,QHh,5S,5C - - 0 - false false
+i 16428 0 0 -1
+i 16454 0 1 2
+s 16454 holding 880 2 3Dh,AHh,QHh,5S,5C - - 0 - false false
+i 16457 0 0 -1
+i 16474 8 0 -1
+s 16474 holding 880 3 3Dh,AHh,QHh,5S,5C - - 0 - false false
+i 16479 0 0 -1
+i 16506 1 0 -1
+s 16506 holding 880 3 3Dh,AHh,QH,5S,5C - - 0 - false false
+i 16513 0 0 -1
+i 16556 1 0 -1
+s 16556 holding 880 3 3Dh,AHh,QHh,5S,5C - - 0 - false false
+i 16558 0 0 -1
+i 16595 4 0 -1
+s 16595 holding 880 2 3Dh,AHh,QHh,5S,5C - - 0 - false false
+i 16596 0 0 -1
+i 16621 0 1 0
+s 16621 drawing 880 2 3Dh,AHh,QHh,TSf,TCf - - 0 - false false
+i 16630 0 0 -1
+i 16635 32 0 -1
+i 16644 0 0 -1
+i 16651 0 1 1
+s 16653 drawing 880 2 3Dh,AHh,QHh,TS,TCf - - 0 - false false
+i 16654 0 0 -1
+i 16661 4 0 -1
+s 16662 result 880 2 3Dh,AHh,QHh,TS,TC PAIR 00011 0 loss false false
+i 16668 0 0 -1
+i 16675 16 0 -1
+i 16686 0 0 -1
+i 16699 0 1 1
+i 16707 0 0 -1
+i 16749 2 0 -1
+s 16749 dealing 875 2 TDf,3Cf,2Df,8Cf,ADf - - 0 - false false
+i 16758 0 0 -1
+i 16770 16 0 -1
+s 16772 dealing 875 2 TD,3Cf,2Df,8Cf,ADf - - 0 - false false
+i 16775 0 0 -1
+i 16780 1 0 -1
+s 16781 dealing 875 2 TD,3C,2Df,8Cf,ADf - - 0 - false false
+i 16789 0 0 -1
+s 16790 dealing 875 2 TD,3C,2D,8Cf,ADf - - 0 - false false
+i 16796 8 0 -1
+i 16799 0 0 -1
+s 16799 dealing 875 2 TD,3C,2D,8C,ADf - - 0 - false false
+s 16808 holding 875 1 TD,3C,2D,8C,AD - - 0 - false false
+i 16829 0 1 5
+s 16829 holding 875 5 TD,3C,2D,8C,ADh - - 0 - false false
+i 16838 0 0 -1
+i 16874 3 0 -1
+s 16874 holding 875 5 TD,3C,2D,8C,AD - - 0 - false false
+i 16881 0 0 -1
+i 16887 1 0 -1
+s 16887 holding 875 5 TD,3C,2D,8C,ADh - - 0 - false false
+i 16896 0 0 -1
+i 16926 0 1 5
+s 16926 holding 875 5 TD,3C,2D,8C,AD - - 0 - false false
+i 16933 0 0 -1
+i 16941 0 1 2
+s 16941 holding 875 2 TD,3Ch,2D,8C,AD - - 0 - false false
+i 16951 0 0 -1
+i 16959 1 0 -1
+s 16959 holding 875 2 TD,3C,2D,8C,AD - - 0 - false false
+i 16968 0 0 -1
+i 16976 0 1 4
+s 16976 holding 875 4 TD,3C,2D,8Ch,AD - - 0 - false false
+i 16978 0 0 -1
+i 16980 1 0 -1
+s 16980 holding 875 4 TD,3C,2D,8C,AD - - 0 - false false
+i 16989 0 0 -1
+i 17009 16 0 -1
+i 17012 0 0 -1
+i 17035 0 1 1
+s 17035 holding 875 1 TDh,3C,2D,8C,AD - - 0 - false false
+i 17042 0 0 -1
+i 17064 1 0 -1
+s 17064 holding 875 1 TD,3C,2D,8C,AD - - 0 - false false
+i 17071 0 0 -1
+i 17099 1 0 -1
+s 17099 holding 875 1 TDh,3C,2D,8C,AD - - 0 - false false
+i 17102 0 0 -1
+i 17141 1 0 -1
+s 17141 holding 875 1 TD,3C,2D,8C,AD - - 0 - false false
+i 17151 0 0 -1
+i 17185 4 0 -1
+s 17185 holding 875 5 TD,3C,2D,8C,AD - - 0 - false false
+i 17195 0 0 -1
+i 17237 1 0 -1
+s 17237 holding 875 5 TD,3C,2D,8C,ADh - - 0 - false false
+i 17238 0 0 -1
+i 17248 4 0 -1
+s 17248 holding 875 4 TD,3C,2D,8C,ADh - - 0 - false false
+i 17258 0 0 -1
+i 17270 4 0 -1
+s 17270 holding 875 3 TD,3C,2D,8C,ADh - - 0 - false false
+i 17271 0 0 -1
+i 17298 1 0 -1
+s 17298 holding 875 3 TD,3C,2Dh,8C,ADh - - 0 - false false
+i 17301 0 0 -1
+i 17306 1 0 -1
+i 17310 0 0 -1
+i 17344 4 0 -1
+s 17344 holding 875 2 TD,3C,2Dh,8C,ADh - - 0 - false false
+i 17352 0 0 -1
+i 17378 1 0 -1
+s 17378 holding 875 2 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17381 0 0 -1
+i 17416 0 1 3
+s 17416 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17424 0 0 -1
+i 17463 0 1 1
+s 17463 holding 875 1 TDh,3Ch,2D,8C,ADh - - 0 - false false
+i 17475 0 0 -1
+i 17498 2 0 -1
+s 17498 holding 875 1 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17507 0 0 -1
+i 17550 8 0 -1
+s 17550 holding 875 2 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17553 0 0 -1
+i 17574 0 1 -1
+i 17575 0 0 -1
+i 17586 1 0 -1
+s 17586 holding 875 2 TD,3C,2D,8C,ADh - - 0 - false false
+i 17598 0 0 -1
+i 17605 0 1 3
+s 17605 holding 875 3 TD,3C,2Dh,8C,ADh - - 0 - false false
+i 17614 0 0 -1
+i 17620 8 0 -1
+s 17620 holding 875 4 TD,3C,2Dh,8C,ADh - - 0 - false false
+i 17626 0 0 -1
+i 17641 4 0 -1
+s 17641 holding 875 3 TD,3C,2Dh,8C,ADh - - 0 - false false
+i 17642 0 0 -1
+i 17648 3 0 -1
+s 17648 holding 875 3 TD,3C,2D,8C,ADh - - 0 - false false
+i 17656 0 0 -1
+i 17672 4 0 -1
+s 17672 holding 875 2 TD,3C,2D,8C,ADh - - 0 - false false
+i 17682 0 0 -1
+i 17688 32 0 -1
+s 17688 holding 875 0 TD,3C,2D,8C,ADh - - 0 - false false
+i 17695 0 0 -1
+i 17717 0 1 2
+s 17717 holding 875 2 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17721 0 0 -1
+i 17758 8 0 -1
+s 17758 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17770 0 0 -1
+i 17804 1 0 -1
+s 17804 holding 875 3 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17812 0 0 -1
+i 17825 1 0 -1
+s 17825 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17826 0 0 -1
+i 17843 3 0 -1
+s 17843 holding 875 3 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17849 0 0 -1
+i 17892 1 0 -1
+s 17892 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17901 0 0 -1
+i 17904 1 0 -1
+s 17904 holding 875 3 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17913 0 0 -1
+i 17919 8 0 -1
+s 17919 holding 875 4 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17922 0 0 -1
+i 17929 16 0 -1
+i 17936 0 0 -1
+i 17976 0 1 3
+s 17976 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 17979 0 0 -1
+i 17986 2 0 -1
+s 17986 holding 875 3 TD,3Ch,2Dh,8C,ADh - - 0 - false false
+i 17992 0 0 -1
+i 18025 1 0 -1
+s 18025 holding 875 3 TD,3Ch,2D,8C,ADh - - 0 - false false
+i 18031 0 0 -1
+i 18038 0 1 4
+s 18038 holding 875 4 TD,3Ch,2D,8Ch,ADh - - 0 - false false
+i 18048 0 0 -1
+i 18058 0 1 0
+s 18058 drawing 875 4 9Hf,3Ch,AHf,8Ch,ADh - - 0 - false false
+i 18064 0 0 -1
+s 18090 drawing 875 4 9H,3Ch,AHf,8Ch,ADh - - 0 - false false
+i 18094 1 0 -1
+i 18099 0 0 -1
+s 18099 result 880 4 9H,3Ch,AH,8Ch,ADh JACKS_OR_BETTER! 00101 5 win false false
+i 18110 1 0 -1
+s 18110 dealing 875 4 JDf,THf,6Sf,2Hf,8Hf - - 0 - false false
+i 18122 0 0 -1
+i 18123 1 0 -1
+i 18124 0 0 -1
+s 18133 dealing 875 4 JD,THf,6Sf,2Hf,8Hf - - 0 - false false
+s 18142 dealing 875 4 JD,TH,6Sf,2Hf,8Hf - - 0 - false false
+s 18151 dealing 875 4 JD,TH,6S,2Hf,8Hf - - 0 - false false
+i 18153 1 0 -1
+s 18160 dealing 875 4 JD,TH,6S,2H,8Hf - - 0 - false false
+i 18161 0 0 -1
+s 18169 holding 875 1 JD,TH,6S,2H,8H - - 0 - false false
+i 18188 0 1 4
+s 18188 holding 875 4 JD,TH,6S,2Hh,8H - - 0 - false false
+i 18189 0 0 -1
+i 18201 0 1 2
+s 18201 holding 875 2 JD,THh,6S,2Hh,8H - - 0 - false false
+i 18210 0 0 -1
+i 18216 2 0 -1
+s 18216 holding 875 2 JD,TH,6S,2Hh,8H - - 0 - false false
+i 18218 0 0 -1
+i 18231 0 1 5
+s 18231 holding 875 5 JD,TH,6S,2Hh,8Hh - - 0 - false false
+i 18232 0 0 -1
+i 18257 1 0 -1
+s 18257 holding 875 5 JD,TH,6S,2Hh,8H - - 0 - false false
+i 18269 0 0 -1
+i 18277 1 0 -1
+s 18277 holding 875 5 JD,TH,6S,2Hh,8Hh - - 0 - false false
+i 18285 0 0 -1
+i 18289 0 1 -1
+i 18290 0 0 -1
+i 18315 32 0 -1
+s 18315 holding 875 0 JD,TH,6S,2Hh,8Hh - - 0 - false false
+i 18323 0 0 -1
+i 18360 1 0 -1
+s 18360 drawing 875 0 7Cf,9Cf,4Df,2Hh,8Hh - - 0 - false false
+i 18372 0 0 -1
+i 18383 1 0 -1
+i 18388 0 0 -1
+s 18392 drawing 875 0 7C,9Cf,4Df,2Hh,8Hh - - 0 - false false
+s 18401 drawing 875 0 7C,9C,4Df,2Hh,8Hh - - 0 - false false
+s 18410 result 875 0 7C,9C,4D,2Hh,8Hh HIGH_CARD 01000 0 loss false false
+i 18424 1 0 -1
+s 18424 dealing 870 0 TCf,QCf,6Df,KHf,JCf - - 0 - false false
+i 18427 0 0 -1
+s 18447 dealing 870 0 TC,QCf,6Df,KHf,JCf - - 0 - false false
+i 18448 1 0 -1
+i 18454 0 0 -1
+s 18456 dealing 870 0 TC,QC,6Df,KHf,JCf - - 0 - false false
+s 18465 dealing 870 0 TC,QC,6D,KHf,JCf - - 0 - false false
+s 18474 dealing 870 0 TC,QC,6D,KH,JCf - - 0 - false false
+i 18478 0 1 3
+s 18483 holding 870 1 TC,QC,6D,KH,JC - - 0 - false false
+i 18485 0 0 -1
+i 18507 1 0 -1
+s 18507 holding 870 1 TCh,QC,6D,KH,JC - - 0 - false false
+i 18509 0 0 -1
+i 18514 32 0 -1
+s 18514 holding 870 0 TCh,QC,6D,KH,JC - - 0 - false false
+i 18518 0 0 -1
+i 18530 1 0 -1
+s 18530 drawing 870 0 TCh,7Sf,9Df,7Cf,JDf - - 0 - false false
+i 18534 0 0 -1
+s 18562 drawing 870 0 TCh,7S,9Df,7Cf,JDf - - 0 - false false
+i 18563 0 1 0
+i 18571 0 0 -1
+s 18571 drawing 870 0 TCh,7S,9D,7Cf,JDf - - 0 - false false
+s 18580 drawing 870 0 TCh,7S,9D,7C,JDf - - 0 - false false
+s 18589 result 870 0 TCh,7S,9D,7C,JD PAIR 01010 0 loss false false
+i 18608 0 1 3
+i 18620 0 0 -1
+i 18648 0 1 5
+i 18659 0 0 -1
+i 18662 32 0 -1
+i 18665 0 0 -1
+i 18706 2 0 -1
+s 18706 dealing 865 0 KDf,QSf,ASf,9Hf,3Sf - - 0 - false false
+i 18714 0 0 -1
+i 18717 0 1 -1
+i 18724 0 0 -1
+s 18729 dealing 865 0 KD,QSf,ASf,9Hf,3Sf - - 0 - false false
+s 18738 dealing 865 0 KD,QS,ASf,9Hf,3Sf - - 0 - false false
+s 18747 dealing 865 0 KD,QS,AS,9Hf,3Sf - - 0 - false false
+s 18756 dealing 865 0 KD,QS,AS,9H,3Sf - - 0 - false false
+i 18765 1 0 -1
+s 18765 holding 865 1 KDh,QS,AS,9H,3S - - 0 - false false
+i 18777 0 0 -1
+i 18794 1 0 -1
+s 18794 holding 865 1 KD,QS,AS,9H,3S - - 0 - false false
+i 18802 0 0 -1
+i 18820 32 0 -1
+s 18820 holding 865 0 KD,QS,AS,9H,3S - - 0 - false false
+i 18822 0 0 -1
+i 18842 32 0 -1
+i 18846 0 0 -1
+i 18881 1 0 -1
+s 18881 drawing 865 0 QCf,2Df,THf,JCf,8Df - - 0 - false false
+i 18882 0 0 -1
+i 18886 0 1 4
+i 18889 0 0 -1
+i 18909 3 0 -1
+s 18913 drawing 865 0 QC,2Df,THf,JCf,8Df - - 0 - false false
+i 18920 0 0 -1
+s 18922 drawing 865 0 QC,2D,THf,JCf,8Df - - 0 - false false
+s 18931 drawing 865 0 QC,2D,TH,JCf,8Df - - 0 - false false
+s 18940 drawing 865 0 QC,2D,TH,JC,8Df - - 0 - false false
+i 18941 4 0 -1
+i 18944 0 0 -1
+s 18949 result 865 0 QC,2D,TH,JC,8D HIGH_CARD 10000 0 loss false false
+i 18987 16 0 -1
+i 18990 0 0 -1
+i 18995 4 0 -1
+i 19006 0 0 -1
+i 19007 8 0 -1
+i 19019 0 0 -1
+i 19057 0 1 1
+i 19068 0 0 -1
+i 19075 32 0 -1
+i 19080 0 0 -1
+i 19101 8 0 -1
+i 19108 0 0 -1
+i 19141 16 0 -1
+i 19143 0 0 -1
+i 19173 0 1 3
+i 19185 0 0 -1
+i 19219 1 0 -1
+s 19219 dealing 860 0 6Sf,QCf,8Cf,3Cf,4Hf - - 0 - false false
+i 19227 0 0 -1
+s 19242 dealing 860 0 6S,QCf,8Cf,3Cf,4Hf - - 0 - false false
+s 19251 dealing 860 0 6S,QC,8Cf,3Cf,4Hf - - 0 - false false
+s 19260 dealing 860 0 6S,QC,8C,3Cf,4Hf - - 0 - false false
+i 19262 2 0 -1
+i 19265 0 0 -1
+s 19269 dealing 860 0 6S,QC,8C,3C,4Hf - - 0 - false false
+i 19270 32 0 -1
+i 19273 0 0 -1
+s 19278 holding 860 1 6S,QC,8C,3C,4H - - 0 - false false
+i 19281 1 0 -1
+s 19281 holding 860 1 6Sh,QC,8C,3C,4H - - 0 - false false
+i 19288 0 0 -1
+i 19325 8 0 -1
+s 19325 holding 860 2 6Sh,QC,8C,3C,4H - - 0 - false false
+i 19332 0 0 -1
+i 19335 1 0 -1
+s 19335 holding 860 2 6Sh,QCh,8C,3C,4H - - 0 - false false
+i 19336 0 0 -1
+i 19356 3 0 -1
+s 19356 holding 860 2 6Sh,QC,8C,3C,4H - - 0 - false false
+i 19363 0 0 -1
+i 19367 1 0 -1
+s 19367 holding 860 2 6Sh,QCh,8C,3C,4H - - 0 - false false
+i 19369 0 0 -1
+i 19376 4 0 -1
+s 19376 holding 860 1 6Sh,QCh,8C,3C,4H - - 0 - false false
+i 19380 0 0 -1
+i 19388 16 0 -1
+i 19390 0 0 -1
+i 19397 4 0 -1
+s 19397 holding 860 5 6Sh,QCh,8C,3C,4H - - 0 - false false
+i 19405 0 0 -1
+i 19418 1 0 -1
+s 19418 holding 860 5 6Sh,QCh,8C,3C,4Hh - - 0 - false false
+i 19426 0 0 -1
+i 19433 16 0 -1
+i 19440 0 0 -1
+i 19459 1 0 -1
+s 19459 holding 860 5 6Sh,QCh,8C,3C,4H - - 0 - false false
+i 19462 0 0 -1
+i 19467 1 0 -1
+i 19479 0 0 -1
+i 19508 0 1 4
+s 19508 holding 860 4 6Sh,QCh,8C,3Ch,4H - - 0 - false false
+i 19513 0 0 -1
+i 19551 8 0 -1
+s 19551 holding 860 5 6Sh,QCh,8C,3Ch,4H - - 0 - false false
+i 19557 0 0 -1
+i 19571 1 0 -1
+s 19571 holding 860 5 6Sh,QCh,8C,3Ch,4Hh - - 0 - false false
+i 19580 0 0 -1
+i 19581 1 0 -1
+s 19581 holding 860 5 6Sh,QCh,8C,3Ch,4H - - 0 - false false
+i 19587 0 0 -1
+i 19594 8 0 -1
+s 19594 holding 860 1 6Sh,QCh,8C,3Ch,4H - - 0 - false false
+i 19603 0 0 -1
+i 19605 16 0 -1
+i 19606 0 0 -1
+i 19628 1 0 -1
+s 19628 holding 860 1 6S,QCh,8C,3Ch,4H - - 0 - false false
+i 19630 0 0 -1
+i 19646 1 0 -1
+s 19646 holding 860 1 6Sh,QCh,8C,3Ch,4H - - 0 - false false
+i 19651 0 0 -1
+i 19680 1 0 -1
+s 19680 holding 860 1 6S,QCh,8C,3Ch,4H - - 0 - false false
+i 19692 0 0 -1
+i 19697 8 0 -1
+s 19697 holding 860 2 6S,QCh,8C,3Ch,4H - - 0 - false false
+i 19704 0 0 -1
+i 19718 0 1 0
+s 19718 drawing 860 2 4Sf,QCh,5Hf,3Ch,9Hf - - 0 - false false
+i 19727 0 0 -1
+i 19734 1 0 -1
+i 19737 0 0 -1
+i 19740 1 0 -1
+i 19750 0 0 -1
+s 19750 drawing 860 2 4S,QCh,5Hf,3Ch,9Hf - - 0 - false false
+s 19759 drawing 860 2 4S,QCh,5H,3Ch,9Hf - - 0 - false false
+s 19768 result 860 2 4S,QCh,5H,3Ch,9H HIGH_CARD 01000 0 loss false false
+i 19792 1 0 -1
+s 19792 dealing 855 2 9Df,2Df,QCf,5Hf,3Df - - 0 - false false
+i 19796 0 0 -1
+i 19807 16 0 -1
+s 19815 dealing 855 2 9D,2Df,QCf,5Hf,3Df - - 0 - false false
+i 19816 0 0 -1
+s 19824 dealing 855 2 9D,2D,QCf,5Hf,3Df - - 0 - false false
+s 19833 dealing 855 2 9D,2D,QC,5Hf,3Df - - 0 - false false
+s 19842 dealing 855 2 9D,2D,QC,5H,3Df - - 0 - false false
+s 19851 holding 855 1 9D,2D,QC,5H,3D - - 0 - false false
+i 19853 8 0 -1
+s 19853 holding 855 2 9D,2D,QC,5H,3D - - 0 - false false
+i 19865 0 0 -1
+i 19896 16 0 -1
+i 19899 0 0 -1
+i 19903 0 1 1
+s 19903 holding 855 1 9Dh,2D,QC,5H,3D - - 0 - false false
+i 19912 0 0 -1
+i 19954 1 0 -1
+s 19954 holding 855 1 9D,2D,QC,5H,3D - - 0 - false false
+i 19958 0 0 -1
+i 19963 1 0 -1
+s 19963 holding 855 1 9Dh,2D,QC,5H,3D - - 0 - false false
+i 19968 0 0 -1
+i 20006 0 1 2
+s 20006 holding 855 2 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20007 0 0 -1
+i 20013 1 0 -1
+s 20013 holding 855 2 9Dh,2D,QC,5H,3D - - 0 - false false
+i 20017 0 0 -1
+i 20024 1 0 -1
+s 20024 holding 855 2 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20031 0 0 -1
+i 20067 16 0 -1
+i 20070 0 0 -1
+i 20109 1 0 -1
+s 20109 holding 855 2 9Dh,2D,QC,5H,3D - - 0 - false false
+i 20116 0 0 -1
+i 20146 0 1 2
+s 20146 holding 855 2 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20157 0 0 -1
+i 20159 3 0 -1
+s 20159 holding 855 2 9Dh,2D,QC,5H,3D - - 0 - false false
+i 20164 0 0 -1
+i 20198 16 0 -1
+i 20208 0 0 -1
+i 20239 0 1 2
+s 20239 holding 855 2 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20246 0 0 -1
+i 20287 8 0 -1
+s 20287 holding 855 3 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20288 0 0 -1
+i 20309 0 1 3
+s 20309 holding 855 3 9Dh,2Dh,QCh,5H,3D - - 0 - false false
+i 20317 0 0 -1
+i 20350 1 0 -1
+s 20350 holding 855 3 9Dh,2Dh,QC,5H,3D - - 0 - false false
+i 20354 0 0 -1
+i 20388 0 1 1
+s 20388 holding 855 1 9D,2Dh,QC,5H,3D - - 0 - false false
+i 20392 0 0 -1
+i 20420 32 0 -1
+s 20420 holding 855 0 9D,2Dh,QC,5H,3D - - 0 - false false
+i 20424 0 0 -1
+i 20442 1 0 -1
+s 20442 drawing 855 0 6Df,2Dh,3Sf,2Hf,9Hf - - 0 - false false
+i 20454 0 0 -1
+s 20474 drawing 855 0 6D,2Dh,3Sf,2Hf,9Hf - - 0 - false false
+s 20483 drawing 855 0 6D,2Dh,3S,2Hf,9Hf - - 0 - false false
+s 20492 drawing 855 0 6D,2Dh,3S,2H,9Hf - - 0 - false false
+i 20495 1 0 -1
+i 20500 0 0 -1
+s 20501 result 855 0 6D,2Dh,3S,2H,9H PAIR 01010 0 loss false false
+i 20507 32 0 -1
+i 20515 0 0 -1
+i 20527 1 0 -1
+s 20527 dealing 850 0 9Df,7Sf,2Df,JDf,KCf - - 0 - false false
+i 20539 0 0 -1
+s 20550 dealing 850 0 9D,7Sf,2Df,JDf,KCf - - 0 - false false
+i 20556 16 0 -1
+i 20559 0 0 -1
+s 20559 dealing 850 0 9D,7S,2Df,JDf,KCf - - 0 - false false
+s 20568 dealing 850 0 9D,7S,2D,JDf,KCf - - 0 - false false
+s 20577 dealing 850 0 9D,7S,2D,JD,KCf - - 0 - false false
+s 20586 holding 850 1 9D,7S,2D,JD,KC - - 0 - false false
+i 20602 0 1 3
+s 20602 holding 850 3 9D,7S,2Dh,JD,KC - - 0 - false false
+i 20608 0 0 -1
+i 20638 2 0 -1
+s 20638 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20645 0 0 -1
+i 20680 0 1 2
+s 20680 holding 850 2 9D,7Sh,2D,JD,KC - - 0 - false false
+i 20689 0 0 -1
+i 20694 1 0 -1
+s 20694 holding 850 2 9D,7S,2D,JD,KC - - 0 - false false
+i 20696 0 0 -1
+i 20732 8 0 -1
+s 20732 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20735 0 0 -1
+i 20746 1 0 -1
+s 20746 holding 850 3 9D,7S,2Dh,JD,KC - - 0 - false false
+i 20750 0 0 -1
+i 20792 2 0 -1
+s 20792 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20794 0 0 -1
+i 20834 1 0 -1
+s 20834 holding 850 3 9D,7S,2Dh,JD,KC - - 0 - false false
+i 20837 0 0 -1
+i 20844 1 0 -1
+s 20844 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20854 0 0 -1
+i 20891 1 0 -1
+s 20891 holding 850 3 9D,7S,2Dh,JD,KC - - 0 - false false
+i 20899 0 0 -1
+i 20901 1 0 -1
+s 20901 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20904 0 0 -1
+i 20931 1 0 -1
+s 20931 holding 850 3 9D,7S,2Dh,JD,KC - - 0 - false false
+i 20932 0 0 -1
+i 20952 0 1 -1
+i 20961 0 0 -1
+i 20969 1 0 -1
+s 20969 holding 850 3 9D,7S,2D,JD,KC - - 0 - false false
+i 20976 0 0 -1
+i 20997 32 0 -1
+s 20997 holding 850 0 9D,7S,2D,JD,KC - - 0 - false false
+i 21000 0 0 -1
+i 21008 32 0 -1
+i 21017 0 0 -1
+i 21020 1 0 -1
+s 21020 drawing 850 0 QCf,5Sf,THf,TDf,7Cf - - 0 - false false
+i 21021 0 0 -1
+i 21029 0 1 1
+i 21033 0 0 -1
+i 21047 32 0 -1
+s 21052 drawing 850 0 QC,5Sf,THf,TDf,7Cf - - 0 - false false
+i 21057 0 0 -1
+s 21061 drawing 850 0 QC,5S,THf,TDf,7Cf - - 0 - false false
+i 21065 16 0 -1
+i 21068 0 0 -1
+s 21070 drawing 850 0 QC,5S,TH,TDf,7Cf - - 0 - false false
+s 21079 drawing 850 0 QC,5S,TH,TD,7Cf - - 0 - false false
+s 21088 result 850 0 QC,5S,TH,TD,7C PAIR 00110 0 loss false false
+i 21107 4 0 -1
+i 21113 0 0 -1
+i 21138 0 1 3
+i 21139 0 0 -1
+i 21156 1 0 -1
+s 21156 dealing 845 0 JDf,2Sf,5Cf,4Df,JSf - - 0 - false false
+i 21158 0 0 -1
+i 21177 8 0 -1
+s 21179 dealing 845 0 JD,2Sf,5Cf,4Df,JSf - - 0 - false false
+i 21181 0 0 -1
+s 21188 dealing 845 0 JD,2S,5Cf,4Df,JSf - - 0 - false false
+s 21197 dealing 845 0 JD,2S,5C,4Df,JSf - - 0 - false false
+i 21202 8 0 -1
+i 21206 0 0 -1
+s 21206 dealing 845 0 JD,2S,5C,4D,JSf - - 0 - false false
+i 21208 1 0 -1
+s 21215 holding 845 1 JD,2S,5C,4D,JS - - 0 - false false
+i 21219 0 0 -1
+i 21227 0 1 5
+s 21227 holding 845 5 JD,2S,5C,4D,JSh - - 0 - false false
+i 21229 0 0 -1
+i 21267 1 0 -1
+s 21267 holding 845 5 JD,2S,5C,4D,JS - - 0 - false false
+i 21275 0 0 -1
+i 21292 32 0 -1
+s 21292 holding 845 0 JD,2S,5C,4D,JS - - 0 - false false
+i 21298 0 0 -1
+i 21321 1 0 -1
+s 21321 drawing 845 0 3Sf,9Sf,7Hf,QSf,7Df - - 0 - false false
+i 21325 0 0 -1
+i 21343 1 0 -1
+i 21351 0 0 -1
+s 21353 drawing 845 0 3S,9Sf,7Hf,QSf,7Df - - 0 - false false
+i 21356 0 1 4
+s 21362 drawing 845 0 3S,9S,7Hf,QSf,7Df - - 0 - false false
+i 21365 0 0 -1
+s 21371 drawing 845 0 3S,9S,7H,QSf,7Df - - 0 - false false
+s 21380 drawing 845 0 3S,9S,7H,QS,7Df - - 0 - false false
+s 21389 result 845 0 3S,9S,7H,QS,7D PAIR 00101 0 loss false false
+i 21400 32 0 -1
+i 21411 0 0 -1
+i 21429 1 0 -1
+s 21429 dealing 840 0 2Df,TSf,3Hf,8Sf,JDf - - 0 - false false
+i 21438 0 0 -1
+i 21442 1 0 -1
+i 21446 0 0 -1
+s 21452 dealing 840 0 2D,TSf,3Hf,8Sf,JDf - - 0 - false false
+s 21461 dealing 840 0 2D,TS,3Hf,8Sf,JDf - - 0 - false false
+s 21470 dealing 840 0 2D,TS,3H,8Sf,JDf - - 0 - false false
+i 21479 16 0 -1
+s 21479 dealing 840 0 2D,TS,3H,8S,JDf - - 0 - false false
+i 21488 0 0 -1
+s 21488 holding 840 1 2D,TS,3H,8S,JD - - 0 - false false
+i 21529 0 1 2
+s 21529 holding 840 2 2D,TSh,3H,8S,JD - - 0 - false false
+i 21537 0 0 -1
+i 21543 0 1 1
+s 21543 holding 840 1 2Dh,TSh,3H,8S,JD - - 0 - false false
+i 21547 0 0 -1
+i 21566 4 0 -1
+s 21566 holding 840 5 2Dh,TSh,3H,8S,JD - - 0 - false false
+i 21573 0 0 -1
+i 21610 1 0 -1
+s 21610 holding 840 5 2Dh,TSh,3H,8S,JDh - - 0 - false false
+i 21611 0 0 -1
+i 21612 1 0 -1
+i 21624 0 0 -1
+i 21659 2 0 -1
+s 21659 holding 840 5 2Dh,TSh,3H,8S,JD - - 0 - false false
+i 21664 0 0 -1
+i 21703 16 0 -1
+i 21715 0 0 -1
+i 21758 1 0 -1
+s 21758 holding 840 5 2Dh,TSh,3H,8S,JDh - - 0 - false false
+i 21769 0 0 -1
+i 21790 2 0 -1
+s 21790 holding 840 5 2Dh,TSh,3H,8S,JD - - 0 - false false
+i 21794 0 0 -1
+i 21812 4 0 -1
+s 21812 holding 840 4 2Dh,TSh,3H,8S,JD - - 0 - false false
+i 21822 0 0 -1
+i 21841 1 0 -1
+s 21841 holding 840 4 2Dh,TSh,3H,8Sh,JD - - 0 - false false
+i 21847 0 0 -1
+i 21860 4 0 -1
+s 21860 holding 840 3 2Dh,TSh,3H,8Sh,JD - - 0 - false false
+i 21863 0 0 -1
+i 21886 0 1 2
+s 21886 holding 840 2 2Dh,TS,3H,8Sh,JD - - 0 - false false
+i 21897 0 0 -1
+i 21910 1 0 -1
+s 21910 holding 840 2 2Dh,TSh,3H,8Sh,JD - - 0 - false false
+i 21921 0 0 -1
+i 21948 2 0 -1
+s 21948 holding 840 2 2Dh,TS,3H,8Sh,JD - - 0 - false false
+i 21955 0 0 -1
+i 21957 4 0 -1
+s 21957 holding 840 1 2Dh,TS,3H,8Sh,JD - - 0 - false false
+i 21958 0 0 -1
+i 21962 3 0 -1
+s 21962 holding 840 1 2D,TS,3H,8Sh,JD - - 0 - false false
+i 21963 0 0 -1
+i 21977 3 0 -1
+s 21977 holding 840 1 2Dh,TS,3H,8Sh,JD - - 0 - false false
+i 21979 0 0 -1
+i 22002 1 0 -1
+s 22002 holding 840 1 2D,TS,3H,8Sh,JD - - 0 - false false
+i 22011 0 0 -1
+i 22016 4 0 -1
+s 22016 holding 840 5 2D,TS,3H,8Sh,JD - - 0 - false false
+i 22025 0 0 -1
+i 22051 32 0 -1
+s 22051 holding 840 0 2D,TS,3H,8Sh,JD - - 0 - false false
+i 22055 0 0 -1
+i 22079 32 0 -1
+i 22082 0 0 -1
+i 22105 0 1 -1
+i 22109 0 0 -1
+i 22138 1 0 -1
+s 22138 drawing 840 0 9Sf,JCf,4Cf,8Sh,ACf - - 0 - false false
+i 22149 0 0 -1
+s 22170 drawing 840 0 9S,JCf,4Cf,8Sh,ACf - - 0 - false false
+s 22179 drawing 840 0 9S,JC,4Cf,8Sh,ACf - - 0 - false false
+i 22186 0 1 1
+s 22188 drawing 840 0 9S,JC,4C,8Sh,ACf - - 0 - false false
+i 22193 0 0 -1
+s 22197 result 840 0 9S,JC,4C,8Sh,AC HIGH_CARD 00001 0 loss false false
+i 22233 4 0 -1
+i 22240 0 0 -1
+i 22265 0 1 2
+i 22272 0 0 -1
+i 22314 3 0 -1
+s 22314 dealing 835 0 KCf,5Df,ASf,6Sf,2Df - - 0 - false false
+i 22324 0 0 -1
+s 22337 dealing 835 0 KC,5Df,ASf,6Sf,2Df - - 0 - false false
+i 22343 16 0 -1
+s 22346 dealing 835 0 KC,5D,ASf,6Sf,2Df - - 0 - false false
+i 22352 0 0 -1
+s 22355 dealing 835 0 KC,5D,AS,6Sf,2Df - - 0 - false false
+i 22359 4 0 -1
+i 22361 0 0 -1
+i 22364 1 0 -1
+s 22364 dealing 835 0 KC,5D,AS,6S,2Df - - 0 - false false
+s 22373 holding 835 1 KC,5D,AS,6S,2D - - 0 - false false
+i 22376 0 0 -1
+i 22412 1 0 -1
+s 22412 holding 835 1 KCh,5D,AS,6S,2D - - 0 - false false
+i 22414 0 0 -1
+i 22443 1 0 -1
+s 22443 holding 835 1 KC,5D,AS,6S,2D - - 0 - false false
+i 22449 0 0 -1
+i 22485 1 0 -1
+s 22485 holding 835 1 KCh,5D,AS,6S,2D - - 0 - false false
+i 22486 0 0 -1
+i 22515 1 0 -1
+s 22515 holding 835 1 KC,5D,AS,6S,2D - - 0 - false false
+i 22520 0 0 -1
+i 22556 0 1 2
+s 22556 holding 835 2 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22561 0 0 -1
+i 22562 8 0 -1
+s 22562 holding 835 3 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22574 0 0 -1
+i 22578 1 0 -1
+s 22578 holding 835 3 KC,5Dh,ASh,6S,2D - - 0 - false false
+i 22586 0 0 -1
+i 22627 1 0 -1
+s 22627 holding 835 3 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22631 0 0 -1
+i 22661 1 0 -1
+s 22661 holding 835 3 KC,5Dh,ASh,6S,2D - - 0 - false false
+i 22672 0 0 -1
+i 22695 1 0 -1
+s 22695 holding 835 3 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22699 0 0 -1
+i 22731 1 0 -1
+s 22731 holding 835 3 KC,5Dh,ASh,6S,2D - - 0 - false false
+i 22742 0 0 -1
+i 22772 1 0 -1
+s 22772 holding 835 3 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22776 0 0 -1
+i 22788 0 1 1
+s 22788 holding 835 1 KCh,5Dh,AS,6S,2D - - 0 - false false
+i 22791 0 0 -1
+i 22830 1 0 -1
+s 22830 holding 835 1 KC,5Dh,AS,6S,2D - - 0 - false false
+i 22833 0 0 -1
+i 22836 3 0 -1
+s 22836 holding 835 1 KCh,5Dh,AS,6S,2D - - 0 - false false
+i 22839 0 0 -1
+i 22851 0 1 0
+s 22851 drawing 835 1 KCh,5Dh,TCf,7Df,9Sf - - 0 - false false
+i 22852 0 0 -1
+s 22883 drawing 835 1 KCh,5Dh,TC,7Df,9Sf - - 0 - false false
+i 22891 2 0 -1
+s 22892 drawing 835 1 KCh,5Dh,TC,7D,9Sf - - 0 - false false
+i 22893 0 0 -1
+s 22901 result 835 1 KCh,5Dh,TC,7D,9S HIGH_CARD 10000 0 loss false false
+i 22903 32 0 -1
+i 22912 0 0 -1
+i 22920 16 0 -1
+i 22927 0 0 -1
+i 22928 1 0 -1
+s 22928 dealing 830 1 9Df,QCf,6Cf,KCf,5Df - - 0 - false false
+i 22929 0 0 -1
+s 22951 dealing 830 1 9D,QCf,6Cf,KCf,5Df - - 0 - false false
+s 22960 dealing 830 1 9D,QC,6Cf,KCf,5Df - - 0 - false false
+i 22969 0 1 1
+s 22969 dealing 830 1 9D,QC,6C,KCf,5Df - - 0 - false false
+s 22978 dealing 830 1 9D,QC,6C,KC,5Df - - 0 - false false
+i 22981 0 0 -1
+s 22987 holding 830 1 9D,QC,6C,KC,5D - - 0 - false false
+i 22989 1 0 -1
+s 22989 holding 830 1 9Dh,QC,6C,KC,5D - - 0 - false false
+i 22995 0 0 -1
+i 23007 16 0 -1
+i 23012 0 0 -1
+i 23024 16 0 -1
+i 23036 0 0 -1
+i 23044 1 0 -1
+s 23044 holding 830 1 9D,QC,6C,KC,5D - - 0 - false false
+i 23045 0 0 -1
+i 23083 0 1 2
+s 23083 holding 830 2 9D,QCh,6C,KC,5D - - 0 - false false
+i 23086 0 0 -1
+i 23106 1 0 -1
+s 23106 holding 830 2 9D,QC,6C,KC,5D - - 0 - false false
+i 23116 0 0 -1
+i 23142 1 0 -1
+s 23142 holding 830 2 9D,QCh,6C,KC,5D - - 0 - false false
+i 23145 0 0 -1
+i 23185 1 0 -1
+s 23185 holding 830 2 9D,QC,6C,KC,5D - - 0 - false false
+i 23192 0 0 -1
+i 23235 2 0 -1
+s 23235 holding 830 2 9D,QCh,6C,KC,5D - - 0 - false false
+i 23245 0 0 -1
+i 23259 1 0 -1
+s 23259 holding 830 2 9D,QC,6C,KC,5D - - 0 - false false
+i 23269 0 0 -1
+i 23271 0 1 0
+s 23271 drawing 830 2 QSf,7Sf,4Sf,THf,7Df - - 0 - false false
+i 23272 0 0 -1
+i 23294 4 0 -1
+i 23300 0 0 -1
+s 23303 drawing 830 2 QS,7Sf,4Sf,THf,7Df - - 0 - false false
+s 23312 drawing 830 2 QS,7S,4Sf,THf,7Df - - 0 - false false
+s 23321 drawing 830 2 QS,7S,4S,THf,7Df - - 0 - false false
+s 23330 drawing 830 2 QS,7S,4S,TH,7Df - - 0 - false false
+i 23332 2 0 -1
+i 23337 0 0 -1
+s 23339 result 830 2 QS,7S,4S,TH,7D PAIR 01001 0 loss false false
+i 23355 0 1 -1
+i 23356 0 0 -1
+i 23392 4 0 -1
+i 23396 0 0 -1
+i 23421 16 0 -1
+i 23430 0 0 -1
+i 23441 1 0 -1
+s 23441 dealing 825 2 JDf,7Df,3Df,THf,2Sf - - 0 - false false
+i 23452 0 0 -1
+s 23464 dealing 825 2 JD,7Df,3Df,THf,2Sf - - 0 - false false
+s 23473 dealing 825 2 JD,7D,3Df,THf,2Sf - - 0 - false false
+i 23477 1 0 -1
+s 23482 dealing 825 2 JD,7D,3D,THf,2Sf - - 0 - false false
+i 23486 0 0 -1
+s 23491 dealing 825 2 JD,7D,3D,TH,2Sf - - 0 - false false
+i 23494 0 1 2
+s 23500 holding 825 1 JD,7D,3D,TH,2S - - 0 - false false
+i 23502 0 0 -1
+i 23521 8 0 -1
+s 23521 holding 825 2 JD,7D,3D,TH,2S - - 0 - false false
+i 23526 0 0 -1
+i 23544 8 0 -1
+s 23544 holding 825 3 JD,7D,3D,TH,2S - - 0 - false false
+i 23550 0 0 -1
+i 23591 0 1 3
+s 23591 holding 825 3 JD,7D,3Dh,TH,2S - - 0 - false false
+i 23593 0 0 -1
+i 23604 1 0 -1
+s 23604 holding 825 3 JD,7D,3D,TH,2S - - 0 - false false
+i 23615 0 0 -1
+i 23643 1 0 -1
+s 23643 holding 825 3 JD,7D,3Dh,TH,2S - - 0 - false false
+i 23645 0 0 -1
+i 23658 8 0 -1
+s 23658 holding 825 4 JD,7D,3Dh,TH,2S - - 0 - false false
+i 23664 0 0 -1
+i 23675 2 0 -1
+s 23675 holding 825 4 JD,7D,3Dh,THh,2S - - 0 - false false
+i 23680 0 0 -1
+i 23695 32 0 -1
+s 23695 holding 825 0 JD,7D,3Dh,THh,2S - - 0 - false false
+i 23696 0 0 -1
+i 23708 2 0 -1
+s 23708 drawing 825 0 4Hf,QSf,3Dh,THh,9Cf - - 0 - false false
+i 23710 0 0 -1
+i 23712 1 0 -1
+i 23715 0 0 -1
+s 23740 drawing 825 0 4H,QSf,3Dh,THh,9Cf - - 0 - false false
+i 23742 2 0 -1
+i 23745 0 0 -1
+s 23749 drawing 825 0 4H,QS,3Dh,THh,9Cf - - 0 - false false
+i 23753 3 0 -1
+s 23758 result 825 0 4H,QS,3Dh,THh,9C HIGH_CARD 01000 0 loss false true
+i 23760 0 0 -1
+s 23760 result 825 0 4H,QS,3Dh,THh,9C HIGH_CARD 01000 0 loss false false
+i 23784 3 0 -1
+s 23784 dealing 820 0 8Cf,7Hf,QCf,KDf,ACf - - 0 - false false
+i 23790 0 0 -1
+i 23804 0 1 -1
+s 23807 dealing 820 0 8C,7Hf,QCf,KDf,ACf - - 0 - false false
+i 23812 0 0 -1
+s 23816 dealing 820 0 8C,7H,QCf,KDf,ACf - - 0 - false false
+s 23825 dealing 820 0 8C,7H,QC,KDf,ACf - - 0 - false false
+s 23834 dealing 820 0 8C,7H,QC,KD,ACf - - 0 - false false
+i 23839 0 1 1
+i 23842 0 0 -1
+s 23843 holding 820 1 8C,7H,QC,KD,AC - - 0 - false false
+i 23844 3 0 -1
+s 23844 holding 820 1 8Ch,7H,QC,KD,AC - - 0 - false false
+i 23856 0 0 -1
+i 23868 1 0 -1
+s 23868 holding 820 1 8C,7H,QC,KD,AC - - 0 - false false
+i 23871 0 0 -1
+i 23879 4 0 -1
+s 23879 holding 820 5 8C,7H,QC,KD,AC - - 0 - false false
+i 23882 0 0 -1
+i 23895 0 1 5
+s 23895 holding 820 5 8C,7H,QC,KD,ACh - - 0 - false false
+i 23906 0 0 -1
+i 23932 8 0 -1
+s 23932 holding 820 1 8C,7H,QC,KD,ACh - - 0 - false false
+i 23941 0 0 -1
+i 23954 32 0 -1
+s 23954 holding 820 0 8C,7H,QC,KD,ACh - - 0 - false false
+i 23957 0 0 -1
+i 23961 0 1 -1
+i 23968 0 0 -1
+i 23974 1 0 -1
+s 23974 drawing 820 0 2Df,8Hf,QHf,6Df,ACh - - 0 - false false
+i 23984 0 0 -1
+i 23987 0 1 2
+i 23997 0 0 -1
+s 24006 drawing 820 0 2D,8Hf,QHf,6Df,ACh - - 0 - false false
+s 24015 drawing 820 0 2D,8H,QHf,6Df,ACh - - 0 - false false
+s 24024 drawing 820 0 2D,8H,QH,6Df,ACh - - 0 - false false
+s 24033 result 820 0 2D,8H,QH,6D,ACh HIGH_CARD 00001 0 loss false false
+i 24038 0 1 1
+i 24048 0 0 -1
+i 24063 8 0 -1
+i 24075 0 0 -1
+i 24099 0 1 4
+i 24107 0 0 -1
+i 24138 1 0 -1
+s 24138 dealing 815 0 6Sf,7Sf,QSf,TDf,JDf - - 0 - false false
+i 24142 0 0 -1
+s 24161 dealing 815 0 6S,7Sf,QSf,TDf,JDf - - 0 - false false
+s 24170 dealing 815 0 6S,7S,QSf,TDf,JDf - - 0 - false false
+s 24179 dealing 815 0 6S,7S,QS,TDf,JDf - - 0 - false false
+i 24182 2 0 -1
+s 24188 dealing 815 0 6S,7S,QS,TD,JDf - - 0 - false false
+i 24192 0 0 -1
+s 24197 holding 815 1 6S,7S,QS,TD,JD - - 0 - false false
+i 24203 1 0 -1
+s 24203 holding 815 1 6Sh,7S,QS,TD,JD - - 0 - false false
+i 24207 0 0 -1
+i 24212 1 0 -1
+s 24212 holding 815 1 6S,7S,QS,TD,JD - - 0 - false false
+i 24214 0 0 -1
+i 24255 8 0 -1
+s 24255 holding 815 2 6S,7S,QS,TD,JD - - 0 - false false
+i 24264 0 0 -1
+i 24301 1 0 -1
+s 24301 holding 815 2 6S,7Sh,QS,TD,JD - - 0 - false false
+i 24313 0 0 -1
+i 24352 0 1 4
+s 24352 holding 815 4 6S,7Sh,QS,TDh,JD - - 0 - false false
+i 24360 0 0 -1
+i 24365 8 0 -1
+s 24365 holding 815 5 6S,7Sh,QS,TDh,JD - - 0 - false false
+i 24370 0 0 -1
+i 24378 1 0 -1
+s 24378 holding 815 5 6S,7Sh,QS,TDh,JDh - - 0 - false false
+i 24386 0 0 -1
+i 24392 0 1 3
+s 24392 holding 815 3 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24404 0 0 -1
+i 24440 0 1 2
+s 24440 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24450 0 0 -1
+i 24464 1 0 -1
+s 24464 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24466 0 0 -1
+i 24495 2 0 -1
+s 24495 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24500 0 0 -1
+i 24507 1 0 -1
+s 24507 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24511 0 0 -1
+i 24519 1 0 -1
+s 24519 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24529 0 0 -1
+i 24537 1 0 -1
+s 24537 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24549 0 0 -1
+i 24557 3 0 -1
+s 24557 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24561 0 0 -1
+i 24594 3 0 -1
+s 24594 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24606 0 0 -1
+i 24618 0 1 -1
+i 24625 0 0 -1
+i 24629 16 0 -1
+i 24636 0 0 -1
+i 24639 1 0 -1
+s 24639 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24645 0 0 -1
+i 24688 1 0 -1
+s 24688 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24690 0 0 -1
+i 24709 1 0 -1
+s 24709 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24716 0 0 -1
+i 24758 8 0 -1
+s 24758 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24759 0 0 -1
+i 24770 32 0 -1
+s 24770 holding 815 0 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24772 0 0 -1
+i 24797 8 0 -1
+s 24797 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24802 0 0 -1
+i 24828 1 0 -1
+s 24828 holding 815 3 6S,7S,QS,TDh,JDh - - 0 - false false
+i 24834 0 0 -1
+i 24849 0 1 -1
+i 24853 0 0 -1
+i 24891 0 1 3
+s 24891 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24897 0 0 -1
+i 24916 1 0 -1
+s 24916 holding 815 3 6S,7S,QS,TDh,JDh - - 0 - false false
+i 24920 0 0 -1
+i 24921 1 0 -1
+i 24923 0 0 -1
+i 24928 1 0 -1
+s 24928 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24932 0 0 -1
+i 24939 0 1 2
+s 24939 holding 815 2 6S,7Sh,QSh,TDh,JDh - - 0 - false false
+i 24942 0 0 -1
+i 24952 1 0 -1
+s 24952 holding 815 2 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24953 0 0 -1
+i 24992 8 0 -1
+s 24992 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 24994 0 0 -1
+i 25001 1 0 -1
+s 25001 holding 815 3 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25005 0 0 -1
+i 25027 1 0 -1
+s 25027 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 25028 0 0 -1
+i 25033 1 0 -1
+i 25038 0 0 -1
+i 25040 0 1 3
+s 25040 holding 815 3 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25046 0 0 -1
+i 25052 1 0 -1
+s 25052 holding 815 3 6S,7S,QSh,TDh,JDh - - 0 - false false
+i 25059 0 0 -1
+i 25090 1 0 -1
+s 25090 holding 815 3 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25095 0 0 -1
+i 25099 0 1 4
+s 25099 holding 815 4 6S,7S,QS,TD,JDh - - 0 - false false
+i 25104 0 0 -1
+i 25130 16 0 -1
+i 25139 0 0 -1
+i 25150 1 0 -1
+s 25150 holding 815 4 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25159 0 0 -1
+i 25165 1 0 -1
+s 25165 holding 815 4 6S,7S,QS,TD,JDh - - 0 - false false
+i 25175 0 0 -1
+i 25209 16 0 -1
+i 25220 0 0 -1
+i 25256 1 0 -1
+s 25256 holding 815 4 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25265 0 0 -1
+i 25291 3 0 -1
+s 25291 holding 815 4 6S,7S,QS,TD,JDh - - 0 - false false
+i 25292 0 0 -1
+i 25305 1 0 -1
+s 25305 holding 815 4 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25316 0 0 -1
+i 25339 32 0 -1
+s 25339 holding 815 0 6S,7S,QS,TDh,JDh - - 0 - false false
+i 25343 0 0 -1
+i 25376 1 0 -1
+s 25376 drawing 815 0 ASf,JSf,5Sf,TDh,JDh - - 0 - false false
+i 25380 0 0 -1
+i 25397 16 0 -1
+i 25398 0 0 -1
+s 25408 drawing 815 0 AS,JSf,5Sf,TDh,JDh - - 0 - false false
+s 25417 drawing 815 0 AS,JS,5Sf,TDh,JDh - - 0 - false false
+s 25426 result 820 0 AS,JS,5S,TDh,JDh JACKS_OR_BETTER! 01001 5 win false false
+i 25436 0 1 3
+i 25447 0 0 -1
+i 25469 1 0 -1
+s 25469 dealing 815 0 4Sf,JCf,TSf,QCf,7Sf - - 0 - false false
+i 25479 0 0 -1
+s 25492 dealing 815 0 4S,JCf,TSf,QCf,7Sf - - 0 - false false
+s 25501 dealing 815 0 4S,JC,TSf,QCf,7Sf - - 0 - false false
+s 25510 dealing 815 0 4S,JC,TS,QCf,7Sf - - 0 - false false
+s 25519 dealing 815 0 4S,JC,TS,QC,7Sf - - 0 - false false
+i 25522 2 0 -1
+i 25525 0 0 -1
+s 25528 holding 815 1 4S,JC,TS,QC,7S - - 0 - false false
+i 25563 8 0 -1
+s 25563 holding 815 2 4S,JC,TS,QC,7S - - 0 - false false
+i 25570 0 0 -1
+i 25610 0 1 5
+s 25610 holding 815 5 4S,JC,TS,QC,7Sh - - 0 - false false
+i 25619 0 0 -1
+i 25621 0 1 2
+s 25621 holding 815 2 4S,JCh,TS,QC,7Sh - - 0 - false false
+i 25630 0 0 -1
+i 25654 1 0 -1
+s 25654 holding 815 2 4S,JC,TS,QC,7Sh - - 0 - false false
+i 25663 0 0 -1
+i 25669 3 0 -1
+s 25669 holding 815 2 4S,JCh,TS,QC,7Sh - - 0 - false false
+i 25680 0 0 -1
+i 25716 2 0 -1
+s 25716 holding 815 2 4S,JC,TS,QC,7Sh - - 0 - false false
+i 25717 0 0 -1
+i 25747 1 0 -1
+s 25747 holding 815 2 4S,JCh,TS,QC,7Sh - - 0 - false false
+i 25754 0 0 -1
+i 25764 16 0 -1
+i 25770 0 0 -1
+i 25788 2 0 -1
+s 25788 holding 815 2 4S,JC,TS,QC,7Sh - - 0 - false false
+i 25789 0 0 -1
+i 25817 4 0 -1
+s 25817 holding 815 1 4S,JC,TS,QC,7Sh - - 0 - false false
+i 25822 0 0 -1
+i 25825 16 0 -1
+i 25831 0 0 -1
+i 25839 16 0 -1
+i 25844 0 0 -1
+i 25854 1 0 -1
+s 25854 holding 815 1 4Sh,JC,TS,QC,7Sh - - 0 - false false
+i 25861 0 0 -1
+i 25898 8 0 -1
+s 25898 holding 815 2 4Sh,JC,TS,QC,7Sh - - 0 - false false
+i 25901 0 0 -1
+i 25936 4 0 -1
+s 25936 holding 815 1 4Sh,JC,TS,QC,7Sh - - 0 - false false
+i 25943 0 0 -1
+i 25948 0 1 2
+s 25948 holding 815 2 4Sh,JCh,TS,QC,7Sh - - 0 - false false
+i 25959 0 0 -1
+i 25971 1 0 -1
+s 25971 holding 815 2 4Sh,JC,TS,QC,7Sh - - 0 - false false
+i 25973 0 0 -1
+i 25999 4 0 -1
+s 25999 holding 815 1 4Sh,JC,TS,QC,7Sh - - 0 - false false
+i 26004 0 0 -1
+i 26019 1 0 -1
+s 26019 holding 815 1 4S,JC,TS,QC,7Sh - - 0 - false false
+i 26022 0 0 -1
+i 26061 4 0 -1
+s 26061 holding 815 5 4S,JC,TS,QC,7Sh - - 0 - false false
+i 26066 0 0 -1
+i 26072 1 0 -1
+s 26072 holding 815 5 4S,JC,TS,QC,7S - - 0 - false false
+i 26084 0 0 -1
+i 26118 1 0 -1
+s 26118 holding 815 5 4S,JC,TS,QC,7Sh - - 0 - false false
+i 26120 0 0 -1
+i 26139 1 0 -1
+s 26139 holding 815 5 4S,JC,TS,QC,7S - - 0 - false false
+i 26147 0 0 -1
+i 26181 0 1 1
+s 26181 holding 815 1 4Sh,JC,TS,QC,7S - - 0 - false false
+i 26182 0 0 -1
+i 26204 32 0 -1
+s 26204 holding 815 0 4Sh,JC,TS,QC,7S - - 0 - false false
+i 26212 0 0 -1
+i 26219 2 0 -1
+s 26219 drawing 815 0 4Sh,2Df,QHf,KSf,TCf - - 0 - false false
+i 26229 0 0 -1
+s 26251 drawing 815 0 4Sh,2D,QHf,KSf,TCf - - 0 - false false
+i 26255 0 1 0
+i 26257 0 0 -1
+s 26260 drawing 815 0 4Sh,2D,QH,KSf,TCf - - 0 - false false
+i 26269 1 0 -1
+s 26269 drawing 815 0 4Sh,2D,QH,KS,TCf - - 0 - false false
+s 26278 result 815 0 4Sh,2D,QH,KS,TC HIGH_CARD 00010 0 loss false true
+i 26281 0 0 -1
+s 26281 result 815 0 4Sh,2D,QH,KS,TC HIGH_CARD 00010 0 loss false false
+i 26295 2 0 -1
+s 26295 dealing 810 0 8Sf,5Hf,KDf,9Hf,6Cf - - 0 - false false
+i 26307 0 0 -1
+s 26318 dealing 810 0 8S,5Hf,KDf,9Hf,6Cf - - 0 - false false
+s 26327 dealing 810 0 8S,5H,KDf,9Hf,6Cf - - 0 - false false
+s 26336 dealing 810 0 8S,5H,KD,9Hf,6Cf - - 0 - false false
+i 26345 0 1 2
+s 26345 dealing 810 0 8S,5H,KD,9H,6Cf - - 0 - false false
+i 26346 0 0 -1
+i 26350 1 0 -1
+s 26354 holding 810 1 8S,5H,KD,9H,6C - - 0 - false false
+i 26362 0 0 -1
+i 26365 4 0 -1
+s 26365 holding 810 5 8S,5H,KD,9H,6C - - 0 - false false
+i 26367 0 0 -1
+i 26375 1 0 -1
+s 26375 holding 810 5 8S,5H,KD,9H,6Ch - - 0 - false false
+i 26385 0 0 -1
+i 26415 4 0 -1
+s 26415 holding 810 4 8S,5H,KD,9H,6Ch - - 0 - false false
+i 26417 0 0 -1
+i 26440 32 0 -1
+s 26440 holding 810 0 8S,5H,KD,9H,6Ch - - 0 - false false
+i 26452 0 0 -1
+i 26467 0 1 -1
+i 26477 0 0 -1
+i 26489 1 0 -1
+s 26489 drawing 810 0 4Hf,3Sf,JHf,QSf,6Ch - - 0 - false false
+i 26496 0 0 -1
+s 26521 drawing 810 0 4H,3Sf,JHf,QSf,6Ch - - 0 - false false
+s 26530 drawing 810 0 4H,3S,JHf,QSf,6Ch - - 0 - false false
+i 26535 1 0 -1
+i 26539 0 0 -1
+s 26539 drawing 810 0 4H,3S,JH,QSf,6Ch - - 0 - false false
+s 26548 result 810 0 4H,3S,JH,QS,6Ch HIGH_CARD 00010 0 loss false false
+i 26582 1 0 -1
+s 26582 dealing 805 0 KDf,4Cf,3Df,4Hf,7Hf - - 0 - false false
+i 26590 0 0 -1
+i 26594 1 0 -1
+i 26601 0 0 -1
+s 26605 dealing 805 0 KD,4Cf,3Df,4Hf,7Hf - - 0 - false false
+s 26614 dealing 805 0 KD,4C,3Df,4Hf,7Hf - - 0 - false false
+s 26623 dealing 805 0 KD,4C,3D,4Hf,7Hf - - 0 - false false
+i 26624 1 0 -1
+i 26626 0 0 -1
+s 26632 dealing 805 0 KD,4C,3D,4H,7Hf - - 0 - false false
+s 26641 holding 805 1 KD,4C,3D,4H,7H - - 0 - false false
+i 26656 3 0 -1
+s 26656 holding 805 1 KDh,4C,3D,4H,7H - - 0 - false false
+i 26668 0 0 -1
+i 26672 1 0 -1
+s 26672 holding 805 1 KD,4C,3D,4H,7H - - 0 - false false
+i 26681 0 0 -1
+i 26694 1 0 -1
+s 26694 holding 805 1 KDh,4C,3D,4H,7H - - 0 - false false
+i 26695 0 0 -1
+i 26732 32 0 -1
+s 26732 holding 805 0 KDh,4C,3D,4H,7H - - 0 - false false
+i 26741 0 0 -1
+i 26778 3 0 -1
+s 26778 drawing 805 0 KDh,9Cf,8Cf,2Df,5Cf - - 0 - false false
+i 26782 0 0 -1
+s 26810 drawing 805 0 KDh,9C,8Cf,2Df,5Cf - - 0 - false false
+s 26819 drawing 805 0 KDh,9C,8C,2Df,5Cf - - 0 - false false
+i 26825 32 0 -1
+i 26828 0 0 -1
+s 26828 drawing 805 0 KDh,9C,8C,2D,5Cf - - 0 - false false
+s 26837 result 805 0 KDh,9C,8C,2D,5C HIGH_CARD 10000 0 loss false false
+i 26858 1 0 -1
+s 26858 dealing 800 0 3Cf,ASf,2Hf,4Cf,8Cf - - 0 - false false
+i 26866 0 0 -1
+i 26870 1 0 -1
+i 26872 0 0 -1
+s 26881 dealing 800 0 3C,ASf,2Hf,4Cf,8Cf - - 0 - false false
+s 26890 dealing 800 0 3C,AS,2Hf,4Cf,8Cf - - 0 - false false
+s 26899 dealing 800 0 3C,AS,2H,4Cf,8Cf - - 0 - false false
+s 26908 dealing 800 0 3C,AS,2H,4C,8Cf - - 0 - false false
+i 26910 32 0 -1
+s 26917 holding 800 1 3C,AS,2H,4C,8C - - 0 - false false
+i 26919 0 0 -1
+i 26925 4 0 -1
+s 26925 holding 800 5 3C,AS,2H,4C,8C - - 0 - false false
+i 26936 0 0 -1
+i 26949 0 1 5
+s 26949 holding 800 5 3C,AS,2H,4C,8Ch - - 0 - false false
+i 26951 0 0 -1
+i 26959 2 0 -1
+s 26959 holding 800 5 3C,AS,2H,4C,8C - - 0 - false false
+i 26963 0 0 -1
+i 26986 1 0 -1
+s 26986 holding 800 5 3C,AS,2H,4C,8Ch - - 0 - false false
+i 26987 0 0 -1
+i 27030 1 0 -1
+s 27030 holding 800 5 3C,AS,2H,4C,8C - - 0 - false false
+i 27042 0 0 -1
+i 27046 1 0 -1
+s 27046 holding 800 5 3C,AS,2H,4C,8Ch - - 0 - false false
+i 27051 0 0 -1
+i 27082 2 0 -1
+s 27082 holding 800 5 3C,AS,2H,4C,8C - - 0 - false false
+i 27087 0 0 -1
+i 27091 1 0 -1
+s 27091 holding 800 5 3C,AS,2H,4C,8Ch - - 0 - false false
+i 27102 0 0 -1
+i 27130 16 0 -1
+i 27133 0 0 -1
+i 27152 1 0 -1
+s 27152 holding 800 5 3C,AS,2H,4C,8C - - 0 - false false
+i 27164 0 0 -1
+i 27174 32 0 -1
+s 27174 holding 800 0 3C,AS,2H,4C,8C - - 0 - false false
+i 27176 0 0 -1
+i 27185 1 0 -1
+s 27185 drawing 800 0 9Cf,4Df,9Sf,7Df,7Sf - - 0 - false false
+i 27191 0 0 -1
+i 27209 0 1 2
+i 27213 0 0 -1
+i 27216 1 0 -1
+s 27217 drawing 800 0 9C,4Df,9Sf,7Df,7Sf - - 0 - false false
+s 27226 drawing 800 0 9C,4D,9Sf,7Df,7Sf - - 0 - false false
+i 27227 0 0 -1
+i 27232 1 0 -1
+i 27234 0 0 -1
+s 27235 drawing 800 0 9C,4D,9S,7Df,7Sf - - 0 - false false
+s 27244 drawing 800 0 9C,4D,9S,7D,7Sf - - 0 - false false
+s 27253 result 810 0 9C,4D,9S,7D,7S TWO_PAIR! 10111 10 win false false
+i 27259 1 0 -1
+s 27259 dealing 805 0 TDf,7Hf,QSf,5Hf,ADf - - 0 - false false
+i 27267 0 0 -1
+s 27282 dealing 805 0 TD,7Hf,QSf,5Hf,ADf - - 0 - false false
+s 27291 dealing 805 0 TD,7H,QSf,5Hf,ADf - - 0 - false false
+i 27298 16 0 -1
+i 27300 0 0 -1
+s 27300 dealing 805 0 TD,7H,QS,5Hf,ADf - - 0 - false false
+i 27301 0 1 3
+i 27307 0 0 -1
+s 27309 dealing 805 0 TD,7H,QS,5H,ADf - - 0 - false false
+s 27318 holding 805 1 TD,7H,QS,5H,AD - - 0 - false false
+i 27349 1 0 -1
+s 27349 holding 805 1 TDh,7H,QS,5H,AD - - 0 - false false
+i 27357 0 0 -1
+i 27362 1 0 -1
+s 27362 holding 805 1 TD,7H,QS,5H,AD - - 0 - false false
+i 27368 0 0 -1
+i 27376 32 0 -1
+s 27376 holding 805 0 TD,7H,QS,5H,AD - - 0 - false false
+i 27386 0 0 -1
+i 27400 0 1 -1
+i 27412 0 0 -1
+i 27444 1 0 -1
+s 27444 drawing 805 0 6Df,JDf,4Df,8Hf,TCf - - 0 - false false
+i 27452 0 0 -1
+s 27476 drawing 805 0 6D,JDf,4Df,8Hf,TCf - - 0 - false false
+i 27483 1 0 -1
+s 27485 drawing 805 0 6D,JD,4Df,8Hf,TCf - - 0 - false false
+i 27494 0 0 -1
+s 27494 drawing 805 0 6D,JD,4D,8Hf,TCf - - 0 - false false
+i 27498 1 0 -1
+s 27503 drawing 805 0 6D,JD,4D,8H,TCf - - 0 - false false
+i 27508 0 0 -1
+s 27512 result 805 0 6D,JD,4D,8H,TC HIGH_CARD 01000 0 loss false false
+i 27518 1 0 -1
+s 27518 dealing 800 0 6Hf,7Hf,4Cf,JHf,8Df - - 0 - false false
+i 27526 0 0 -1
+s 27541 dealing 800 0 6H,7Hf,4Cf,JHf,8Df - - 0 - false false
+s 27550 dealing 800 0 6H,7H,4Cf,JHf,8Df - - 0 - false false
+s 27559 dealing 800 0 6H,7H,4C,JHf,8Df - - 0 - false false
+i 27563 1 0 -1
+s 27568 dealing 800 0 6H,7H,4C,JH,8Df - - 0 - false false
+i 27573 0 0 -1
+s 27577 holding 800 1 6H,7H,4C,JH,8D - - 0 - false false
+i 27583 1 0 -1
+s 27583 holding 800 1 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27589 0 0 -1
+i 27624 1 0 -1
+s 27624 holding 800 1 6H,7H,4C,JH,8D - - 0 - false false
+i 27634 0 0 -1
+i 27656 1 0 -1
+s 27656 holding 800 1 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27665 0 0 -1
+i 27669 0 1 4
+s 27669 holding 800 4 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 27672 0 0 -1
+i 27697 32 0 -1
+s 27697 holding 800 0 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 27702 0 0 -1
+i 27707 0 1 4
+s 27707 holding 800 4 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27719 0 0 -1
+i 27755 1 0 -1
+s 27755 holding 800 4 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 27767 0 0 -1
+i 27810 1 0 -1
+s 27810 holding 800 4 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27822 0 0 -1
+i 27827 1 0 -1
+s 27827 holding 800 4 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 27831 0 0 -1
+i 27860 16 0 -1
+i 27865 0 0 -1
+i 27902 1 0 -1
+s 27902 holding 800 4 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27909 0 0 -1
+i 27934 8 0 -1
+s 27934 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 27937 0 0 -1
+i 27963 1 0 -1
+s 27963 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 27966 0 0 -1
+i 27994 0 1 5
+s 27994 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28004 0 0 -1
+i 28040 1 0 -1
+s 28040 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28044 0 0 -1
+i 28068 3 0 -1
+s 28068 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28078 0 0 -1
+i 28090 1 0 -1
+s 28090 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28091 0 0 -1
+i 28126 16 0 -1
+i 28127 0 0 -1
+i 28145 1 0 -1
+s 28145 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28151 0 0 -1
+i 28166 1 0 -1
+s 28166 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28167 0 0 -1
+i 28200 1 0 -1
+s 28200 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28205 0 0 -1
+i 28208 2 0 -1
+s 28208 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28220 0 0 -1
+i 28246 1 0 -1
+s 28246 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28254 0 0 -1
+i 28277 3 0 -1
+s 28277 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28289 0 0 -1
+i 28332 1 0 -1
+s 28332 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28337 0 0 -1
+i 28378 3 0 -1
+s 28378 holding 800 5 6Hh,7H,4C,JH,8Dh - - 0 - false false
+i 28383 0 0 -1
+i 28404 1 0 -1
+s 28404 holding 800 5 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28406 0 0 -1
+i 28410 4 0 -1
+s 28410 holding 800 4 6Hh,7H,4C,JH,8D - - 0 - false false
+i 28417 0 0 -1
+i 28422 1 0 -1
+s 28422 holding 800 4 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 28433 0 0 -1
+i 28449 8 0 -1
+s 28449 holding 800 5 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 28461 0 0 -1
+i 28465 2 0 -1
+s 28465 holding 800 5 6Hh,7H,4C,JHh,8Dh - - 0 - false false
+i 28474 0 0 -1
+i 28477 2 0 -1
+s 28477 holding 800 5 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 28488 0 0 -1
+i 28524 8 0 -1
+s 28524 holding 800 1 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 28531 0 0 -1
+i 28564 1 0 -1
+s 28564 holding 800 1 6H,7H,4C,JHh,8D - - 0 - false false
+i 28575 0 0 -1
+i 28578 1 0 -1
+s 28578 holding 800 1 6Hh,7H,4C,JHh,8D - - 0 - false false
+i 28588 0 0 -1
+i 28596 2 0 -1
+s 28596 holding 800 1 6H,7H,4C,JHh,8D - - 0 - false false
+i 28602 0 0 -1
+i 28629 4 0 -1
+s 28629 holding 800 5 6H,7H,4C,JHh,8D - - 0 - false false
+i 28632 0 0 -1
+i 28640 8 0 -1
+s 28640 holding 800 1 6H,7H,4C,JHh,8D - - 0 - false false
+i 28645 0 0 -1
+i 28685 8 0 -1
+s 28685 holding 800 2 6H,7H,4C,JHh,8D - - 0 - false false
+i 28689 0 0 -1
+i 28721 1 0 -1
+s 28721 holding 800 2 6H,7Hh,4C,JHh,8D - - 0 - false false
+i 28729 0 0 -1
+i 28731 0 1 0
+s 28731 drawing 800 2 8Hf,7Hh,7Sf,JHh,4Df - - 0 - false false
+i 28735 0 0 -1
+i 28759 1 0 -1
+i 28760 0 0 -1
+s 28763 drawing 800 2 8H,7Hh,7Sf,JHh,4Df - - 0 - false false
+s 28772 drawing 800 2 8H,7Hh,7S,JHh,4Df - - 0 - false false
+s 28781 result 800 2 8H,7Hh,7S,JHh,4D PAIR 01100 0 loss false false
+i 28783 0 1 2
+i 28790 0 0 -1
+i 28824 3 0 -1
+s 28824 dealing 795 2 KSf,3Df,7Sf,9Df,ASf - - 0 - false false
+i 28827 0 0 -1
+s 28847 dealing 795 2 KS,3Df,7Sf,9Df,ASf - - 0 - false false
+s 28856 dealing 795 2 KS,3D,7Sf,9Df,ASf - - 0 - false false
+i 28862 1 0 -1
+s 28865 dealing 795 2 KS,3D,7S,9Df,ASf - - 0 - false false
+i 28871 0 0 -1
+s 28874 dealing 795 2 KS,3D,7S,9D,ASf - - 0 - false false
+s 28883 holding 795 1 KS,3D,7S,9D,AS - - 0 - false false
+i 28909 2 0 -1
+s 28909 holding 795 1 KSh,3D,7S,9D,AS - - 0 - false false
+i 28912 0 0 -1
+i 28952 1 0 -1
+s 28952 holding 795 1 KS,3D,7S,9D,AS - - 0 - false false
+i 28961 0 0 -1
+i 28989 1 0 -1
+s 28989 holding 795 1 KSh,3D,7S,9D,AS - - 0 - false false
+i 28993 0 0 -1
+i 28999 0 1 4
+s 28999 holding 795 4 KSh,3D,7S,9Dh,AS - - 0 - false false
+i 29002 0 0 -1
+i 29005 1 0 -1
+s 29005 holding 795 4 KSh,3D,7S,9D,AS - - 0 - false false
+i 29008 0 0 -1
+i 29042 32 0 -1
+s 29042 holding 795 0 KSh,3D,7S,9D,AS - - 0 - false false
+i 29046 0 0 -1
+i 29051 16 0 -1
+s 29051 holding 795 3 KSh,3D,7S,9D,AS - - 0 - false false
+i 29058 0 0 -1
+i 29063 4 0 -1
+s 29063 holding 795 2 KSh,3D,7S,9D,AS - - 0 - false false
+i 29070 0 0 -1
+i 29093 32 0 -1
+s 29093 holding 795 0 KSh,3D,7S,9D,AS - - 0 - false false
+i 29094 0 0 -1
+i 29115 16 0 -1
+s 29115 holding 795 3 KSh,3D,7S,9D,AS - - 0 - false false
+i 29124 0 0 -1
+i 29131 1 0 -1
+s 29131 holding 795 3 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29132 0 0 -1
+i 29139 1 0 -1
+i 29145 0 0 -1
+i 29165 1 0 -1
+s 29165 holding 795 3 KSh,3D,7S,9D,AS - - 0 - false false
+i 29170 0 0 -1
+i 29176 32 0 -1
+s 29176 holding 795 0 KSh,3D,7S,9D,AS - - 0 - false false
+i 29186 0 0 -1
+i 29220 0 1 3
+s 29220 holding 795 3 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29221 0 0 -1
+i 29251 8 0 -1
+s 29251 holding 795 4 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29260 0 0 -1
+i 29272 1 0 -1
+s 29272 holding 795 4 KSh,3D,7Sh,9Dh,AS - - 0 - false false
+i 29284 0 0 -1
+i 29286 2 0 -1
+s 29286 holding 795 4 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29292 0 0 -1
+i 29296 1 0 -1
+s 29296 holding 795 4 KSh,3D,7Sh,9Dh,AS - - 0 - false false
+i 29307 0 0 -1
+i 29327 1 0 -1
+s 29327 holding 795 4 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29334 0 0 -1
+i 29359 0 1 -1
+i 29369 0 0 -1
+i 29409 32 0 -1
+s 29409 holding 795 0 KSh,3D,7Sh,9D,AS - - 0 - false false
+i 29416 0 0 -1
+i 29446 2 0 -1
+s 29446 drawing 795 0 KSh,4Df,7Sh,QCf,5Df - - 0 - false false
+i 29451 0 0 -1
+s 29478 drawing 795 0 KSh,4D,7Sh,QCf,5Df - - 0 - false false
+i 29486 3 0 -1
+s 29487 drawing 795 0 KSh,4D,7Sh,QC,5Df - - 0 - false false
+i 29493 0 0 -1
+s 29496 result 795 0 KSh,4D,7Sh,QC,5D HIGH_CARD 10000 0 loss false false
+i 29524 1 0 -1
+s 29524 dealing 790 0 2Cf,3Hf,9Sf,7Hf,6Hf - - 0 - false false
+i 29527 0 0 -1
+s 29547 dealing 790 0 2C,3Hf,9Sf,7Hf,6Hf - - 0 - false false
+i 29550 0 1 5
+s 29556 dealing 790 0 2C,3H,9Sf,7Hf,6Hf - - 0 - false false
+i 29557 0 0 -1
+s 29565 dealing 790 0 2C,3H,9S,7Hf,6Hf - - 0 - false false
+s 29574 dealing 790 0 2C,3H,9S,7H,6Hf - - 0 - false false
+s 29583 holding 790 1 2C,3H,9S,7H,6H - - 0 - false false
+i 29584 2 0 -1
+s 29584 holding 790 1 2Ch,3H,9S,7H,6H - - 0 - false false
+i 29590 0 0 -1
+i 29593 8 0 -1
+s 29593 holding 790 2 2Ch,3H,9S,7H,6H - - 0 - false false
+i 29596 0 0 -1
+i 29604 1 0 -1
+s 29604 holding 790 2 2Ch,3Hh,9S,7H,6H - - 0 - false false
+i 29606 0 0 -1
+i 29628 0 1 3
+s 29628 holding 790 3 2Ch,3Hh,9Sh,7H,6H - - 0 - false false
+i 29634 0 0 -1
+i 29671 8 0 -1
+s 29671 holding 790 4 2Ch,3Hh,9Sh,7H,6H - - 0 - false false
+i 29681 0 0 -1
+i 29720 16 0 -1
+i 29727 0 0 -1
+i 29751 8 0 -1
+s 29751 holding 790 5 2Ch,3Hh,9Sh,7H,6H - - 0 - false false
+i 29757 0 0 -1
+i 29759 1 0 -1
+s 29759 holding 790 5 2Ch,3Hh,9Sh,7H,6Hh - - 0 - false false
+i 29769 0 0 -1
+i 29799 1 0 -1
+s 29799 holding 790 5 2Ch,3Hh,9Sh,7H,6H - - 0 - false false
+i 29800 0 0 -1
+i 29817 0 1 5
+s 29817 holding 790 5 2Ch,3Hh,9Sh,7H,6Hh - - 0 - false false
+i 29829 0 0 -1
+i 29857 1 0 -1
+s 29857 holding 790 5 2Ch,3Hh,9Sh,7H,6H - - 0 - false false
+i 29862 0 0 -1
+i 29879 1 0 -1
+s 29879 holding 790 5 2Ch,3Hh,9Sh,7H,6Hh - - 0 - false false
+i 29882 0 0 -1
+i 29923 32 0 -1
+s 29923 holding 790 0 2Ch,3Hh,9Sh,7H,6Hh - - 0 - false false
+i 29926 0 0 -1
+i 29968 2 0 -1
+s 29968 drawing 790 0 2Ch,3Hh,9Sh,7Df,6Hh - - 0 - false false
+i 29973 0 0 -1
+i 29978 1 0 -1
+i 29985 0 0 -1
+s 30000 result 790 0 2Ch,3Hh,9Sh,7D,6Hh HIGH_CARD 00100 0 loss false false
+end 30000
