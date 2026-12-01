@@ -1,0 +1,7 @@
+project.cwproj
+scenes/main.cwscene
+fonts/AtkinsonBold.ttf
+fonts/AtkinsonHyperlegible-OFL.txt
+sounds/clack.ogg
+sounds/hole.ogg
+sounds/laugh.ogg

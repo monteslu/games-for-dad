@@ -1,0 +1,16 @@
+; minigolf's release builds: node <host sdk>/tools/cwexport.mjs --project games/minigolf --preset <preset>
+name = "Minigolf"
+app = "minigolf"
+title = "Minigolf"
+app_id = "org.cartwheel.minigolf"
+export.linux-x64.platform = "linux-x64"
+export.linux-arm64.platform = "linux-arm64"
+export.windows-x64.platform = "windows-x64"
+export.macos-arm64.platform = "macos"
+export.android-arm64.platform = "android-arm64"
+# launcher art and credits, packed into the cart (art/art.json)
+art = art
+description = "Twenty-two holes of mini golf on a garden course in the late afternoon sun: carpet greens, timber rails, ponds, sand and a spinning gate. No clock and no way to lose; drag back from the ball to putt. Pad, touch or mouse."
+author = "Luis Montes"
+# the manifest's controls: none, so the host draws no on-screen pad (touch putts on the course itself)
+controls = none

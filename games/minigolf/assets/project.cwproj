@@ -1,0 +1,16 @@
+; minigolf project settings
+name = Minigolf
+app = minigolf
+main_scene = scenes/main.cwscene
+app_id = org.cartwheel.minigolf
+; aim: turn the putter round the ball
+input.aim_left = key:left, key:a, pad:left, axis:lx-@0.5
+input.aim_right = key:right, key:d, pad:right, axis:lx+@0.5
+; draw the putter back (more power) or ease it forward (less)
+input.power_up = key:down, key:s, pad:down, axis:ly+@0.5
+input.power_down = key:up, key:w, pad:up, axis:ly-@0.5
+; putt (both face buttons, as in the original: there is no wrong button)
+input.putt = key:space, key:return, pad:south, pad:east
+render.width = 1920
+render.height = 1080
+render.vsync = true
