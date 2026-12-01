@@ -1,0 +1,16 @@
+; pinochle's release builds: node <host sdk>/tools/cwexport.mjs --project games/pinochle --preset <preset>
+name = "Pinochle"
+app = "pinochle"
+title = "Pinochle"
+app_id = "org.cartwheel.pinochle"
+export.linux-x64.platform = "linux-x64"
+export.linux-arm64.platform = "linux-arm64"
+export.windows-x64.platform = "windows-x64"
+export.macos-arm64.platform = "macos"
+export.android-arm64.platform = "android-arm64"
+# launcher art and credits, packed into the cart (art/art.json)
+art = art
+description = "Four-handed partnership pinochle in a warm card room: bid, name trump, pass four and four back, meld named for you, twelve tricks. Shaped after spades, nothing timed, first team to 1500. Pad, touch or mouse."
+author = "Luis Montes"
+# the manifest's controls: none, so the host draws no on-screen pad (touch plays the cards and the buttons themselves)
+controls = none

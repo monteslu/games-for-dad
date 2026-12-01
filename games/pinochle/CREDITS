@@ -1,0 +1,17 @@
+pinochle: credits and licences
+
+Code: this repository (MIT, see LICENSE). The rules, the scoring and the CPU players are a port of the same author's
+earlier Lua game in games-for-dad (https://github.com/monteslu/games-for-dad), checked against it line for line.
+
+Card faces (games/common/tricktable/assets/cards): Byron Knoll's vector playing cards, the full-court jack, queen and
+king variants, public domain (CC0), as games-for-dad ships them.
+
+Sounds (games/common/tricktable/assets/sounds): card and chip one-shots from Kenney's casino audio pack, CC0.
+
+Font: Atkinson Hyperlegible Bold (games/common/tricktable/assets/fonts/AtkinsonBold.ttf), copyright the Braille
+Institute of America, SIL Open Font License 1.1 (assets/fonts/AtkinsonHyperlegible-OFL.txt beside it).
+
+The card room (the table, the chairs, the walls, the lamps, the sideboard and the painting), every texture in it and
+the card backs are made by code in games/common/tricktable; no other third-party art is shipped.
+
+The launcher art (art/) is made from the game's own frames by tools/make-art.sh.

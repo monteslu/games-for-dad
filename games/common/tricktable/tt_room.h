@@ -1,0 +1,39 @@
+/* tt_room: the card room the trick games are played in, built in code at load. A square card table at real size
+ * (an 86 cm baize field inside a padded leather rail on a walnut frame, on turned legs), three empty chairs for the
+ * CPU seats, an oak floor, green damask walls over walnut wainscoting, a sideboard and a picture on the far wall, a
+ * brass pendant lamp over the table and two wall sconces. The lights, the camera and the post chain are in the game's
+ * scene file (scenes/table.cwscene).
+ *
+ * World units are metres, y up, the table's centre at the origin of the floor plan, you (south) toward +z. */
+#ifndef TT_ROOM_H
+#define TT_ROOM_H
+
+#include <stdint.h>
+
+#include "cartwheel/render3d.h"
+#include "cartwheel/scene.h"
+
+#define TT_FELT_Y 0.745f      /* the baize's surface */
+#define TT_FELT_HALF 0.43f    /* half the playing field */
+#define TT_RAIL_W 0.075f      /* the leather rail's width */
+#define TT_RAIL_H 0.032f      /* its crown over the baize */
+#define TT_LAMP_Y 1.58f       /* the pendant shade's rim */
+#define TT_CHAIR_D 0.80f      /* a chair's centre from the table's */
+
+typedef struct tt_room_desc {
+  uint32_t felt;          /* the baize (0xRRGGBB) */
+  uint32_t leather;       /* the rail */
+  uint32_t chair_leather; /* the chairs' seats (0: oxblood) */
+} tt_room_desc;
+
+void tt_room_build(cw_node world, const tt_room_desc *d);
+
+/* building blocks the games may use for their own props */
+cw_node tt_piece(cw_node parent, const char *name, t3_geometry *g, t3_material *m, bool cast, bool receive);
+/* a profile (d outward, y up; listed from the inside over the top to the outside) swept round a rounded rectangle
+ * (half sizes hx, hz, corner radius rc) at height y0 */
+t3_geometry *tt_sweep_rrect(float hx, float hz, float rc, const float (*prof)[2], int np, int corner_segs, float y0, float uv_scale);
+/* a flat rounded rectangle facing +y at height y, uv planar over its bounds times uv_scale */
+t3_geometry *tt_rrect_cap(float hx, float hz, float rc, int corner_segs, float y, float uv_scale);
+
+#endif

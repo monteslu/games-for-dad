@@ -16,8 +16,8 @@ playable on a gamepad alone (touch and mouse work too).
 | Jacks or Better | `games/jacksorbetter` | Video poker: hold, draw, win on a pair of jacks or better | in progress |
 | Five Card Stud | `games/fivecardstud` | Heads-up stud against the dealer, one hole card, bet street by street | in progress |
 | Seven Card Stud | `games/sevencardstud` | Two down, four up, one more down, best five of seven | in progress |
-| Spades | `games/spades` | Partnership spades with a CPU partner against two CPUs, first team to 500 | in progress |
-| Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | in progress |
+| Spades | `games/spades` | Partnership spades with a CPU partner against two CPUs, first team to 500 | ported |
+| Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | ported |
 | Eight Ball | `games/eightball` | Eight-ball against the house on a real-physics table | in progress |
 | Combo | `games/combo` | Shoot marbles; two of a colour merge into the next colour up | in progress |
 | Bowling | `games/bowling` | Ten frames of ten-pin, pins knocking each other down | in progress |
@@ -32,6 +32,25 @@ ray traced with refraction, dispersion and glints. Pad (d-pad or stick to move, 
 touch or mouse (tap two stones, or drag one).
 
 <img src="games/jewels/art/shot-1.jpg" alt="Jewels: a board of faceted red, green, blue, amber, violet and clear stones in a gold-rimmed tray, the score panel on the right" width="640">
+
+### Spades
+
+Partnership spades in a warm card room: you sit south with your partner across the table against West and East, a
+lamp over the green baize and three empty chairs pulled up. Bid your books (nil if you dare) with every other bid
+already on the table, then play: the cursor only stops on cards you may play, your cards fly from your hand to the
+middle, each trick's winner rings blue and the book slides to the taker's pile. Bags count, nothing is timed, first
+team to 500. Pad (left and right, either confirm button), touch or mouse (tap a card, then PLAY).
+
+<img src="docs/screenshots/spades.jpg" alt="Spades: a hand of thirteen cards held at the bottom of the picture, the trick on the green baize, the other hands face down before their chairs, the scores in the top corners" width="640">
+
+### Pinochle
+
+Four-handed partnership pinochle, shaped after spades so it feels like the game already known: bid from 250 in tens
+(you bid last), name trump, the pass (four cards across and four back), then the meld is found and named for you and
+twelve tricks follow. Cards you may not play are dimmed, never hidden. First team to 1500. Same controls as spades; in
+the pass, confirm picks a card and up sends the four.
+
+<img src="docs/screenshots/pinochle.jpg" alt="Pinochle: twelve cards in your hand with the ones you may not play dimmed, the trick on wine-red baize, the trump and the bid under the score" width="640">
 
 ## Playing
 

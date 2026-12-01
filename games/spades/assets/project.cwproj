@@ -1,0 +1,14 @@
+; spades project settings
+name = Spades
+app = spades
+main_scene = scenes/table.cwscene
+app_id = org.cartwheel.spades
+; the family scheme: the d-pad and one confirm, south and east both confirming
+input.left = key:left, key:a, pad:left, axis:lx-@0.5
+input.right = key:right, key:d, pad:right, axis:lx+@0.5
+input.up = key:up, key:w, pad:up, axis:ly-@0.5
+input.down = key:down, key:s, pad:down, axis:ly+@0.5
+input.ok = key:space, key:return, pad:south, pad:east
+render.width = 1920
+render.height = 1080
+render.vsync = true
