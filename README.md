@@ -22,7 +22,7 @@ playable on a gamepad alone (touch and mouse work too).
 | Spades | `games/spades` | Partnership spades with a CPU partner against two CPUs, first team to 500 | ported |
 | Pinochle | `games/pinochle` | Four-handed partnership pinochle: bid, trump, the pass, meld, twelve tricks | ported |
 | Eight Ball | `games/eightball` | Eight-ball against the CPU on a 9-foot table in a pool hall | ported |
-| Combo | `games/combo` | Shoot glass marbles; two of a colour merge into the next colour up | ported |
+| Combo Pool | `games/combo` | Shoot glass marbles; two of a colour merge into the next colour up (inspired by NuSan's PICO-8 Combo Pool) | ported |
 | Bowling | `games/bowling` | Ten frames of ten-pin on a polished alley, pins knocking each other down | ported |
 | Minigolf | `games/minigolf` | Twenty-two holes of mini golf on a garden course | ported |
 
@@ -120,14 +120,18 @@ the only foul is a scratch. Pad (left and right aim, down and up draw the cue, o
 
 <img src="docs/screenshots/eightball.jpg" alt="Eight Ball: the whole table seen from the player's side, the cue over the cloth and the balls spread from the break, the YOU and CPU panels above" width="640">
 
-### Combo
+### Combo Pool
+
+Inspired by NuSan's PICO-8 game [Combo Pool](https://www.lexaloffle.com/bbs/?tid=3467) (p8jam2, 2019): the merge
+mechanic, the clutter bar and the seven-colour ramp are its design, rebuilt here in 3D with no code, art or sound
+taken from it (see `games/combo/CREDITS`).
 
 Shoot a marble from the right into a pocketless table; two marbles of a colour that touch fuse into one of the next
 colour up, seven colours in all, and fusing the top colour clears the table. There is no clock: the bar measures how
 full the table is, and merging is both how you score and how you make room. Banks off the cushions raise a marble's
-multiplier. The merge mechanic is NuSan's, from Combo Pool (see `games/combo/CREDITS`). Same controls as Eight Ball.
+multiplier. Same controls as Eight Ball.
 
-<img src="docs/screenshots/combo.jpg" alt="Combo: marbles of six colours on green cloth, two violet marbles fusing into a pearl one in a bloom of light, the cue following through from the right" width="640">
+<img src="docs/screenshots/combo.jpg" alt="Combo Pool: marbles of six colours on green cloth, two violet marbles fusing into a pearl one in a bloom of light, the cue following through from the right" width="640">
 
 ## Playing
 

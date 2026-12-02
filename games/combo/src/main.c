@@ -548,7 +548,7 @@ static void init(void *u) {
   G.strike = cw_action_find("strike");
   G.font = cw_ui_font_sans();
   cw_prompt_set_font(G.font);
-  cw_shell_init(&(cw_shell_desc){ .title = "COMBO", .subtitle = "merge the marbles, keep the table clear", .max_players = 1,
+  cw_shell_init(&(cw_shell_desc){ .title = "COMBO POOL", .subtitle = "inspired by NuSan's PICO-8 Combo Pool", .max_players = 1,
                                   .game_save_size = sizeof(save_data), .game_save_version = 1, .start = start, .quit = shell_quit,
                                   .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
                                   .draw_background = draw_background, .accent = (cw_color){ 1.0f, 0.55f, 0.72f, 1 } });
@@ -575,7 +575,7 @@ static void init(void *u) {
 cw_app_desc cw_main(int argc, char **argv) {
   (void)argc, (void)argv;
   cw_scene_register_builtin_types();
-  static cw_app_desc app = { .title = "Combo", .width = 1920, .height = 1080, .debug = true, .init = init, .warmup = warmup,
+  static cw_app_desc app = { .title = "Combo Pool", .width = 1920, .height = 1080, .debug = true, .init = init, .warmup = warmup,
                              .fixed_update = fixed_update, .render = render, .touch_pointer = false };
   cw_project_apply_app(&app);
   app.save = cw_shell_save_region();

@@ -24,11 +24,11 @@ if [ "${1:-}" != --compose-only ]; then
   node "$ROOT/deps/cartwheel-engine/tools/with-gpu-suite.mjs" combo-art "$0" --frames
 fi
 [ "${1:-}" = --shots-only ] && exit 0
-convert -size 2600x720 xc:none -font "$FONT" -pointsize 380 -gravity center \
-  -fill "#0c0a06" -stroke "#0c0a06" -strokewidth 30 -annotate +10+14 "COMBO" \
-  -fill "#2a1420" -stroke "#2a1420" -strokewidth 44 -annotate +0+0 "COMBO" \
-  -fill "#b38a3a" -stroke "#b38a3a" -strokewidth 18 -annotate +0+0 "COMBO" \
-  -fill "#f6ead0" -stroke "#f6ead0" -strokewidth 5 -annotate +0+0 "COMBO" \
+convert -size 4400x720 xc:none -font "$FONT" -pointsize 380 -gravity center \
+  -fill "#0c0a06" -stroke "#0c0a06" -strokewidth 30 -annotate +10+14 "COMBO POOL" \
+  -fill "#2a1420" -stroke "#2a1420" -strokewidth 44 -annotate +0+0 "COMBO POOL" \
+  -fill "#b38a3a" -stroke "#b38a3a" -strokewidth 18 -annotate +0+0 "COMBO POOL" \
+  -fill "#f6ead0" -stroke "#f6ead0" -strokewidth 5 -annotate +0+0 "COMBO POOL" \
   -trim +repage -bordercolor none -border 24 "$ART/logo.png"
 for i in 0 1 2 3; do convert "$OUT/play-$i.png" -resize 1920x1080! -quality 90 "$ART/shot-$((i + 1)).jpg"; done
 # the cover: the marbles on the cloth, the name across the top

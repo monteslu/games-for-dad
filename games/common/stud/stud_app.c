@@ -36,11 +36,11 @@
 #define ST_AUTOPILOT 0
 #endif
 #if ST_N == 7
-#define TITLE "7 CARD STUD"
+#define TITLE "SEVEN CARD STUD"
 #define APP_TITLE "Seven Card Stud"
 #define SUBTITLE "the full game against the dealer"
 #else
-#define TITLE "5 CARD STUD"
+#define TITLE "FIVE CARD STUD"
 #define APP_TITLE "Five Card Stud"
 #define SUBTITLE "one hole card against the dealer"
 #endif
@@ -382,7 +382,8 @@ static void view_update(float dt) {
 /* ── the HUD ── */
 static void hud(void) {
   const st_game *g = &G.g;
-  ck_panel(cw_rect_make(30, 18, 470, 100), 1);
+  /* sized to the name, spelled out (the games sort under F and S, not under a digit) */
+  ck_panel(cw_rect_make(30, 18, ck_text_width(TITLE, 60) + 60, 100), 1);
   ck_text(TITLE, 60, 34, 60, CK_GOLD, CW_ALIGN_LEFT);
   ck_dealer_portrait(cw_rect_make(1570, 30, 330, 470), g->face);
   /* the dealer's lines, or the result, between the two rows of cards */

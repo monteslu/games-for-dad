@@ -7,7 +7,7 @@ than time on a cubic curve, the per-tier costs are inverted against the per-tier
 art or sound from Combo Pool is used (the original is CC BY-NC-SA 4.0).
 
 Code: this repository (MIT, see LICENSE). The rules, the layout (a 4:3 field shot from the right), the tuning and the
-shot are a port of the same author's earlier Lua game of the same name (https://github.com/monteslu/games-for-dad/tree/v1.2.1);
+shot are a port of the same author's earlier Lua game Combo (https://github.com/monteslu/games-for-dad/tree/v1.2.1);
 the pull-back shot comes from the same author's 2012 pool game (https://github.com/monteslu/pool).
 
 The table, the marbles, the cue, the hall, every texture, light and sound are made by code in this repository
