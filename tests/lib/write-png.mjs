@@ -1,5 +1,5 @@
 // An RGB picture ({ w, h, px: RGB bytes }, as readPng gives it) written as a PNG, and a crop of one: the checks keep
-// their native-scale crops with no image tool on the host (a remote GPU host has no ImageMagick).
+// their native-scale crops on a host without ImageMagick.
 import { writeFileSync } from 'node:fs';
 import { deflateSync, crc32 } from 'node:zlib';
 
