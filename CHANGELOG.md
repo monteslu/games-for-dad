@@ -2,6 +2,16 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.0.0
+
+The ten games rebuilt on cartwheel-engine, replacing the v1 Lua carts (still in the history, last released as 1.2.1).
+The rules and controls are the originals', checked against recordings of the v1 games; the looks are new: a card
+room, a pool hall, a bowling alley and a garden course in lit 3D. Each game ships as a `.wasc` cart (GL and WebGPU in
+one cart, launcher art inside) and an Android APK. Until this release the rebuild lived in a separate repository
+(games-for-dad2, releases 0.2.1 to 0.3.3); its history is merged here.
+
+- Combo: the cue keeps its pull from shot to shot, so a pad player sets the power once and only adjusts it.
+
 ## 0.3.3
 
 - Bowling: solid lacquered pins (no ghosted neck), crisp highlights without halos, pins that reflect the alley,
