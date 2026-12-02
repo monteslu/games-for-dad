@@ -2,6 +2,11 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 0.3.2
+
+- Minigolf: flower beds in full bloom (tulips, marigolds, violas, daisies) that read from the putting camera, a hedge
+  that reads as clipped leaves at any distance, and a late-afternoon sky with soft clouds and a distant tree line.
+
 ## 0.3.1
 
 - Combo: the seven marble colours pulled apart so every tier reads at a glance from the couch (same order as before);
