@@ -2,6 +2,12 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.2.0
+
+- Combo is now Combo Pool, credited as inspired by NuSan's PICO-8 game Combo Pool in its description, on its title
+  screen and in the README.
+- Five Card Stud and Seven Card Stud spell their names out on the table too.
+
 ## 2.1.0
 
 - Bowling: the curve always follows the meter. In v1 any curve thrown below full power broke toward the opposite
