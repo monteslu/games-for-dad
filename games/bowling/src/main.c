@@ -306,8 +306,9 @@ typedef struct bot_step { int frames, kind; uint32_t buttons; float x0, y0, x1, 
 /* B_METER: wait for the curve meter to cross its straight middle, then stop it (buttons: the pad button, or the
  * pointer kind B_TOUCH / B_MOUSE that taps) */
 enum { B_WAIT, B_PAD, B_TOUCH, B_MOUSE, B_METER };
-/* blind: BOWLING_AUTO_BLIND, the bot as it first played (the bowling-auto check's control): a line a frame or two off
- * straight at random, the meter stopped after a random wait wherever it happened to be */
+/* blind: BOWLING_AUTO_BLIND, a bowler who does not aim (the bowling-auto check's control): a line anywhere within 3 degrees
+ * of straight at random (up to 160 px off the head pin, past the pocket), the meter stopped after a random wait wherever
+ * it happened to be */
 static struct { bot_step q[32]; int n, i, f, balls, meter_f, meter_min; uint32_t rng; bool blind; } BOT;
 
 static void bot_push(int kind, int frames, uint32_t buttons, float x0, float y0, float x1, float y1) {
@@ -346,7 +347,7 @@ static void bot_plan(void) {
   else tx /= (float)standing, tz /= (float)standing;
   tx += (bot_rand() - 0.5f) * 64;
   float aim = atan2f(tx - bx, tz - bz);
-  if (BOT.blind) aim = (float)((int)(bot_rand() * 5) - 2) * 0.5f * 3.14159265f / 180.0f;
+  if (BOT.blind) aim = (bot_rand() * 2 - 1) * 3.0f * 3.14159265f / 180.0f;
   float meter_wait = 8 + 50 * bot_rand();
   BOT.meter_f = 0, BOT.meter_min = 30 + (int)(40 * bot_rand());
   float power = first ? 0.86f + 0.14f * bot_rand() : 0.78f + 0.2f * bot_rand();

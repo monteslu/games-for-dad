@@ -4,8 +4,8 @@
 // mouse in turn). It aims each ball (the first into the pocket, a spare ball at what still stands) and stops the curve
 // meter in its straight middle, so the game must score at least 120 with at most one gutter ball. The cart is what
 // cart-smoke and the attract runs play; the player's game is unchanged.
-// Control: BOWLING_AUTO_BLIND=1, the bot as it first played (a random line, the meter stopped after a random wait, so
-// the original's late hook sends many balls into the gutter): it must fail.
+// Control: BOWLING_AUTO_BLIND=1, a bowler who does not aim (a random line within 3 degrees of straight, the meter
+// stopped after a random wait wherever it is): it must fail.
 //
 //   node tests/bowling-auto.mjs [--gpu gl|webgpu|gl,webgpu]
 import { openCart, gpusArg, call } from './lib/romdev.mjs';
