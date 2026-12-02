@@ -31,6 +31,7 @@
 #include "fx.h"
 #include "holes.h"
 #include "sim_internal.h"
+#include "sky.h"
 #include "sound.h"
 #include "textures.h"
 
@@ -48,7 +49,7 @@ enum { DEV_PAD, DEV_TOUCH, DEV_MOUSE };
 static struct {
   golf_sim *sim;
   mg_textures tx;
-  cw_node camera, course_node, sun;
+  cw_node camera, course_node, sun, sky;
   bool in_match, built, want_round;
   cw_action aim_left, aim_right, power_up, power_down, putt;
   float aim, pull;
@@ -717,7 +718,7 @@ static void hud(void) {
 
 static void render(void *u, double alpha) {
   (void)u, (void)alpha;
-  if (G.built) pose(), sun_place(), probe_update();
+  if (G.built) pose(), sun_place(), probe_update(), mg_sky_update(cw_scene_app_tree(), G.sky, cw_node3d_position(G.camera));
   if (G.in_match && cw_shell_hud_shown() && !getenv("MINIGOLF_NO_HUD")) {
     cw_r2d_begin(NULL);
     hud();
@@ -736,6 +737,7 @@ static bool warmup(void *u) {
   t3_object *root = t3_group_new();
   cw_node3d_set_object(G.course_node, root);
   mg_course_init(root, &G.tx);
+  mg_sky_init(root);
   mg_fx_init(root);
   t3_release(root);
   golf_sim_build(G.sim, 1);
@@ -762,6 +764,8 @@ static void init(void *u) {
   G.camera = cw_node_get(root, "Garden/Camera");
   G.course_node = cw_node_get(root, "Garden/Course");
   G.sun = cw_node_get(root, "Garden/Sun");
+  G.sky = cw_node_get(root, "Garden/Sky");
+  if (CW_HANDLE_IS_NULL(G.sky)) CW_FATAL("minigolf: scenes/main.cwscene lacks Garden/Sky");
   if (CW_HANDLE_IS_NULL(G.sun)) CW_FATAL("minigolf: scenes/main.cwscene lacks Garden/Sun");
   if (CW_HANDLE_IS_NULL(G.camera) || CW_HANDLE_IS_NULL(G.course_node)) CW_FATAL("minigolf: scenes/main.cwscene lacks Garden/Camera or Garden/Course");
   G.sim = golf_sim_new();

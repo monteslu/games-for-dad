@@ -2,13 +2,13 @@
  *
  * Flowers are built of three parts: stems (tapered tubes on a gentle curve), blades (a strip that arches from one
  * elevation to another, its cross-section folded or cupped: leaves, petals, florets) and domes (a daisy's disc, a
- * marigold's eye). Each kind keeps real garden proportions against the course: a stem 8 to 26 cart px (1.5 to 5 cm
- * against the 4.3 cm ball), a head a third to a half of its stem's height for the short kinds, a rosette or a pair of
- * strap leaves at the foot.
+ * marigold's eye, a viola's). They are bedding plants seen from above: a crowd of heads 12 to 20 cart px across
+ * (2 to 4 cm against the 4.3 cm ball) held open to the sky at the top of the clump, on stems 8 to 30 px, a rosette or
+ * a pair of strap leaves at the foot, so a planted bed reads as its blooms' colours, not as leaves and soil.
  *
  * Clipped box is a shell of leaf cards over an ellipsoid (each card a sprig of small oval leaves from the sprig
  * texture, alpha cut out, tipped a little out of the surface so the outline is leafy but the mass reads clipped),
- * with a dark solid core inside so no gap shows through. The cards' normals lean to the shape's own, so the shrub
+ * with a solid core inside so no gap shows through. The cards' normals lean to the shape's own, so the shrub
  * shades as one soft mass and the core's shadow darkens its far side. */
 #include "plants.h"
 
@@ -194,94 +194,102 @@ static void rosette(vb *b, float x, float z, int n, float L, float W, float e0, 
   }
 }
 
+/* a flat open face of n petals round c, each arching from elevation e0 to e1 (a few degrees above level: turned to
+ * the sky, what a bedding plant shows from above), length L, half width W, colours c0 at the base to c1 at the tip */
+static void open_face(vb *b, const float c[3], int n, float L, float W, float e0, float e1, float rot, int shape, const float *c0,
+                      const float *c1, int seed) {
+  for (int k = 0; k < n; k++) {
+    float pa = rot + (float)k / n * 2 * PI + (rn(k, seed, 71) - 0.5f) * 0.25f, dx = cosf(pa), dz = sinf(pa);
+    float o[3] = { c[0] + dx * 0.4f, c[1], c[2] + dz * 0.4f };
+    blade(b, o, dx, dz, L * (0.9f + 0.2f * rn(k, seed, 72)), W, e0, e1, -0.25f, 3, shape, c0, c1);
+  }
+}
+
 t3_geometry *mg_flower_clump(int kind, int seed) {
   vb b;
   memset(&b, 0, sizeof b);
   const float D = PI / 180.0f;
   if (kind == MG_TULIP) {
-    /* tulips: a goblet of six cupped petals on a stout stem, two broad blue-green strap leaves each */
-    const float g0[3] = { 0.14f, 0.28f, 0.14f }, g1[3] = { 0.26f, 0.44f, 0.24f };
-    const float p0[3] = { 0.50f, 0.03f, 0.04f }, p1[3] = { 0.92f, 0.07f, 0.05f };
-    int n = 3 + seed % 3;
+    /* tulips: open goblets of six broad cupped petals on stout stems, scarlet with a darker base, the cup's inside
+     * turned to the sky; two broad blue-green strap leaves each */
+    const float g0[3] = { 0.14f, 0.30f, 0.14f }, g1[3] = { 0.28f, 0.48f, 0.24f };
+    const float p0[3] = { 0.42f, 0.01f, 0.02f }, p1[3] = { 0.78f, 0.035f, 0.03f }; /* deep enough that the tone curve keeps them red */
+    int n = 5 + seed % 3;
     for (int f = 0; f < n; f++) {
-      float a = (float)f / n * 2 * PI + rn(f, seed, 1), d = f == 0 ? 0.5f : 3.5f + 1.5f * rn(f, seed, 2);
-      float bx = cosf(a) * d, bz = sinf(a) * d, h = 17 + 8 * rn(f, seed, 3);
-      float t[3] = { bx + cosf(a) * 1.5f, h, bz + sinf(a) * 1.5f };
-      stem(&b, bx, bz, t, 0.55f, 0.42f);
+      float a = (float)f / n * 2 * PI + rn(f, seed, 1), d = f == 0 ? 0.5f : 5.0f + 3.0f * rn(f, seed, 2);
+      float bx = cosf(a) * d, bz = sinf(a) * d, h = 20 + 10 * rn(f, seed, 3);
+      float t[3] = { bx + cosf(a) * 2.0f, h, bz + sinf(a) * 2.0f };
+      stem(&b, bx, bz, t, 0.7f, 0.55f);
       float rot = rn(f, seed, 4) * 2 * PI;
       for (int k = 0; k < 6; k++) {
         bool outer = k % 2 == 0;
         float pa = rot + (float)k * 60 * D, dx = cosf(pa), dz = sinf(pa);
-        float o[3] = { t[0] + dx * (outer ? 0.55f : 0.30f), t[1] - 0.4f, t[2] + dz * (outer ? 0.55f : 0.30f) };
-        blade(&b, o, dx, dz, outer ? 6.6f : 6.0f, outer ? 1.85f : 1.6f, 72 * D, 104 * D, -0.55f, 3, SHAPE_PETAL, p0, p1);
+        float o[3] = { t[0] + dx * (outer ? 0.8f : 0.5f), t[1] - 0.5f, t[2] + dz * (outer ? 0.8f : 0.5f) };
+        blade(&b, o, dx, dz, outer ? 8.5f : 7.8f, outer ? 3.1f : 2.8f, 38 * D, 72 * D, -0.45f, 3, SHAPE_PETAL, p0, p1);
       }
       for (int l = 0; l < 2; l++) {
         float la = rn(f, seed, 5 + l) * 2 * PI, o[3] = { bx + cosf(la) * 0.6f, 0.1f, bz + sinf(la) * 0.6f };
-        blade(&b, o, cosf(la), sinf(la), 11 + 4 * rn(f, seed, 7 + l), 1.7f, 74 * D, 18 * D, 0.45f, 5, SHAPE_STRAP, g0, g1);
+        blade(&b, o, cosf(la), sinf(la), 13 + 4 * rn(f, seed, 7 + l), 2.0f, 62 * D, 14 * D, 0.45f, 5, SHAPE_STRAP, g0, g1);
       }
     }
   } else if (kind == MG_MARIGOLD) {
-    /* marigolds: a low bushy plant, ruffled pompom heads of three rings of petals round an orange eye */
-    const float y0[3] = { 0.95f, 0.50f, 0.02f }, y1[3] = { 1.0f, 0.78f, 0.04f }, o0[3] = { 0.85f, 0.24f, 0.01f }, o1[3] = { 0.98f, 0.45f, 0.02f };
-    rosette(&b, 0, 0, 9, 7.5f, 1.5f, 42 * D, 10 * D, SHAPE_LEAF, LEAF0, LEAF1, seed);
-    int n = 4 + seed % 3;
+    /* marigolds: a low bushy plant crowded with ruffled golden-orange pompom heads (three rings of petals round a deep
+     * orange eye; a paler yellow goes olive under the tone curve in the shade), held up at the top of the foliage */
+    const float y0[3] = { 1.0f, 0.20f, 0.0f }, y1[3] = { 1.0f, 0.34f, 0.0f }, o0[3] = { 0.55f, 0.05f, 0.0f }, o1[3] = { 0.80f, 0.11f, 0.0f };
+    rosette(&b, 0, 0, 7, 9.0f, 1.9f, 46 * D, 12 * D, SHAPE_LEAF, LEAF0, LEAF1, seed);
+    int n = 6 + seed % 3;
     for (int f = 0; f < n; f++) {
-      float a = (float)f / n * 2 * PI + rn(f, seed, 11), d = 1.5f + 3.0f * rn(f, seed, 12);
-      float bx = cosf(a) * d, bz = sinf(a) * d, h = 8 + 5 * rn(f, seed, 13);
-      float t[3] = { bx + cosf(a) * 1.8f, h, bz + sinf(a) * 1.8f };
-      stem(&b, bx, bz, t, 0.40f, 0.32f);
-      static const int cnt[3] = { 6, 8, 10 };
-      static const float el[3] = { 68, 40, 12 }, len[3] = { 2.0f, 2.6f, 3.1f }, wid[3] = { 1.05f, 1.2f, 1.3f };
+      float a = (float)f / n * 2 * PI + rn(f, seed, 11), d = f == 0 ? 0.0f : 3.5f + 4.0f * rn(f, seed, 12);
+      float bx = cosf(a) * d, bz = sinf(a) * d, h = 11 + 5 * rn(f, seed, 13);
+      float t[3] = { bx + cosf(a) * 2.0f, h, bz + sinf(a) * 2.0f };
+      stem(&b, bx, bz, t, 0.5f, 0.4f);
+      static const int cnt[3] = { 7, 9, 11 };
+      static const float el[3] = { 62, 36, 10 }, len[3] = { 3.0f, 4.0f, 4.8f }, wid[3] = { 1.5f, 1.75f, 1.9f };
       for (int r = 0; r < 3; r++)
         for (int k = 0; k < cnt[r]; k++) {
           float pa = (float)k / cnt[r] * 2 * PI + rn(k, seed + f, 14 + r) * 0.5f + (float)r * 0.3f, dx = cosf(pa), dz = sinf(pa);
-          float o[3] = { t[0] + dx * 0.3f * (float)r, t[1] + 1.1f - 0.45f * (float)r, t[2] + dz * 0.3f * (float)r };
+          float o[3] = { t[0] + dx * 0.45f * (float)r, t[1] + 1.5f - 0.6f * (float)r, t[2] + dz * 0.45f * (float)r };
           blade(&b, o, dx, dz, len[r], wid[r], el[r] * D, (el[r] - 18) * D, -0.35f, 2, SHAPE_PETAL, r == 0 ? o0 : y0, r == 0 ? o1 : y1);
         }
-      float c[3] = { t[0], t[1] + 1.3f, t[2] };
-      dome(&b, c, 0.9f, 0.6f, o0, o1);
+      float c[3] = { t[0], t[1] + 1.7f, t[2] };
+      dome(&b, c, 1.3f, 0.8f, o0, o1);
     }
-  } else if (kind == MG_SALVIA) {
-    /* salvia: slim upright spikes, violet florets in whorls up their top half, narrow grey-green leaves at the foot */
-    const float v0[3] = { 0.30f, 0.12f, 0.50f }, v1[3] = { 0.58f, 0.32f, 0.86f };
-    const float s0[3] = { 0.16f, 0.28f, 0.15f }, s1[3] = { 0.30f, 0.42f, 0.26f };
-    rosette(&b, 0, 0, 8, 7.0f, 1.3f, 48 * D, 12 * D, SHAPE_LEAF, s0, s1, seed);
-    int n = 5 + seed % 4;
+  } else if (kind == MG_VIOLA) {
+    /* violas: a low cushion of rounded leaves covered in flat open faces turned to the sky, five broad petals each,
+     * violet with a deep purple centre and a yellow eye */
+    const float v0[3] = { 0.22f, 0.04f, 0.42f }, v1[3] = { 0.52f, 0.22f, 0.92f };
+    const float eye0[3] = { 0.95f, 0.72f, 0.04f }, eye1[3] = { 1.0f, 0.85f, 0.10f };
+    rosette(&b, 0, 0, 8, 8.0f, 2.4f, 40 * D, 8 * D, SHAPE_LEAF, LEAF0, LEAF1, seed);
+    int n = 7 + seed % 3;
     for (int f = 0; f < n; f++) {
-      float a = (float)f / n * 2 * PI + rn(f, seed, 21), d = 0.8f + 3.2f * rn(f, seed, 22);
-      float bx = cosf(a) * d, bz = sinf(a) * d, h = 15 + 9 * rn(f, seed, 23);
-      float t[3] = { bx + cosf(a) * 1.2f, h, bz + sinf(a) * 1.2f };
-      stem(&b, bx, bz, t, 0.34f, 0.22f);
-      for (int lv = 0; lv < 9; lv++) {
-        float s = 0.48f + 0.52f * (float)lv / 8, y = h * s;
-        float px = bx + (t[0] - bx) * s * s, pz = bz + (t[2] - bz) * s * s, k1 = 1 - 0.55f * (float)lv / 8;
-        for (int k = 0; k < 3; k++) {
-          float pa = (float)lv * 0.7f + (float)k * 120 * D, dx = cosf(pa), dz = sinf(pa);
-          float o[3] = { px + dx * 0.2f, y, pz + dz * 0.2f };
-          float c0[3] = { v0[0], v0[1], v0[2] }, c1[3] = { v1[0], v1[1], v1[2] };
-          blade(&b, o, dx, dz, 2.0f * k1, 0.8f * k1, 30 * D, 58 * D, -0.3f, 1, SHAPE_PETAL, c0, c1);
-        }
-      }
+      float a = (float)f / n * 2 * PI + rn(f, seed, 21), d = f == 0 ? 0.0f : 3.0f + 4.5f * rn(f, seed, 22);
+      float bx = cosf(a) * d, bz = sinf(a) * d, h = 8 + 5 * rn(f, seed, 23);
+      float t[3] = { bx + cosf(a) * 1.5f, h, bz + sinf(a) * 1.5f };
+      stem(&b, bx, bz, t, 0.4f, 0.32f);
+      open_face(&b, t, 5, 4.6f, 2.5f, 22 * D, 8 * D, rn(f, seed, 24) * 2 * PI, SHAPE_PETAL, v0, v1, seed * 7 + f);
+      float c[3] = { t[0], t[1] + 0.3f, t[2] };
+      dome(&b, c, 0.8f, 0.5f, eye0, eye1);
     }
   } else {
-    /* daisies: a ring of slim white rays round a domed yellow disc, a rosette of spoon-shaped leaves */
-    const float w0[3] = { 0.80f, 0.80f, 0.68f }, w1[3] = { 0.98f, 0.97f, 0.94f };
-    const float d0[3] = { 0.86f, 0.56f, 0.06f }, d1[3] = { 0.70f, 0.42f, 0.04f };
-    rosette(&b, 0, 0, 8, 6.5f, 1.5f, 38 * D, 8 * D, SHAPE_PETAL, LEAF0, LEAF1, seed);
-    int n = 4 + seed % 3;
+    /* daisies: a ring of slim white rays round a domed golden disc, held flat to the sky, a rosette of spoon-shaped
+     * leaves */
+    const float w0[3] = { 0.86f, 0.86f, 0.78f }, w1[3] = { 1.0f, 0.99f, 0.96f };
+    const float d0[3] = { 0.95f, 0.62f, 0.04f }, d1[3] = { 0.85f, 0.50f, 0.03f };
+    rosette(&b, 0, 0, 8, 7.5f, 1.8f, 38 * D, 8 * D, SHAPE_PETAL, LEAF0, LEAF1, seed);
+    int n = 6 + seed % 3;
     for (int f = 0; f < n; f++) {
-      float a = (float)f / n * 2 * PI + rn(f, seed, 41), d = f == 0 ? 0.4f : 2.5f + 2.5f * rn(f, seed, 42);
-      float bx = cosf(a) * d, bz = sinf(a) * d, h = 12 + 8 * rn(f, seed, 43);
-      float t[3] = { bx + cosf(a) * 1.6f, h, bz + sinf(a) * 1.6f };
-      stem(&b, bx, bz, t, 0.36f, 0.30f);
-      const int rays = 12;
+      float a = (float)f / n * 2 * PI + rn(f, seed, 41), d = f == 0 ? 0.4f : 3.5f + 4.0f * rn(f, seed, 42);
+      float bx = cosf(a) * d, bz = sinf(a) * d, h = 13 + 8 * rn(f, seed, 43);
+      float t[3] = { bx + cosf(a) * 1.8f, h, bz + sinf(a) * 1.8f };
+      stem(&b, bx, bz, t, 0.4f, 0.32f);
+      const int rays = 16;
       for (int k = 0; k < rays; k++) {
         float pa = (float)k / rays * 2 * PI + rn(k, seed + f, 44) * 0.2f, dx = cosf(pa), dz = sinf(pa);
-        float o[3] = { t[0] + dx * 0.9f, t[1] + 0.2f, t[2] + dz * 0.9f };
-        blade(&b, o, dx, dz, 3.4f + 0.6f * rn(k, seed + f, 45), 0.72f, (14 + 8 * rn(k, seed, 46)) * D, -6 * D, -0.25f, 2, SHAPE_PETAL, w0, w1);
+        float o[3] = { t[0] + dx * 1.2f, t[1] + 0.2f, t[2] + dz * 1.2f };
+        blade(&b, o, dx, dz, 4.8f + 0.8f * rn(k, seed + f, 45), 0.95f, (16 + 8 * rn(k, seed, 46)) * D, -2 * D, -0.25f, 2, SHAPE_PETAL, w0, w1);
       }
       float c[3] = { t[0], t[1], t[2] };
-      dome(&b, c, 1.25f, 0.95f, d0, d1);
+      dome(&b, c, 1.6f, 1.1f, d0, d1);
     }
   }
   return vb_geometry(&b, MG_S, true, false);
@@ -346,7 +354,7 @@ t3_geometry *mg_leafball_core(float rx, float ry) {
     float n[3] = { x / rx, y / ry, z / rx };
     norm3(n);
     nv[i * 3] = n[0], nv[i * 3 + 1] = n[1], nv[i * 3 + 2] = n[2];
-    if (uv) uv[i * 2] *= 6, uv[i * 2 + 1] *= 3;
+    if (uv) uv[i * 2] *= 2, uv[i * 2 + 1] *= 1; /* about 1.3 cm leaves round a ball, as on its cards */
   }
   t3_geometry_compute_bounding_sphere(g);
   t3_geometry_compute_bounding_box(g);
@@ -422,7 +430,7 @@ t3_geometry *mg_hedge_core(float len, float depth, float height, float round) {
     hedge_profile(&h, s, &z, &y, &nz, &ny, NULL);
     for (int e = 0; e < 2; e++) {
       float p[3] = { (e ? 0.5f : -0.5f) * h.len, y, z }, n[3] = { 0, ny, nz };
-      vb_v(&b, p, n, col, e ? h.len / 0.08f : 0, s / 0.08f);
+      vb_v(&b, p, n, col, e ? h.len / 0.30f : 0, s / 0.30f); /* 24 leaves a 30 cm map: box leaves about 1.3 cm */
     }
   }
   for (int k = 0; k < NS; k++) {
@@ -440,7 +448,7 @@ t3_geometry *mg_hedge_core(float len, float depth, float height, float round) {
     for (int k = 0; k <= NS; k++) {
       hedge_profile(&h, total * (float)k / NS, &z, &y, &nz, &ny, NULL);
       float p[3] = { sx * h.len, y, z };
-      vb_v(&b, p, n, col, z / 0.08f, y / 0.08f);
+      vb_v(&b, p, n, col, z / 0.30f, y / 0.30f);
     }
     for (int k = 0; k < NS; k++) vb_t(&b, ci, first + k, first + k + 1, n);
   }

@@ -80,6 +80,14 @@ static uint32_t hashu(uint32_t h) {
   return h;
 }
 static float hrnd(int a, int b, int s) { return (float)(hashu((uint32_t)a * 73856093u ^ (uint32_t)b * 19349663u ^ (uint32_t)s * 83492791u) & 0xffffff) / 16777215.0f; }
+/* smooth value noise (cells of 1): the patches a bed's second flower grows in */
+static float vnoise2(float x, float y, int s) {
+  int x0 = (int)floorf(x), y0 = (int)floorf(y);
+  float fx = x - (float)x0, fy = y - (float)y0;
+  fx = fx * fx * (3 - 2 * fx), fy = fy * fy * (3 - 2 * fy);
+  float a = hrnd(x0, y0, s), b = hrnd(x0 + 1, y0, s), c = hrnd(x0, y0 + 1, s), d = hrnd(x0 + 1, y0 + 1, s);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
 
 static t3_material *surface_mat(const mg_surface *s, float r, float g, float b, float rough) {
   t3_material *m = t3_mesh_standard_material_new(0xffffff);
@@ -503,8 +511,13 @@ static void plant_bed(const float *q, int n, float h, int seed) {
   float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
   for (int i = 0; i < n; i++) x0 = fminf(x0, q[2 * i]), x1 = fmaxf(x1, q[2 * i]), y0 = fminf(y0, q[2 * i + 1]), y1 = fmaxf(y1, q[2 * i + 1]);
   int palette = seed % 4;
-  /* a grid of spots, jittered: what grows at each depends on how deep into the bed it is */
-  float step = 22;
+  /* a grid of spots, jittered: what grows at each depends on how deep into the bed it is. A bedding scheme: drifts of
+   * two kinds of flowers (the bed's own and, in patches, the next) over a little groundcover, the odd clipped box
+   * ball deep inside for shape. MINIGOLF_NO_FLOWERS (tests/minigolf-beds.mjs's control) plants the beds without their
+   * flowers. */
+  static int no_flowers = -1;
+  if (no_flowers < 0) no_flowers = getenv("MINIGOLF_NO_FLOWERS") != NULL;
+  float step = 20;
   int gi = 0;
   for (float y = y0 + step * 0.5f; y < y1; y += step)
     for (float x = x0 + step * 0.5f; x < x1; x += step, gi++) {
@@ -513,9 +526,14 @@ static void plant_bed(const float *q, int n, float h, int seed) {
       float d = edge_dist(q, n, jx, jy);
       if (d < 7) continue;
       float r = hrnd(gi, seed, 3), rot = hrnd(gi, seed, 4) * 2 * PI;
-      if (d > 44 && r < 0.045f) plant(P_BOX, jx, jy, h, 26 + 10 * hrnd(gi, seed, 5), rot);
-      else if (r < 0.50f) plant(P_MOUND, jx, jy, h, 11 + 6 * hrnd(gi, seed, 6), rot);
-      if (d > 10 && r > 0.35f && r < 0.80f) plant(P_FLOWER0 + (palette + (hrnd(gi, seed, 7) < 0.3f)) % 4, jx + 3, jy - 2, h, 0.8f + 0.4f * hrnd(gi, seed, 8), rot);
+      bool drift = vnoise2(jx / 90.0f, jy / 90.0f, seed) > 0.62f; /* a patch of the second kind */
+      if (d > 50 && r < 0.008f) {
+        plant(P_BOX, jx, jy, h, 24 + 8 * hrnd(gi, seed, 5), rot);
+        continue;
+      }
+      if (r < 0.14f) plant(P_MOUND, jx, jy, h, 9 + 4 * hrnd(gi, seed, 6), rot);
+      if (no_flowers || d < 10 || r < 0.05f || r > 0.95f) continue;
+      plant(P_FLOWER0 + (palette + drift) % 4, jx + 2, jy - 1, h, 1.1f + 0.3f * hrnd(gi, seed, 8), rot);
     }
 }
 
@@ -556,9 +574,13 @@ static void plant_shut(void) {
       float r = hrnd(gi, C.hole_n, 65), rot = hrnd(gi, C.hole_n, 67) * 2 * PI;
       float room = fminf(C.wsd[j * W + i], edge);
       if (room < 16) continue; /* a strip too narrow to plant (the verge outside the outer rails) */
-      if (room > 46 && r < 0.06f) plant(P_BOX, jx, jy, -1.5f, 28 + 8 * hrnd(gi, C.hole_n, 69), rot);
-      else if (r < 0.55f) plant(P_MOUND, jx, jy, -1.5f, fminf(room - 2, 10 + 6 * hrnd(gi, C.hole_n, 71)), rot);
-      if (r > 0.4f && r < 0.8f && room > 12) plant(P_FLOWER0 + (C.hole_n + (r > 0.6f)) % 4, jx + 3, jy - 2, -1.5f, 0.8f + 0.3f * r, rot);
+      if (room > 46 && r < 0.015f) {
+        plant(P_BOX, jx, jy, -1.5f, 26 + 8 * hrnd(gi, C.hole_n, 69), rot);
+        continue;
+      }
+      if (r < 0.14f) plant(P_MOUND, jx, jy, -1.5f, fminf(room - 2, 9 + 5 * hrnd(gi, C.hole_n, 71)), rot);
+      if (room > 14 && r > 0.05f && !getenv("MINIGOLF_NO_FLOWERS"))
+        plant(P_FLOWER0 + (C.hole_n + (r > 0.7f)) % 4, jx + 2, jy - 1, -1.5f, 1.1f + 0.3f * hrnd(gi, C.hole_n, 73), rot);
     }
 }
 
@@ -917,7 +939,7 @@ static void build_garden(void) {
   float fx0 = f->x0, fy0 = f->y0, fx1 = f->x0 + f->w, fy1 = f->y0 + f->h;
   mg_mb lawn[2], path, kerb, soil;
   mb_init(&lawn[0]), mb_init(&lawn[1]), mb_init(&path), mb_init(&kerb), mb_init(&soil);
-  const float M = 1700, SW = 150;
+  const float M = 7000, SW = 150; /* out to about 13 m: the lawn meets the far tree line (sky.c) under any camera */
   float lx0 = fx0 - M, lx1 = fx1 + M, ly0 = fy0 - M, ly1 = fy1 + M;
   /* stripes run across the view; the plinth stands on them */
   int k = 0;
@@ -1002,9 +1024,11 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
   C.sand = surface_mat(&tx->sand, 1, 1, 1, 1);
   C.soil = surface_mat(&tx->soil, 1, 1, 1, 1);
   C.bed = surface_mat(&tx->pebble, 1.45f, 1.40f, 1.22f, 1);
-  /* the inside of a shrub, seen between its leaf cards: the same small leaves in shade */
-  C.leaf = surface_mat(&tx->leaf, 0.30f, 0.36f, 0.28f, 1);
-  C.mound = surface_mat(&tx->leaf, 0.30f, 0.38f, 0.26f, 1);
+  /* the inside of a shrub, seen between its leaf cards: the same small leaves a little deeper in, the cards' own
+   * green (a grey one read as gravel through a far hedge) */
+  C.leaf = surface_mat(&tx->leaf, 0.85f, 0.90f, 0.80f, 1);
+  C.mound = surface_mat(&tx->leaf, 0.88f, 0.98f, 0.78f, 1);
+  C.leaf->normal_scale = C.mound->normal_scale = (t3_vec2){ 0.5f, 0.5f };
   /* the sawn ends of the sleepers, and the worn arrises (the chamfers, rubbed paler and duller by hands and balls) */
   C.endgrain = surface_mat(&tx->endgrain, 1, 1, 1, 1);
   C.wear = surface_mat(&tx->timber, 1.08f, 1.06f, 1.02f, 1);
@@ -1065,7 +1089,7 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
   fd.two_sided_lighting = true;
   for (int i = 0; i < 4; i++) {
     C.g_flower[i] = mg_flower_clump(i, 17 + i);
-    t3_material *m = plain_mat(1, 1, 1, 0.65f, 0);
+    t3_material *m = plain_mat(1, 1, 1, 0.8f, 0); /* petals are matte: a glossier one washes its colour with the sky */
     m->vertex_colors = true, m->side = T3_DOUBLE_SIDE;
     cw_foliage_apply_mesh(m, C.g_flower[i], &fd);
     C.flowers[i] = m;
@@ -1094,16 +1118,16 @@ void mg_course_init(t3_object *root, const mg_textures *tx) {
     fd.smooth_alpha = true, fd.two_sided_lighting = true;
     cw_skin_shading_desc sd = cw_skin_shading_default();
     sd.scatter = (t3_color){ 0.45f, 0.85f, 0.20f };
-    sd.wrap = 0.25f, sd.translucency = 0.30f, sd.distortion = 0.2f, sd.power = 4.0f, sd.ambient = 0.02f;
+    sd.wrap = 0.25f, sd.translucency = 0.15f, sd.distortion = 0.2f, sd.power = 4.0f, sd.ambient = 0.02f;
     for (int i = 0; i < 2; i++) {
       /* physical for its specular intensity: a leaf's sheen is weak, so cards seen edge-on never flash white */
       t3_material *m = t3_mesh_physical_material_new(0xffffff);
       m->color = (t3_color){ i ? 0.96f : 1.0f, i ? 1.10f : 1.0f, i ? 0.82f : 1.0f };
-      m->roughness = 1, m->metalness = 0, m->specular_intensity = 0.35f;
+      m->roughness = 1, m->metalness = 0, m->specular_intensity = 0.06f;
       t3_material_set_map(m, tx->sprig.map);
       t3_material_set_texture(m, T3_NORMAL_MAP, tx->sprig.normal);
       t3_material_set_texture(m, T3_ROUGHNESS_MAP, tx->sprig.rough);
-      m->alpha_test = 0.5f, m->side = T3_DOUBLE_SIDE, m->vertex_colors = true;
+      m->alpha_test = 0.4f, m->side = T3_DOUBLE_SIDE, m->vertex_colors = true;
       m->normal_scale = (t3_vec2){ 0.5f, 0.5f };
       fd.height = i ? 0.03f : 0.12f;
       if (!cw_foliage_apply(m, &fd)) CW_FATAL("minigolf: the leaf cards take no foliage");

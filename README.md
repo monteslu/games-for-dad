@@ -68,8 +68,9 @@ aimed. The rules, throw and hook keep the original game's tuning.
 
 ### Minigolf
 
-Twenty-two holes laid out in a garden in the late afternoon sun: carpet greens edged with oiled timber sleepers,
-raised stone beds planted with box and flowers, ponds with stone copings and lily pads, bunkers, chevron carpet that
+Twenty-two holes laid out in a garden in the late afternoon sun, under a clear sky with fair-weather clouds: carpet
+greens edged with oiled timber sleepers, raised stone beds full of tulips, marigolds, violas and daisies round clipped
+box, a box hedge, ponds with stone copings and lily pads, bunkers, chevron carpet that
 pushes the ball along, brass pegs and a spinning gate. The ball is a real sphere rolling on the original game's
 physics. There is no clock, no stroke limit and no way to lose: par is shown, water costs a stroke and the putt is
 played again from where it was struck. Pad (turn the putter, draw it back for power, putt), touch or mouse (press

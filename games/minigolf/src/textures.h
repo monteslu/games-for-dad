@@ -30,5 +30,8 @@ typedef struct {
 void mg_textures_build(mg_textures *t);
 /* the flag's cloth for one hole: the number printed on it */
 t3_texture *mg_flag_texture(int hole);
+/* the sky dome's clouds and far tree line (w x h, rows from the zenith down to el_min degrees): colour is radiance
+ * over the brightness of the sky's horizon divided by 1.6, alpha the sky it hides */
+t3_texture *mg_sky_texture(int w, int h, float el_min);
 
 #endif

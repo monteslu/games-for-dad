@@ -56,3 +56,49 @@ physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_fo
 physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_skinshade
 # closure (tools/programs.mjs): 1 state(s), the surveyed materials in the environments surveyed for their class
 physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1100+s100+xfolalpha_foliage_plain_skinshade
+# surveyed (tools/programs.mjs): 25 state(s) the runs drew
+standard+shadow+senv+l1101+s100+xplain
+standard+map+shadow+senv+ds+l1101+s100+xplain
+standard+map+rep+nmap+rmap+shadow+senv+l1101+s100+xplain
+physical+shadow+senv+cc+l1101+s100+xplain
+standard+shadow+senv+bs+l1101+s100+xplain
+standard+vcol+instbig+shadow+senv+ds+l1101+s100+xfoliage_plain
+standard+shadow+senv+ds+l1101+s100+xplain
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_plain
+standard+map+rep+instbig+nmap+rmap+shadow+senv+l1101+s100+xplain
+physical+nmap+shadow+senv+cc+l1101+s100+xplain
+standard+shadow+senv+l1101+s100
+standard+map+shadow+senv+ds+l1101+s100
+standard+map+rep+nmap+rmap+shadow+senv+l1101+s100
+physical+shadow+senv+cc+l1101+s100
+standard+shadow+senv+bs+l1101+s100
+standard+vcol+instbig+shadow+senv+ds+l1101+s100+xfoliage
+standard+shadow+senv+ds+l1101+s100
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage
+standard+map+rep+instbig+nmap+rmap+shadow+senv+l1101+s100
+physical+nmap+shadow+senv+cc+l1101+s100
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_skinshade
+physical+instbig+shadow+senv+ds+cc+l1101+s100+xplain
+physical+nmap+senv+transm+l1101+xplain
+physical+instbig+shadow+senv+ds+cc+l1101+s100
+physical+nmap+senv+transm+l1101
+# closure (tools/programs.mjs): 15 state(s), the surveyed materials in the environments surveyed for their class
+physical+instbig+shadow+senv+cc+l1101+s100
+physical+instbig+shadow+senv+cc+l1101+s100+xplain
+physical+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_plain_skinshade
+standard+instbig+shadow+senv+ds+icol+l1101+s100
+standard+instbig+shadow+senv+ds+icol+l1101+s100+xplain
+standard+instbig+shadow+senv+ds+l1101+s100
+standard+instbig+shadow+senv+ds+l1101+s100+xplain
+standard+instbig+shadow+senv+icol+l1101+s100
+standard+instbig+shadow+senv+icol+l1101+s100+xplain
+standard+instbig+shadow+senv+l1101+s100
+standard+instbig+shadow+senv+l1101+s100+xplain
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_plain
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_plain_skinshade
+standard+map+vcol+instbig+nmap+rmap+shadow+senv+atest+ds+l1101+s100+xfolalpha_foliage_skinshade
+# surveyed (tools/programs.mjs): 1 state(s) the runs drew
+basic+vcol+bs
+# surveyed (tools/programs.mjs): 1 state(s) the runs drew
+basic+map+trans+rep+bs

@@ -269,8 +269,11 @@ static void leaf(canvas *c) {
           if (d < best) best = d, tone = rnd(a, b, 127);
         }
       float dome = fmaxf(0, 1 - best * 1.4f);
-      float k = 0.55f + 0.35f * dome + 0.18f * (tone - 0.5f);
-      put(c, x, y, 0.13f * k, 0.30f * k, 0.08f * k, dome, 0.48f + 0.3f * (1 - dome));
+      /* calm: the leaves' average is the sprig cards' green, their relief and tone only a little either side, so
+       * where it shows between the cards (most of all far off, where the cards' mip levels thin) it reads as more
+       * of the same foliage rather than as grit */
+      float k = 0.80f + 0.16f * dome + 0.10f * (tone - 0.5f);
+      put(c, x, y, 0.13f * k, 0.27f * k, 0.07f * k, dome * 0.5f, 0.55f + 0.2f * (1 - dome));
     }
 }
 
@@ -286,15 +289,17 @@ static t3_texture *rgba_tex(int w, int h, const uint8_t *px, bool srgb) {
   return t;
 }
 static mg_surface sprig(int n) {
-  sleaf L[40];
+  sleaf L[48];
   int nl = 0;
   const float tx = 0.5f;
   /* pairs along the twig: t from base to tip */
-  const float ts[8] = { 0.22f, 0.32f, 0.41f, 0.50f, 0.58f, 0.66f, 0.73f, 0.80f };
-  for (int i = 0; i < 8; i++) {
+  /* ten pairs, broad and overlapping: the leaves cover most of the card, so its mip levels (the card far off) keep
+   * an alpha above the cut and the hedge stays a closed surface at every distance */
+  const float ts[10] = { 0.14f, 0.22f, 0.30f, 0.38f, 0.46f, 0.54f, 0.61f, 0.68f, 0.75f, 0.81f };
+  for (int i = 0; i < 10; i++) {
     float t = ts[i], y = 1.0f - t * 0.92f, x = tx + 0.03f * sinf(t * 5.0f);
     bool face = i % 2 == 1; /* this pair turned toward the eye: foreshortened along its length */
-    float len = (0.15f - 0.04f * t) * (face ? 0.72f : 1.0f), wid = (0.068f - 0.015f * t) * (face ? 1.15f : 1.0f);
+    float len = (0.20f - 0.05f * t) * (face ? 0.76f : 1.0f), wid = (0.095f - 0.02f * t) * (face ? 1.15f : 1.0f);
     for (int sd = -1; sd <= 1; sd += 2) {
       float ang = -PI * 0.5f + (float)sd * (0.95f + 0.25f * rnd(i, sd + 2, 161)); /* up the twig, out to the side */
       float cx = x + cosf(ang) * len * 0.85f, cy = y + sinf(ang) * len * 0.85f;
@@ -303,8 +308,8 @@ static mg_surface sprig(int n) {
   }
   /* the tip: three young leaves */
   for (int k = -1; k <= 1; k++) {
-    float ang = -PI * 0.5f + (float)k * 0.45f, len = 0.10f;
-    L[nl++] = (sleaf){ tx + cosf(ang) * len * 0.8f + 0.02f, 0.10f + 0.06f + sinf(ang) * len * 0.8f, ang, len, 0.045f, rnd(k + 9, 1, 165), 1.0f };
+    float ang = -PI * 0.5f + (float)k * 0.45f, len = 0.12f;
+    L[nl++] = (sleaf){ tx + cosf(ang) * len * 0.8f + 0.02f, 0.10f + 0.06f + sinf(ang) * len * 0.8f, ang, len, 0.06f, rnd(k + 9, 1, 165), 1.0f };
   }
   canvas c = cv_new(n, n);
   float sum[3] = { 0 }, cnt = 0;
@@ -333,9 +338,9 @@ static mg_surface sprig(int n) {
         float cov = fminf(1, edge);
         float dome = sqrtf(1 - d);
         float rib = expf(-(ey / wl) * (ey / wl) * 60.0f) * (fabsf(ex) < l->l * 0.85f ? 1.0f : 0.0f);
-        float lr = 0.08f + 0.05f * l->tone, lg = 0.19f + 0.07f * l->tone, lb = 0.05f + 0.02f * l->tone;
+        float lr = 0.11f + 0.05f * l->tone, lg = 0.25f + 0.07f * l->tone, lb = 0.06f + 0.02f * l->tone;
         float yg = sstep(0.70f, 1.0f, l->young);
-        lr += (0.22f - lr) * yg * 0.6f, lg += (0.33f - lg) * yg * 0.6f, lb += (0.08f - lb) * yg * 0.6f;
+        lr += (0.30f - lr) * yg * 0.6f, lg += (0.42f - lg) * yg * 0.6f, lb += (0.10f - lb) * yg * 0.6f;
         float shade = 0.80f + 0.25f * dome + 0.10f * rib + 0.10f * (-ey / wl) * 0.5f;
         float nr = lr * shade, ng = lg * shade, nb = lb * shade;
         r = r + (nr - r) * cov, g = g + (ng - g) * cov, b = b + (nb - b) * cov;
@@ -465,7 +470,7 @@ void mg_textures_build(mg_textures *t) {
   c = cv_new(256, 256), bark(&c), t->bark = finish(&c, 2.5f);
   c = cv_new(256, 256), soil(&c), t->soil = finish(&c, 2.0f);
   c = cv_new(512, 512), lawn(&c), t->lawn = finish(&c, 1.6f);
-  c = cv_new(256, 256), leaf(&c), t->leaf = finish(&c, 3.0f);
+  c = cv_new(256, 256), leaf(&c), t->leaf = finish(&c, 1.2f);
   t->sprig = sprig(512);
   c = cv_new(256, 256), pebble(&c), t->pebble = finish(&c, 3.0f);
   t->ripple = ripples(256);
@@ -519,6 +524,66 @@ t3_texture *mg_flag_texture(int hole) {
   }
   t3_texture *t = t3_texture_new(w, h, px);
   t->color_space = T3_SRGB_COLOR_SPACE;
+  free(px);
+  return t;
+}
+
+/* ── the sky's clouds and the far tree line, on a dome round the camera (sky.c) ──
+ * Rows run from the zenith (row 0) to SKY_EL_MIN below the horizon (the last row), columns once round. Colour is
+ * radiance relative to the brightness of the sky's horizon (sky.c scales it by that each frame, so the clouds sit in the sky's own light
+ * whatever the exposure), in sRGB; alpha is how much of the sky behind it hides. Fair-weather cumulus: an fBm over a
+ * plane of cloud seen in perspective (so the clouds crowd and flatten toward the horizon), soft edged, their tops lit
+ * a warm late-afternoon white and their bases a blue-grey in their own shade, thinning into the haze near the horizon.
+ * Below them a line of distant trees round the garden, green paling into the haze, its top a soft row of crowns. */
+static float lin2srgb(float c) { return c <= 0.0031308f ? 12.92f * c : 1.055f * powf(c, 1 / 2.4f) - 0.055f; }
+t3_texture *mg_sky_texture(int w, int h, float el_min) {
+  uint8_t *px = malloc((size_t)w * h * 4);
+  if (!px) abort();
+  const float D = PI / 180.0f;
+  for (int y = 0; y < h; y++) {
+    float el = (90.0f - (90.0f - el_min) * ((float)y + 0.5f) / (float)h) * D;
+    for (int x = 0; x < w; x++) {
+      float az = ((float)x + 0.5f) / (float)w * 2 * PI;
+      float cr = 0, cg = 0, cb = 0, a = 0;
+      /* the tree line: rounded crowns a degree or two up (trees some hundreds of metres off), soft edged, green
+       * paling into the haze */
+      float u = ((float)x + 0.5f) / (float)w;
+      float top = (0.7f + 1.0f * fbm(u, 0.5f, 16, 3, 301) + 0.9f * fbm(u, 0.25f, 64, 2, 303)) * D;
+      if (el < top + 0.12f * D) {
+        float k = sstep(top - 1.0f * D, top, el); /* lighter toward the crowns' lit tops */
+        float n = fbm(u * 3, el / D * 0.05f, 48, 3, 305);
+        cr = 0.12f + 0.07f * k + 0.03f * n, cg = 0.20f + 0.09f * k + 0.04f * n, cb = 0.13f + 0.05f * k + 0.02f * n;
+        a = 1 - sstep(top - 0.12f * D, top + 0.12f * D, el);
+      }
+      /* the clouds (none behind the tree line: their alpha is nil this low anyway) */
+      if (a <= 0 && el > 1.5f * D) {
+        float dx = -cosf(az) * cosf(el), dy = sinf(el), dz = sinf(az) * cosf(el);
+        /* the cloud plane, seen from below: its coordinates wrap at 1 for the periodic noise */
+        float pu = dx / dy * 0.11f + 0.37f, pv = dz / dy * 0.11f + 0.61f;
+        pu -= floorf(pu), pv -= floorf(pv);
+        float dn = fbm(pu, pv, 6, 5, 311);
+        float cov = sstep(0.50f, 0.66f, dn);
+        if (cov > 0) {
+          /* the cloud's own depth: thick in its middle, lit on top, shaded below */
+          float thick = sstep(0.55f, 0.78f, dn);
+          float lit = 1.15f - 0.45f * thick + 0.12f * (fbm(pu, pv, 24, 3, 313) - 0.5f);
+          float warm = 1 - sstep(4 * D, 30 * D, el); /* the low ones in the late sun's yellow light */
+          cr = lit * (1.00f + 0.10f * warm), cg = lit * (0.97f + 0.02f * warm), cb = lit * (0.95f - 0.12f * warm);
+          float base = thick * 0.35f;
+          cr = cr * (1 - base) + 0.62f * base, cg = cg * (1 - base) + 0.66f * base, cb = cb * (1 - base) + 0.76f * base;
+          /* thinner and hazier toward the horizon */
+          a = cov * sstep(1.5f * D, 14 * D, el) * 0.95f;
+        }
+      }
+      /* the colour is radiance / 1.6 (sky.c's scale): stored in sRGB so the 8 bits fall where the eye looks */
+      size_t k = ((size_t)y * w + x) * 4;
+      px[k] = u8(lin2srgb(cr / 1.6f)), px[k + 1] = u8(lin2srgb(cg / 1.6f)), px[k + 2] = u8(lin2srgb(cb / 1.6f)), px[k + 3] = u8(a);
+    }
+  }
+  t3_texture *t = t3_texture_new(w, h, px);
+  t->color_space = T3_SRGB_COLOR_SPACE;
+  t->wrap_s = t->wrap_t = T3_REPEAT; /* one mode for both: three.c draws no map with mixed wrapping */
+  t->anisotropy = 8;
   free(px);
   return t;
 }

@@ -12,7 +12,11 @@ far = 40
 
 [node name="Course" parent="." type="Node3D"]
 
-; the sun, low in the west: long shadows off the rails and the beds
+; the sun, low in the west: long shadows off the rails and the beds. A clear late-afternoon sky (a little less haze
+; than the default, so it is blue overhead and pale gold low down) behind fair-weather clouds and a far tree line.
+; The sky lights the scene (the sun it drives, the environment it prefilters); src/sky.c draws what the camera sees
+; of it on a dome, with the clouds over it, so its own background is off. Below the horizon the lawn's green, so
+; the light the sky sends back up off the ground is green, not brown
 [node name="Sky" parent="." type="ProceduralSky"]
 sun = "../Sun"
 time_of_day = 16.9
@@ -20,7 +24,21 @@ latitude = 38
 declination = 16
 north = 20
 sun_energy = 6.5
+sky_energy = 1.3
+rayleigh = 1.3
+mie = 0.55
+ground_color = color(0.10, 0.17, 0.06, 1)
 environment = true
+background = false
+
+; the sky's fill: the open sky above and the sunlit lawn below light what the sun does not reach, so the shade in a
+; planted bed is green and blue, never near black
+[node name="Fill" parent="." type="WorldEnvironment"]
+use_background = false
+ambient_energy = 0
+sky_color = color(0.62, 0.72, 0.95, 1)
+ground_color = color(0.24, 0.34, 0.12, 1)
+hemi_energy = 0.9
 
 [node name="Sun" parent="." type="DirectionalLight3D"]
 shadow = true

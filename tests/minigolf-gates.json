@@ -121,5 +121,11 @@
     "script": "tests/minigolf-shadows.mjs",
     "webgpu": {},
     "note": "Low-angle frames at the feet of sleepers, planters and pegs on several holes: nothing shows under a foot and the shadow starts at the foot (the ground just outside the shaded side darker than outside the lit side); controls: the fixture lifted 5 cm, a large shadow bias. Runs through romdev on GL and WebGPU."
+  },
+  {
+    "name": "minigolf-beds",
+    "script": "tests/minigolf-beds.mjs",
+    "webgpu": {},
+    "note": "The planted beds read as a bright, colourful garden from the gameplay camera: over the beds of holes 22 and 13 the mean saturation (chroma) and luminance clear their floors and at least a quarter of the bed is bloom colours; control: the beds planted without their flowers (MINIGOLF_NO_FLOWERS). Runs through romdev on GL and WebGPU."
   }
 ]
