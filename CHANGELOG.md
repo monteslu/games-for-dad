@@ -2,6 +2,12 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.1.0
+
+- Bowling: the curve always follows the meter. In v1 any curve thrown below full power broke toward the opposite
+  gutter; now a slower ball bends the way the meter shows, a little less than at full power, and full-power shots are
+  unchanged.
+
 ## 2.0.0
 
 The ten games rebuilt on cartwheel-engine, replacing the v1 Lua carts (still in the history, last released as 1.2.1).
