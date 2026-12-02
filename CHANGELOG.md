@@ -2,6 +2,14 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 0.3.1
+
+- Combo: the seven marble colours pulled apart so every tier reads at a glance from the couch (same order as before);
+  one soft lamp highlight and one shadow per marble.
+- Eight Ball: a lower camera that shows the rails and legs while keeping all six pockets in view; one soft lamp
+  highlight on each ball.
+- Both: every draw state checked on the release carts; new covers and screenshots.
+
 ## 0.3.0
 
 - Props sit on the surfaces under them and shadows meet their bases in the card, pool, bowling and minigolf scenes.
