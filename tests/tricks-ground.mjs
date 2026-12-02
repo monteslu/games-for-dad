@@ -18,9 +18,9 @@
 //   node tests/tricks-ground.mjs [--gpu gl|webgpu] [--no-controls]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { openCart, gpusArg, ROOT } from './lib/romdev.mjs';
 import { readPng } from './lib/read-png.mjs';
+import { writePng, cropImage } from './lib/write-png.mjs';
 
 const argv = process.argv.slice(2);
 const OUT = join(ROOT, 'out/tricks-ground');
@@ -71,9 +71,9 @@ async function probe(gpu, k, env) {
     const full = join(OUT, `${tag}-full.png`), crop = join(OUT, `${tag}.png`);
     await h.shot(full);
     const cw = Math.max(240, 2 * hw + 200), ch = 180;
-    const r = spawnSync('convert', [full, '-crop', `${cw}x${ch}+${Math.max(0, bx - cw / 2)}+${Math.max(0, by - 120)}`, '+repage', crop]);
-    if (r.status) throw new Error(`convert: ${r.stderr}`);
-    const pic = judgePicture(readPng(full), bx, by, hw);
+    const img = readPng(full);
+    writePng(crop, cropImage(img, bx - cw / 2, by - 120, cw, ch));
+    const pic = judgePicture(img, bx, by, hw);
     const bad = [...pic.bad];
     if (st['tt.props_bad'] !== 0) bad.push(`${st['tt.props_bad']} props off their support (worst: ${st['tt.props_worst']})`);
     if (!(st['tt.props'] >= 20)) bad.push(`only ${st['tt.props']} props registered`);

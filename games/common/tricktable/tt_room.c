@@ -462,7 +462,7 @@ static void build_table(cw_node w, const tt_room_desc *d)
   const float rc = 0.05f;
   /* the baize */
   tt_surface felt = tt_tex_felt(1024, d->felt);
-  t3_material *fm = mat_surface(&felt, (t3_color){1, 1, 1}, 0.97f, 0, true);
+  t3_material *fm = mat_surface(&felt, (t3_color){0.78f, 0.78f, 0.78f}, 0.97f, 0, true); /* (dyed cloth takes in light: the deep baize under the lamp, not a lit sign) */
   fm->sheen = 0.4f, fm->sheen_roughness = 0.6f;
   {
     float r = (float)((d->felt >> 16) & 255) / 255.0f, g = (float)((d->felt >> 8) & 255) / 255.0f, b = (float)(d->felt & 255) / 255.0f;
@@ -477,6 +477,7 @@ static void build_table(cw_node w, const tt_room_desc *d)
   tt_surface lea = tt_tex_leather(512, d->leather);
   t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 1, 0, true); /* (the map is the roughness, 0.38 to 0.68: satin) */
   lm->clearcoat = 0.35f, lm->clearcoat_roughness = 0.35f;
+  lm->normal_scale = (t3_vec2){0.45f, 0.45f}; /* (a fine pebble: at full strength the grain read as bark) */
   gpiece(t, "TableRail", tt_sweep_rrect(TT_FELT_HALF, TT_FELT_HALF, rc, rail, 10, 8, TT_FELT_Y, 6.0f), lm, true, true, G_BOTTOM, TT_FELT_Y - 0.012f, 0.002f);
   surface_release(&lea);
   /* the wooden frame under the rail and the apron */
