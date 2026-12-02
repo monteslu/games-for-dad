@@ -14,11 +14,11 @@
 //   node tests/minigolf-beds.mjs [--gpu gl|webgpu|gl,webgpu]
 //
 // CONTROL that must fail: MINIGOLF_NO_FLOWERS=1 (the beds planted without their flowers).
-import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { openCart, gpusArg } from './lib/romdev.mjs';
 import { readPng } from './lib/read-png.mjs';
+import { cropImage, writePng } from './lib/write-png.mjs';
 
 const OUT = process.env.MG_BEDS_OUT || join(process.cwd(), 'out', 'minigolf-beds');
 mkdirSync(OUT, { recursive: true });
@@ -91,7 +91,7 @@ if (process.argv[1] && process.argv[1].endsWith('minigolf-beds.mjs')) {
         const png = await frameOf(gpu, hole, extra, file);
         const m = measure(png, rects);
         rects.forEach(([x0, y0, x1, y1], k) =>
-          execFileSync('convert', [file, '-crop', `${x1 - x0}x${y1 - y0}+${x0}+${y0}`, '+repage', file.replace(/\.png$/, `-bed${k}.png`)]));
+          writePng(file.replace(/\.png$/, `-bed${k}.png`), cropImage(png, x0, y0, x1 - x0, y1 - y0)));
         const fails = verdict(m);
         const line = `${gpu} hole ${hole}${control ? ' CONTROL (no flowers)' : ''}: saturation ${m.sat.toFixed(3)}, luminance ${m.lum.toFixed(3)}, flower cover ${(m.flower * 100).toFixed(1)}% (${m.pixels} px) -> ${file}`;
         if (control) {

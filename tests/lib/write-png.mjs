@@ -35,3 +35,14 @@ export function cropImage(img, x, y, w, h) {
   for (let r = 0; r < out.h; r++) out.px.set(img.px.subarray(((y0 + r) * img.w + x0) * 3, ((y0 + r) * img.w + x1) * 3), r * out.w * 3);
   return out;
 }
+
+/** a copy of img with a one-pixel ring of radius r and colour [r, g, b] round each point (probe points marked) */
+export function ringsImage(img, rings) {
+  const out = { w: img.w, h: img.h, px: Uint8Array.from(img.px) };
+  for (const { x, y, r, rgb } of rings)
+    for (let a = 0; a < 64; a++) {
+      const px = Math.round(x + r * Math.cos((a / 64) * 2 * Math.PI)), py = Math.round(y + r * Math.sin((a / 64) * 2 * Math.PI));
+      if (px >= 0 && py >= 0 && px < img.w && py < img.h) out.px.set(rgb, (py * img.w + px) * 3);
+    }
+  return out;
+}

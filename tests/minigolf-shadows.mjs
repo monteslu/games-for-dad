@@ -15,15 +15,16 @@
 // --before also renders the build's earlier settings (fixtures standing at the surface's height, MINIGOLF_OLD_FIXTURES,
 // and the scene's old shadow settings: bias -0.0002, the shadow camera's far plane at 500 m), reported beside the
 // current frames (the before pictures of the fix).
-import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { call, openCart, gpusArg } from './lib/romdev.mjs';
 import { readPng } from './lib/read-png.mjs';
+import { cropImage, ringsImage, writePng } from './lib/write-png.mjs';
 
 const OUT = process.env.MG_SHADOW_OUT || join(process.cwd(), 'out', 'minigolf-shadows');
 mkdirSync(OUT, { recursive: true });
-const SHADE = 0.6; /* the grounded frames measure 0.22 to 0.48; ambient occlusion alone at a lit foot leaves about 0.8 */
+const SHADE = 0.7; /* the grounded frames measure 0.22 to 0.64 (the sky fill of the scene's WorldEnvironment lifts the shade); the
+                      * detached shadows of the controls 0.78 and up; ambient occlusion alone at a lit foot leaves about 0.8 */
 // [hole, fixture type (course.h mg_course_probe), nth, name]
 const CASES = [ /* free-standing fixtures: a foot that meets another wall has no lit side of its own to compare
   (the stone beds all meet the rails; tests/minigolf-grounding.mjs measures them and the look crops show them) */
@@ -89,9 +90,9 @@ function judge(img, px) {
   return { a, b, shade, lit, aNote: `${dist(fu, fm).toFixed(0)} from the fixture, ${dg.toFixed(0)} from the ground`, B, FU };
 }
 
-function crop(file, p, tag) {
+function crop(file, img, p, tag) {
   const out = file.replace(/\.png$/, `-${tag}.png`);
-  execFileSync('convert', [file, '-crop', `160x100+${Math.max(0, p[0] - 80)}+${Math.max(0, p[1] - 60)}`, '+repage', out]);
+  writePng(out, cropImage(img, Math.max(0, p[0] - 80), Math.max(0, p[1] - 60), 160, 100));
   return out;
 }
 
@@ -114,10 +115,10 @@ for (const gpu of gpusArg()) {
       const r = judge(img, px);
       const ok = r.a && r.b;
       runs++;
-      const crops = `${crop(file, r.B, 'shade')} ${crop(file, r.FU, 'foot')}`;
+      const crops = `${crop(file, img, r.B, 'shade')} ${crop(file, img, r.FU, 'foot')}`;
       // the probe points marked (red: shaded side, yellow: lit side, cyan: 3 px up the camera-facing foot, magenta: half way up, blue: ground in front)
-      const mark = (i, col) => ['-fill', 'none', '-stroke', col, '-draw', `circle ${px[i * 2]},${px[i * 2 + 1]} ${px[i * 2] + 4},${px[i * 2 + 1]}`];
-      execFileSync('convert', [file, ...mark(0, 'red'), ...mark(2, 'yellow'), ...mark(4, 'cyan'), ...mark(5, 'magenta'), ...mark(6, 'blue'), file.replace(/\.png$/, '-marked.png')]);
+      const mark = (i, rgb) => ({ x: px[i * 2], y: px[i * 2 + 1], r: 4, rgb });
+      writePng(file.replace(/\.png$/, '-marked.png'), ringsImage(img, [mark(0, [255, 0, 0]), mark(2, [255, 255, 0]), mark(4, [0, 255, 255]), mark(5, [255, 0, 255]), mark(6, [0, 0, 255])]));
       if (v.expect === true) {
         console.log(`${ok ? 'ok  ' : 'FAIL'} ${gpu} ${c[3]}: (a) ${r.a ? 'no gap' : 'a gap'} under the foot (${r.aNote}); (b) shaded side ${r.shade.toFixed(0)} against lit side ${r.lit.toFixed(0)}  ${crops}`);
         if (!ok) failed++;

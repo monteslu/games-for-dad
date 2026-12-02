@@ -533,7 +533,7 @@ static void plant_bed(const float *q, int n, float h, int seed) {
       }
       if (r < 0.14f) plant(P_MOUND, jx, jy, h, 9 + 4 * hrnd(gi, seed, 6), rot);
       if (no_flowers || d < 10 || r < 0.05f || r > 0.95f) continue;
-      plant(P_FLOWER0 + (palette + drift) % 4, jx + 2, jy - 1, h, 1.1f + 0.3f * hrnd(gi, seed, 8), rot);
+      plant(P_FLOWER0 + (palette + drift) % 4, jx + 2, jy - 1, h, 1.2f + 0.3f * hrnd(gi, seed, 8), rot);
     }
 }
 
@@ -580,7 +580,7 @@ static void plant_shut(void) {
       }
       if (r < 0.14f) plant(P_MOUND, jx, jy, -1.5f, fminf(room - 2, 9 + 5 * hrnd(gi, C.hole_n, 71)), rot);
       if (room > 14 && r > 0.05f && !getenv("MINIGOLF_NO_FLOWERS"))
-        plant(P_FLOWER0 + (C.hole_n + (r > 0.7f)) % 4, jx + 2, jy - 1, -1.5f, 1.1f + 0.3f * hrnd(gi, C.hole_n, 73), rot);
+        plant(P_FLOWER0 + (C.hole_n + (r > 0.7f)) % 4, jx + 2, jy - 1, -1.5f, 1.2f + 0.3f * hrnd(gi, C.hole_n, 73), rot);
     }
 }
 
