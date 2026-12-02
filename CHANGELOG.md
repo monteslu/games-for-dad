@@ -2,6 +2,11 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 0.3.3
+
+- Bowling: solid lacquered pins (no ghosted neck), crisp highlights without halos, pins that reflect the alley,
+  brushed aluminium gutters in jointed sections, and a self-playing game that bowls like a person.
+
 ## 0.3.2
 
 - Minigolf: flower beds in full bloom (tulips, marigolds, violas, daisies) that read from the putting camera, a hedge
