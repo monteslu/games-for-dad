@@ -16,12 +16,13 @@
 //   node tests/cue-grounding.mjs [--gpu gl|webgpu] [game ...]      (eightball, combo; default both)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { openCart, ROOT, gpusArg } from './lib/romdev.mjs';
 import { readPng } from './lib/read-png.mjs';
+import { writePng, cropImage } from './lib/write-png.mjs';
 
 // combo's launcher marble sits in a brass ring let into the cloth: the ring, not cloth, is by its foot, so it is left out
-const GAMES = { eightball: { lamps: ['LampL', 'LampC', 'LampR'] }, combo: { lamps: ['LampL', 'LampR'], skip: (b) => Math.abs(b.x - 0.527) < 0.01 && Math.abs(b.z) < 0.01 } };
+// field: the playing surface's half extents (metres), where the open cloth beside a ball is sampled
+const GAMES = { eightball: { lamps: ['LampL', 'LampC', 'LampR'], field: [760 / 598, 380 / 598] }, combo: { lamps: ['Lamp'], field: [540 * 0.6 / 520, 405 * 0.6 / 520], skip: (b) => Math.abs(b.x - 0.527) < 0.01 && Math.abs(b.z) < 0.01 } };
 const args = process.argv.slice(2).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--gpu');
 const games = args.length ? args : Object.keys(GAMES);
 const OUT = join(ROOT, 'out/grounding');
@@ -55,13 +56,29 @@ async function contact(h, game, gpu, tag) {
   const g = await h.command('ground');
   const skip = GAMES[game].skip || (() => false);
   const onCloth = g.items.filter((i) => i.r > 0 && !skip(i) && Math.abs(i.support - g.items.find((k) => k.r > 0).support) < 1e-4);
-  // balls with open cloth round them (another ball by the foot would be measured instead of the cloth)
-  const clear = (b) => onCloth.every((o) => o === b || Math.hypot(o.x - b.x, o.z - b.z) > b.r * 7);
-  const balls = [...onCloth.filter(clear), ...onCloth.filter((b) => !clear(b))].slice(0, 3);
+  // a clear view of a ball's foot: the low camera 9 radii away along a direction with no other ball by the foot (it
+  // would be measured instead of the cloth) or in the strip between the ball and the camera, and the open cloth
+  // sampled there (up to 5 radii out, 3 to the side) on the playing surface. Directions are tried from the table's
+  // middle round; a ball with none is left out (a crowded table: Combo's marbles are big).
+  const [hx, hz] = GAMES[game].field;
+  const view = (b) => {
+    const a0 = Math.atan2(-b.z, -b.x);
+    for (let k = 0; k < 16; k++) {
+      const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 8), dx = Math.cos(a), dz = Math.sin(a);
+      const onField = [[5, -3], [5, 3]].every(([f, l]) => Math.abs(b.x + (dx * f - dz * l) * b.r) < hx - b.r && Math.abs(b.z + (dz * f + dx * l) * b.r) < hz - b.r);
+      const open = onCloth.every((o) => {
+        if (o === b) return true;
+        const ox = o.x - b.x, oz = o.z - b.z, t = ox * dx + oz * dz, side = Math.abs(ox * dz - oz * dx);
+        return Math.hypot(ox, oz) > b.r * 3 && !(t > -b.r && t < b.r * 10 && side < b.r * 4.5);
+      });
+      if (onField && open) return [dx, dz];
+    }
+    return null;
+  };
+  const balls = onCloth.map((b) => ({ b, d: view(b) })).filter((v) => v.d).slice(0, 3);
   let worst = 0, n = 0;
-  for (const b of balls) {
-    // the camera low, looking across the cloth at the ball's foot from the table's middle side
-    const vx = -b.x, vz = -b.z, vl = Math.hypot(vx, vz) || 1, dx = vx / vl, dz = vz / vl;
+  for (const { b, d } of balls) {
+    const [dx, dz] = d;
     const eye = [b.x + dx * b.r * 9, b.support + b.r * 2.2, b.z + dz * b.r * 9];
     await h.command(`cam ${eye.join(' ')} ${b.x} ${b.support + b.r * 0.4} ${b.z}`);
     await h.step(3);
@@ -81,7 +98,7 @@ async function contact(h, game, gpu, tag) {
     const ratio = Number.isFinite(lopen) && lopen > 0 ? lfront / lopen : Infinity; /* no open cloth found: a failure, never a pass */
     // a native-scale crop of the base for the person reading the report
     const cx = Math.round(front.x) - 160, cy = Math.round(front.y) - 120;
-    execFileSync('convert', [file, '-crop', `320x200+${Math.max(0, cx)}+${Math.max(0, cy)}`, '+repage', file.replace('.png', '-base.png')]);
+    writePng(file.replace('.png', '-base.png'), cropImage(img, Math.max(0, cx), Math.max(0, cy), 320, 200));
     console.log(`     ${game} ${gpu} ${tag} ball at (${b.x.toFixed(3)}, ${b.z.toFixed(3)}): front ${lfront.toFixed(1)} open ${lopen.toFixed(1)} ratio ${ratio.toFixed(2)}  ${file.replace('.png', '-base.png')}`);
     worst = Math.max(worst, ratio), n++;
   }

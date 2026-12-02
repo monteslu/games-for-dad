@@ -31,3 +31,47 @@ standard+senv+ds+l1031+xplain
 standard+shadow+senv+ds+l1031+s003
 # closure (tools/programs.mjs): 1 state(s), the surveyed materials in the environments surveyed for their class
 standard+senv+ds+l1031
+# surveyed (tools/programs.mjs): 1 state(s) the runs drew
+basic+instbig
+# surveyed (tools/programs.mjs): 2 state(s) the runs drew
+physical+map+env+cc+l0031+xplain
+physical+map+shadow+env+cc+l0031
+# closure (tools/programs.mjs): 38 state(s), the surveyed materials in the environments surveyed for their class
+physical+cc+l0031+xplain
+physical+cc+l1031+xplain
+physical+map+cc+l0031+xplain
+physical+map+cc+l1031+xplain
+physical+map+env+cc+l1031+xplain
+physical+map+rep+cc+l0031+xplain
+physical+map+rep+cc+l1031+xplain
+physical+map+rep+ds+cc+l0031+xplain
+physical+map+rep+ds+cc+l1031+xplain
+physical+map+rep+nmap+shadow+sheen+l0031
+physical+map+rep+nmap+shadow+sheen+l1031+s003
+physical+map+rep+nmap+sheen+l0031+xplain
+physical+map+rep+nmap+sheen+l1031+xplain
+physical+map+rep+shadow+cc+l0031
+physical+map+rep+shadow+cc+l1031+s003
+physical+map+rep+shadow+ds+cc+l0031
+physical+map+rep+shadow+ds+cc+l1031+s003
+physical+map+shadow+cc+l0031
+physical+map+shadow+cc+l1031+s003
+physical+map+shadow+env+cc+l1031+s003
+physical+shadow+cc+l0031
+physical+shadow+cc+l1031+s003
+standard+ds+l0031+xplain
+standard+ds+l1031+xplain
+standard+l0031+xplain
+standard+l1031+xplain
+standard+map+l0031+xplain
+standard+map+l1031+xplain
+standard+map+rep+l0031+xplain
+standard+map+rep+l1031+xplain
+standard+map+rep+shadow+l0031
+standard+map+rep+shadow+l1031+s003
+standard+map+shadow+l0031
+standard+map+shadow+l1031+s003
+standard+shadow+ds+l0031
+standard+shadow+ds+l1031+s003
+standard+shadow+l0031
+standard+shadow+l1031+s003

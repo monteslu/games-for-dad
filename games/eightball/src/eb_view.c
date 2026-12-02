@@ -31,6 +31,7 @@ typedef struct ball_view {
   int pocket, slot;      /* the pocket it rests in, and its place there */
   bool hidden;
   int gi;                /* its entry in the grounding check */
+  t3_material *mat;
 } ball_view;
 
 static struct {
@@ -193,6 +194,7 @@ static void build_balls(cw_node root) {
     m->specular_intensity = 1.0f;
     t3_material_set_map(m, ck_tex(px, TW, TH, true, false, 1, 1));
     t3_release(m->map);
+    V.b[n].mat = m;
     V.b[n].node = ck_piece(root, "Ball", t3_sphere_geometry_new(M(EB_BALL_R), 48, 32), m, true, true);
     V.b[n].drop_t = -1, V.b[n].pocket = -1;
     V.b[n].gi = ck_ground_add(V.b[n].node, NULL, M(EB_BALL_R), cloth_y(), "Ball");
@@ -244,6 +246,8 @@ void eb_view_sync(const eb_game *g, float alpha, float dt, bool show_cue) {
       cw_xform3 x = eb_table_pose(t, i, alpha);
       cw_node3d_set_position(bv->node, x.p);
       cw_node3d_set_quaternion(bv->node, x.q);
+      /* the lamp's bar runs along the table over its middle: its nearest stretch is straight over the ball's x */
+      ck_env_aim(bv->mat, x.p, (t3_vec3){ fmaxf(-0.85f, fminf(0.85f, x.p.x)), cloth_y() + 0.93f, 0 });
       bv->rot = x.q;
       ck_ground_set(bv->gi, cloth_y(), true);
       cw_node_set(bv->node, "visible", cw_val_bool(true));

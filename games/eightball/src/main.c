@@ -491,9 +491,10 @@ static void render(void *u, double alpha) {
 /* ── start up ────────────────────────────────────────────────────────── */
 
 static void place_camera(void) {
-  /* high over the table, a little toward the player's side: the cloth reads flat and the balls have shape */
-  cw_node3d_set_position(G.camera, (t3_vec3){ 0, 3.75f, 0.52f });
-  cw_node3d_look_at(G.camera, (t3_vec3){ 0, 0, -0.06f }, (t3_vec3){ 0, 1, 0 });
+  /* over the player's side of the table, about 64 degrees down: the whole table and every pocket in view, the rails
+   * and legs standing in depth, and the far balls still big enough to aim at from the couch */
+  cw_node3d_set_position(G.camera, (t3_vec3){ 0, 3.3f, 1.6f });
+  cw_node3d_look_at(G.camera, (t3_vec3){ 0, 0, 0 }, (t3_vec3){ 0, 1, 0 });
   cw_node_set(G.camera, "fov", cw_val_float(36));
 }
 

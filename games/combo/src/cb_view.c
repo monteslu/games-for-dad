@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cartwheel/debug.h"
 #include "ck_art.h"
 #include "ck_view.h"
 
@@ -18,9 +19,21 @@
 #define RW_PX 70.0          /* the rail cap beyond the cushion */
 #define TABLE_H_M 0.80f
 
-/* NuSan's ramp from Combo Pool (PICO-8 1, 13, 6, 9, 10, 8, 14), as the original converted it */
-const float CB_TIER_RGB[8][3] = { { 0, 0, 0 },           { 0.11f, 0.17f, 0.33f }, { 0.51f, 0.46f, 0.61f }, { 0.76f, 0.76f, 0.78f },
-                                  { 1.00f, 0.64f, 0.00f }, { 1.00f, 0.93f, 0.15f }, { 1.00f, 0.00f, 0.30f }, { 1.00f, 0.47f, 0.66f } };
+/* The tiers' colours: NuSan's ramp from Combo Pool (PICO-8 1, 13, 6, 9, 10, 8, 14: navy, lavender, light grey, orange,
+ * yellow, red, pink) in the same hue order, pulled apart so neighbours differ at a glance from across a room. The
+ * original's lavender and light grey were close in hue AND lightness; here tier 2 is a saturated violet and tier 3 a
+ * bright pearl, the navy is a deeper royal blue and the pink a paler rose against the red. tests/combo-tiers.mjs measures
+ * every neighbouring pair as rendered (CIEDE2000 at least 20), with the original ramp as its control. */
+const float CB_TIER_RGB[8][3] = { { 0, 0, 0 },           { 0.10f, 0.20f, 0.62f }, { 0.62f, 0.26f, 0.92f }, { 0.97f, 0.96f, 0.93f },
+                                  { 0.95f, 0.36f, 0.00f }, { 1.00f, 0.88f, 0.05f }, { 0.78f, 0.00f, 0.10f }, { 1.00f, 0.62f, 0.82f } };
+/* the original's ramp as it converted it (the tier check's control: CB_OLD_RAMP=1 draws it) */
+static const float TIER_RGB_ORIGINAL[8][3] = { { 0, 0, 0 },           { 0.11f, 0.17f, 0.33f }, { 0.51f, 0.46f, 0.61f }, { 0.76f, 0.76f, 0.78f },
+                                               { 1.00f, 0.64f, 0.00f }, { 1.00f, 0.93f, 0.15f }, { 1.00f, 0.00f, 0.30f }, { 1.00f, 0.47f, 0.66f } };
+static const float *tier_rgb(int tier) {
+  tier = tier < 1 ? 1 : tier > 7 ? 7 : tier;
+  const char *old = cw_test_env("CB_OLD_RAMP");
+  return old && *old && *old != '0' ? TIER_RGB_ORIGINAL[tier] : CB_TIER_RGB[tier];
+}
 
 typedef struct marble_view {
   uint32_t id;           /* the ball shown in this slot (0 none) */
@@ -53,6 +66,8 @@ static struct {
 } V;
 
 static float ball_y(void) { return CLOTH_Y + M(CB_BALL_R); }
+/* the lamp's mouth over the table's middle (assets/scenes/main.cwscene's Lamp; src/main.c's room: lamp_y) */
+static const t3_vec3 LAMP = { 0, CLOTH_Y + 1.18f, 0 };
 static float lin(float c) { return ck_lin(c * 255); }
 
 static t3_material *cloth_mat(float rep) {
@@ -131,7 +146,7 @@ static void build_table(cw_node t) {
 }
 
 static void tint(t3_material *glass, t3_material *core, int tier) {
-  const float *c = CB_TIER_RGB[tier < 1 ? 1 : tier > 7 ? 7 : tier];
+  const float *c = tier_rgb(tier);
   t3_color lc = { lin(c[0]), lin(c[1]), lin(c[2]) };
   glass->color = lc;
   glass->attenuation_color = lc;
@@ -228,7 +243,7 @@ static void light_at(float x, float z, int tier, float power) {
   for (int i = 0; i < 4; i++)
     if (!V.gl[i].live) { best = &V.gl[i]; break; }
   best->live = true, best->t = 0, best->power = power;
-  const float *c = CB_TIER_RGB[tier];
+  const float *c = tier_rgb(tier);
   for (int k = 0; k < 3; k++) best->rgb[k] = 0.35f + 0.65f * c[k];
   cw_node3d_set_position(best->light, (t3_vec3){ x, ball_y() + 0.09f, z });
 }
@@ -304,6 +319,8 @@ void cb_view_sync(const cb_game *g, float alpha, float dt, bool show_cue) {
       if (k >= 1) m->pop = -1;
     }
     cw_node3d_set_position(m->node, (t3_vec3){ x, ball_y() * sc, z });
+    ck_env_aim(m->glass, (t3_vec3){ x, ball_y(), z }, LAMP);
+    ck_env_aim(m->core_m, (t3_vec3){ x, ball_y(), z }, LAMP);
     cw_node3d_set_quaternion(m->node, m->q);
     cw_node3d_set_scale(m->node, (t3_vec3){ sc, sc, sc });
     ck_ground_set(m->gi, CLOTH_Y, true);

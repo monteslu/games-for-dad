@@ -11,10 +11,12 @@ SHOT() { node "$ROOT/scripts/romdev-shot.mjs" "$@"; }
 mkdir -p "$OUT" "$ART" "$ROOT/docs/screenshots"
 if [ "${1:-}" = --frames ]; then # run inside the GPU lock by the call below
   SHOT "$CART" 420 "$OUT/play-0.png"
-  SHOT "$CART" 1500 "$OUT/play-1.png"
-  SHOT "$CART" 2700 "$OUT/play-2.png" --gl
+  # a staged mid-game table (CB_STAGE, src/main.c): the cue drawn back at a marble of the launcher's colour, then
+  # the same table struck, a merge blooming
+  SHOT "$CART" 60 "$OUT/play-1.png" CB_STAGE=play
+  SHOT "$CART" 52 "$OUT/play-2.png" --gl CB_STAGE=shot
   SHOT "$CART" 3900 "$OUT/play-3.png"
-  SHOT "$CART" 60 "$OUT/key-0.png" --size 3840x2160 CB_NO_HUD=1
+  SHOT "$CART" 60 "$OUT/key-0.png" --size 3840x2160 CB_NO_HUD=1 CB_STAGE=play
   exit 0
 fi
 if [ "${1:-}" != --compose-only ]; then
@@ -30,12 +32,12 @@ convert -size 2600x720 xc:none -font "$FONT" -pointsize 380 -gravity center \
   -trim +repage -bordercolor none -border 24 "$ART/logo.png"
 for i in 0 1 2 3; do convert "$OUT/play-$i.png" -resize 1920x1080! -quality 90 "$ART/shot-$((i + 1)).jpg"; done
 # the cover: the marbles on the cloth, the name across the top
-convert "$OUT/key-0.png" -crop 1440x2160+560+0 +repage -resize 1200x1800! -quality 92 "$ART/cover.jpg"
+convert "$OUT/key-0.png" -crop 1440x2160+420+0 +repage -resize 1200x1800! -quality 92 "$ART/cover.jpg"
 "$ROOT/scripts/cover-name.sh" "$ART/cover.jpg" "$ART/logo.png"
 convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -20x-5 -quality 90 "$ART/background.jpg"
 convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "rgba(0,0,0,0.6)" -draw "rectangle 0,380 1920,700" \
   \( "$ART/logo.png" -resize 1500x \) -gravity center -composite -quality 92 "$ART/title.jpg"
-# the icon: a marble on the cloth, close
-convert "$OUT/key-0.png" -crop 700x700+750+790 +repage -resize 512x512! "$ART/icon.png"
-convert "$OUT/play-1.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/combo.jpg"
+# the icon: marbles on the cloth, close
+convert "$OUT/key-0.png" -crop 900x900+500+300 +repage -resize 512x512! "$ART/icon.png"
+convert "$OUT/play-2.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/combo.jpg"
 ls -la "$ART"

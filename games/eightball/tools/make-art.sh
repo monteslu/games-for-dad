@@ -37,5 +37,5 @@ convert "$OUT/key-0.png" -resize 1920x1080! -brightness-contrast -30x-5 -fill "r
   \( "$ART/logo.png" -resize 1500x \) -gravity center -composite -quality 92 "$ART/title.jpg"
 # the icon: the apex of the rack, close
 convert "$OUT/key-0.png" -crop 760x760+880+760 +repage -resize 512x512! "$ART/icon.png"
-convert "$OUT/play-1.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/eightball.jpg"
+convert "$OUT/play-0.png" -resize 1600x900 -quality 88 "$ROOT/docs/screenshots/eightball.jpg"
 ls -la "$ART"

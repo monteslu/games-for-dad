@@ -27,3 +27,63 @@ physical+map+shadow+senv+cc+l1521+s002
 # closure (tools/programs.mjs): 2 state(s), the surveyed materials in the environments surveyed for their class
 physical+map+senv+cc+l1521
 physical+map+senv+cc+l1521+xplain
+# surveyed (tools/programs.mjs): 7 state(s) the runs drew
+standard+map+rep+shadow+senv+l1511+s001
+physical+shadow+senv+cc+l1511+s001
+physical+map+rep+shadow+senv+cc+l1511+s001
+physical+map+rep+nmap+shadow+senv+sheen+l1511+s001
+standard+shadow+senv+l1511+s001
+standard+map+shadow+senv+l1511+s001
+physical+shadow+senv+cc+transm+l1511+s001
+# closure (tools/programs.mjs): 9 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+rep+nmap+shadow+senv+sheen+l1521+s001
+physical+map+rep+shadow+senv+cc+l1521+s001
+physical+map+shadow+senv+cc+l1511+s001
+physical+map+shadow+senv+cc+l1521+s001
+physical+shadow+senv+cc+l1521+s001
+physical+shadow+senv+cc+transm+l1521+s001
+standard+map+rep+shadow+senv+l1521+s001
+standard+map+shadow+senv+l1521+s001
+standard+shadow+senv+l1521+s001
+# surveyed (tools/programs.mjs): 4 state(s) the runs drew
+physical+env+cc+l0511+xplain
+physical+env+cc+transm+l0511+xplain
+physical+env+cc+l0511
+physical+shadow+env+cc+transm+l0511+s001
+# closure (tools/programs.mjs): 36 state(s), the surveyed materials in the environments surveyed for their class
+physical+cc+l0511
+physical+cc+l0511+xplain
+physical+cc+l1521
+physical+cc+l1521+xplain
+physical+cc+transm+l0511+xplain
+physical+cc+transm+l1521+xplain
+physical+env+cc+l1521
+physical+env+cc+l1521+xplain
+physical+env+cc+transm+l1521+xplain
+physical+map+cc+l0511
+physical+map+cc+l0511+xplain
+physical+map+cc+l1521
+physical+map+cc+l1521+xplain
+physical+map+rep+cc+l0511
+physical+map+rep+cc+l0511+xplain
+physical+map+rep+cc+l1521
+physical+map+rep+cc+l1521+xplain
+physical+map+rep+nmap+sheen+l0511
+physical+map+rep+nmap+sheen+l0511+xplain
+physical+map+rep+nmap+sheen+l1521
+physical+map+rep+nmap+sheen+l1521+xplain
+physical+shadow+cc+transm+l0511+s001
+physical+shadow+cc+transm+l1521+s001
+physical+shadow+env+cc+transm+l1521+s001
+standard+l0511
+standard+l0511+xplain
+standard+l1521
+standard+l1521+xplain
+standard+map+l0511
+standard+map+l0511+xplain
+standard+map+l1521
+standard+map+l1521+xplain
+standard+map+rep+l0511
+standard+map+rep+l0511+xplain
+standard+map+rep+l1521
+standard+map+rep+l1521+xplain

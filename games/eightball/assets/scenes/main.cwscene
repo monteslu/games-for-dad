@@ -1,8 +1,9 @@
 [scene format=1]
 
-; eightball's hall: the camera, the three lamps over the table (each a pool of warm light with its own soft shadow)
-; and a dim fill. The table, the balls and the room are built in code (src/eb_view.c, games/common/cuekit/ck_view.c)
-; under Main; the room's light reaches the lacquer as the scene's environment (ck_env_init).
+; eightball's hall: the camera and the three lamps of one long fixture over the table (each a pool of warm light with
+; its own soft shadow). The table, the balls and the room are built in code (src/eb_view.c,
+; games/common/cuekit/ck_view.c) under Main; the fixture's long diffuser and the room reach the lacquer as the scene's
+; environment (ck_env_init), so a ball carries one highlight, the lamp's.
 [node name="Main" type="Node3D"]
 
 [node name="Camera" parent="." type="Camera3D"]
@@ -52,12 +53,6 @@ shadow = true
 shadow_size = 2048
 shadow_bias = -0.0002
 shadow_normal_bias = 0.0
-
-; the hall's own light: sconces and the bar, a soft warm fill with no shadow
-[node name="Fill" parent="." type="DirectionalLight3D"]
-rotation = vec3(-0.9, 0.5, 0)
-color = color(1, 0.8, 0.6, 1)
-energy = 0.12
 
 [node name="Env" parent="." type="WorldEnvironment"]
 background = color(0.012, 0.009, 0.007, 1)

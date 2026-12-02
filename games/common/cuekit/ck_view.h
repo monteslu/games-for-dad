@@ -61,6 +61,10 @@ void ck_room_build(cw_node root, const ck_room_desc *d);
 void ck_env_init(cw_tree *tree, const ck_room_desc *d);
 /* true once the environment is in place */
 bool ck_env_ready(void);
+/* turn a material's view of the environment so the lamp's reflection sits where the lamp really is from `at` (the
+ * environment is prefiltered once, from over the cloth's middle, with the lamp straight up): the soft reflection of
+ * the shade and the lamp's own sharp highlight then fall in one place on a ball anywhere on the table */
+void ck_env_aim(t3_material *m, t3_vec3 at, t3_vec3 lamp);
 
 /* ── the cue ── */
 typedef struct ck_cue {

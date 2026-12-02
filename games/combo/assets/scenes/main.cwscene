@@ -1,8 +1,9 @@
 [scene format=1]
 
-; combo's hall: the camera, two lamps over the table (each a pool of warm light with its own soft shadow) and a dim
-; fill. The table, the marbles, the merge lights and the room are built in code (src/cb_view.c,
-; games/common/cuekit/ck_view.c) under Main.
+; combo's hall: the camera and one round lamp over the small table: one pool of warm light, so each marble casts one
+; shadow and carries one highlight. The table, the marbles, the merge lights and the room are built in code
+; (src/cb_view.c, games/common/cuekit/ck_view.c) under Main; the lamp's shade and the room reach the glass as the
+; scene's environment (ck_env_init).
 [node name="Main" type="Node3D"]
 
 [node name="Camera" parent="." type="Camera3D"]
@@ -11,38 +12,19 @@ fov = 30
 near = 0.1
 far = 20
 
-[node name="LampL" parent="." type="SpotLight3D"]
-position = vec3(-0.32, 1.0, 0)
+[node name="Lamp" parent="." type="SpotLight3D"]
+position = vec3(0, 1.2, 0)
 rotation = vec3(-1.5707963, 0, 0)
 color = color(1, 0.86, 0.66, 1)
-energy = 4.5
-range = 4
+energy = 10
+range = 5
 decay = 2
-angle = 0.8
-penumbra = 0.7
+angle = 0.85
+penumbra = 0.6
 shadow = true
 shadow_size = 2048
 shadow_bias = -0.0002
 shadow_normal_bias = 0.0
-
-[node name="LampR" parent="." type="SpotLight3D"]
-position = vec3(0.32, 1.0, 0)
-rotation = vec3(-1.5707963, 0, 0)
-color = color(1, 0.86, 0.66, 1)
-energy = 4.5
-range = 4
-decay = 2
-angle = 0.8
-penumbra = 0.7
-shadow = true
-shadow_size = 2048
-shadow_bias = -0.0002
-shadow_normal_bias = 0.0
-
-[node name="Fill" parent="." type="DirectionalLight3D"]
-rotation = vec3(-0.9, 0.5, 0)
-color = color(1, 0.8, 0.6, 1)
-energy = 0.12
 
 [node name="Env" parent="." type="WorldEnvironment"]
 background = color(0.012, 0.009, 0.007, 1)

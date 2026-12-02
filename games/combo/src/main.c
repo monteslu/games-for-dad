@@ -6,7 +6,10 @@
  *         mouse: drag back from the marble on the launcher and let go. Nothing is timed.
  *   over  the strike button, or a tap, starts a new table
  *   combo_auto plays itself through the same controls (the pad and touch in turn).
- * Test switches (cw_test_env): CB_SEED, CB_NO_HUD. */
+ * Test switches (cw_test_env): CB_SEED, CB_NO_HUD; CB_OLD_RAMP (the original's tier colours, the tier check's control);
+ * CB_STAGE, a staged table for the launcher art and the checks, the bot standing aside: "tiers" one marble of every
+ * tier in a row, "play" a mid-game table with the cue drawn back at a marble of the launcher's colour, "shot" that
+ * table struck, "over" a table one shot from full, struck. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -92,6 +95,43 @@ static void pause_item(int index, void *u) {
 }
 static void draw_background(cw_shell_screen screen, cw_vec2 canvas, void *u) { (void)screen, (void)canvas, (void)u; }
 
+/* ── staged tables (CB_STAGE) ───────────────────────────────────────── */
+
+static struct { int kind, t; } STAGE; /* 1 tiers, 2 play, 3 shot */
+
+static void stage_table(const char *kind) {
+  cb_game *g = &G.g;
+  STAGE.kind = !strcmp(kind, "tiers") ? 1 : !strcmp(kind, "play") ? 2 : !strcmp(kind, "shot") ? 3 : !strcmp(kind, "over") ? 4 : -1;
+  STAGE.t = 0;
+  if (STAGE.kind < 0) {
+    fprintf(stderr, "combo: CB_STAGE=%s: no such staged table (tiers, play, shot, over)\n", kind);
+    return;
+  }
+  cb_game_clear(g);
+  if (STAGE.kind == 1) {
+    for (int k = 1; k <= 7; k++) cb_game_add(g, k, -420 + 125 * (k - 1), 0, false);
+    return;
+  }
+  if (STAGE.kind == 4) {
+    /* a table one shot from full: two rows of colours that cannot merge, the launcher's shot running between them */
+    for (int k = 0; k < 8; k++) cb_game_add(g, (k + k / 4) % 2 ? 3 : 1, -400 + 200 * (k % 4), k < 4 ? -200 : 200, false);
+    cb_game_add(g, 2, CB_W - CB_BALL_R * 1.6, 0, true);
+    g->pad_used = true;
+    g->shot.angle = M_PI;
+    g->shot.pull = 0.5 * G.pull_max;
+    return;
+  }
+  /* field px: x -540..540 (the launcher on the right), z -405..405 down the screen; no two of a colour touch */
+  static const struct { int tier; double x, z; } P[] = { { 1, -400, -270 }, { 3, -250, -300 }, { 4, -430, 60 },
+                                                         { 5, -150, -100 }, { 6, 80, -290 },   { 2, 70, 100 } };
+  for (int i = 0; i < (int)(sizeof P / sizeof P[0]); i++) cb_game_add(g, P[i].tier, P[i].x, P[i].z, false);
+  int cue = cb_game_add(g, 2, CB_W - CB_BALL_R * 1.6, 0, true);
+  g->pad_used = true;
+  g->shot.angle = atan2(100 - g->b[cue].z, 70 - g->b[cue].x);
+  g->shot.pull = 0.62 * G.pull_max;
+  g->score = 1840, g->life = g->life_shown = 64;
+}
+
 /* ── the bot (combo_auto) ────────────────────────────────────────────── */
 
 static struct {
@@ -136,6 +176,7 @@ static void canvas_to_window(float cx, float cy, float *wx, float *wy) {
 static void bot_filter(cw_raw_input *in, uint64_t frame, void *u) {
   (void)frame, (void)u;
   in->touches[1].active = in->touches[1].tapped = false;
+  if (STAGE.kind) return;
   if (!G.in_match || cw_shell_screen_now() != CW_SHELL_PLAY) return;
   if (cw_debug_paused() && !cw_debug_steps_left()) return;
   const cb_game *g = &G.g;
@@ -220,6 +261,11 @@ static void read_input(cb_input *in) {
   in->shot.held_left = down[0], in->shot.held_right = down[1], in->shot.held_up = down[2], in->shot.held_down = down[3];
   in->shot.edge_left = edge[0], in->shot.edge_right = edge[1], in->shot.edge_up = edge[2], in->shot.edge_down = edge[3];
   in->shot.confirm = edge[4];
+  if (STAGE.kind) {
+    memset(in, 0, sizeof *in);
+    in->shot.confirm = (STAGE.kind == 3 || STAGE.kind == 4) && ++STAGE.t == 30;
+    return;
+  }
   const cw_raw_input *raw = cw_input_raw();
   if (!raw) return;
   int w, h;
@@ -310,6 +356,10 @@ static void fixed_update(void *u, double dt) {
   cb_input in;
   read_input(&in);
   G.pull_max = cb_view_pull_max(CW_, CH_);
+  if (!STAGE.kind) {
+    const char *st = cw_test_env("CB_STAGE");
+    if (st && *st) stage_table(st), read_input(&in);
+  }
   cb_game_tick(&G.g, &in, G.pull_max);
   events(&G.g);
   if (G.g.score > save()->best) save()->best = G.g.score;
@@ -479,8 +529,8 @@ static bool warmup(void *u) {
   cw_node3d_set_position(G.camera, (t3_vec3){ 0.267f, 2.30f, 0.18f });
   cw_node3d_look_at(G.camera, (t3_vec3){ 0.267f, 0, 0.0f }, (t3_vec3){ 0, 1, 0 });
   cw_node_set(G.camera, "fov", cw_val_float(30));
-  ck_room_desc rd = { .cloth_y = 0, .floor_y = -0.80f, .table_hx = 0.78f, .table_hz = 0.62f, .lamp_y = 1.8f, .lamp_x = { -0.35f, 0.35f },
-                      .lamps = 2, .cloth_rgb = { 0.018f, 0.135f, 0.058f }, .rug_field = { 0.06f, 0.05f, 0.12f },
+  ck_room_desc rd = { .cloth_y = 0, .floor_y = -0.80f, .table_hx = 0.78f, .table_hz = 0.62f, .lamp_y = 2.1f, .lamp_x = { 0 },
+                      .lamps = 1, .cloth_rgb = { 0.018f, 0.135f, 0.058f }, .rug_field = { 0.06f, 0.05f, 0.12f },
                       .rug_border = { 0.04f, 0.03f, 0.02f }, .wall_rgb = { 0.08f, 0.04f, 0.035f }, .room_hx = 3.4f, .room_hz = 2.8f };
   ck_room_build(main, &rd);
   ck_env_init(cw_scene_app_tree(), &rd);

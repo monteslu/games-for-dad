@@ -110,6 +110,9 @@ copy, is `games/kitdemo` in the cartwheel-boardgames repository. Change the kit 
 | `node tests/gate.mjs --gates-file <game>-gates.json [gate ...]` | a game's gates (the engine's gate runner) |
 | `node tests/tricks-play.mjs [spades\|pinochle] [--gpu gl\|webgpu]` | the trick games played whole hands through romdev (pad, tap, click; legality, grounding, HUD contrast, program states), with three controls |
 | `node tests/tricks-ground.mjs [--gpu gl\|webgpu]` | the card room's props on their supports and low-angle shadow-contact crops at prop bases (out/tricks-ground/), with two controls |
+| `node tests/cue-grounding.mjs [--gpu gl\|webgpu] [eightball\|combo]` | the cue games' props on their supports and low-angle shadow-contact crops at ball feet (out/grounding/), with two controls |
+| `node tests/cue-states.mjs [--gpu gl\|webgpu] [combo\|eightball]` | the cue games' release carts through every screen (title, aim, merge or ball in hand, game over) with no draw state lacking a program; control: `BG_CART_DIR` at carts built before their table caught up |
+| `node tests/combo-tiers.mjs [--gpu gl\|webgpu]` | Combo's neighbouring tier colours as rendered differ by CIEDE2000 20 or more (out/combo-tiers/); control: the original ramp (`CB_OLD_RAMP=1`) |
 
 Anything that uses the GPU goes through the engine's GPU lock, headless:
 `node deps/cartwheel-engine/tools/with-gpu-suite.mjs <name> <command>`. Split long suites into short lock holds.

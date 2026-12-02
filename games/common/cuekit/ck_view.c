@@ -293,6 +293,37 @@ static void emissive_box(t3_scene *s, float w, float h, float d, t3_vec3 at, flo
   t3_release(mesh), t3_release(geo), t3_release(m);
 }
 
+/* a flat elliptical glow facing down (half axes rx along x, rz along z) whose brightness falls from the middle to the rim
+ * in `layers` nested rings, each a little lower than the one round it so the brighter middle is the one seen from below */
+static void emissive_soft(t3_scene *s, float rx, float rz, t3_vec3 at, float r, float g, float b, int layers) {
+  for (int k = 0; k < layers; k++) {
+    float f = 1.0f - (float)k / (float)layers;              /* this ring's size, 1 the rim */
+    float e = layers == 1 ? 1.0f : 0.18f + 0.82f * (1.0f - f * f * f);
+    t3_material *m = t3_mesh_basic_material_new(0xffffff);
+    m->color = (t3_color){ r * e, g * e, b * e };
+    m->tone_mapped = false;
+    float sx = rx * f, sz = rz * f, rr = fminf(sx, sz);
+    /* a stadium: the round ends' radius is the short half axis, a straight run between them */
+    float run = fmaxf(0.0f, sx - rr);
+    t3_geometry *geo = t3_cylinder_geometry_new(rr, rr, 0.004f, 48, 1, false);
+    for (int end = -1; end <= 1; end += 2) {
+      if (run <= 0 && end > 0) break;
+      t3_mesh *mesh = t3_mesh_new(geo, m);
+      mesh->base.position = (t3_vec3){ at.x + (float)end * run, at.y - 0.002f * (float)k, at.z };
+      t3_object_add(&s->base, mesh);
+      t3_release(mesh);
+    }
+    if (run > 0) {
+      t3_geometry *bar = t3_box_geometry_new(run * 2, 0.004f, rr * 2, 1, 1, 1);
+      t3_mesh *mesh = t3_mesh_new(bar, m);
+      mesh->base.position = (t3_vec3){ at.x, at.y - 0.002f * (float)k, at.z };
+      t3_object_add(&s->base, mesh);
+      t3_release(mesh), t3_release(bar);
+    }
+    t3_release(geo), t3_release(m);
+  }
+}
+
 static void env_build(void) {
   const ck_room_desc *d = &ENV.d;
   t3_scene *s = t3_scene_new();
@@ -301,10 +332,18 @@ static void env_build(void) {
   emissive_box(s, d->room_hx * 2, H, d->room_hz * 2, (t3_vec3){ 0, fy + H / 2, 0 }, 0.010f, 0.0065f, 0.004f, true);
   emissive_box(s, d->room_hx * 2 - 0.02f, 0.01f, d->room_hz * 2 - 0.02f, (t3_vec3){ 0, fy + 0.01f, 0 }, 0.006f, 0.0035f, 0.002f, false);
   emissive_box(s, d->room_hx * 2 - 0.02f, 0.01f, d->room_hz * 2 - 0.02f, (t3_vec3){ 0, fy + H - 0.01f, 0 }, 0.008f, 0.006f, 0.005f, false);
-  /* the lamp shades over the table: their mouths blaze warm, their backs a dim green glass */
-  for (int i = 0; i < d->lamps; i++) {
-    emissive_box(s, 0.34f, 0.02f, 0.34f, (t3_vec3){ d->lamp_x[i], fy + d->lamp_y - 0.12f, 0 }, 5.0f, 4.1f, 2.9f, false);
-    emissive_box(s, 0.38f, 0.14f, 0.38f, (t3_vec3){ d->lamp_x[i], fy + d->lamp_y - 0.04f, 0 }, 0.05f, 0.12f, 0.06f, false);
+  /* the lamp over the table, as the lacquer sees it: ONE soft diffuser, round over a single shade and a long rounded bar
+   * over a row of them (a square or a row of separate mouths reads on every ball as a pair of eyes). Its glow falls off
+   * from the middle to the rim, so the highlight on a ball is soft-edged; the shade's dim green glass rings it. */
+  {
+    float lo = d->lamp_x[0], hi = d->lamp_x[0];
+    for (int i = 1; i < d->lamps; i++) lo = fminf(lo, d->lamp_x[i]), hi = fmaxf(hi, d->lamp_x[i]);
+    /* one shade: a wide round mouth; a row: a slim bar, so the fixture sends the cloth about the light its separate
+     * mouths did (the environment's light is unshadowed: more of it would wash the balls' contact shadows out) */
+    const float shade = d->lamps > 1 ? 0.12f : 0.24f, glow = d->lamps > 1 ? 5.0f / 9.0f : 1.0f;
+    float rx = (hi - lo) / 2 + shade, rz = shade, cx = (lo + hi) / 2, y = fy + d->lamp_y - 0.12f;
+    emissive_soft(s, rx + 0.03f, rz + 0.03f, (t3_vec3){ cx, y + 0.04f, 0 }, 0.05f, 0.12f, 0.06f, 1);
+    emissive_soft(s, rx, rz, (t3_vec3){ cx, y, 0 }, 9.0f * glow, 7.4f * glow, 5.2f * glow, 7);
   }
   /* the cloth under the lamps, bright in their pool; the rails' dark wood round it */
   emissive_box(s, d->table_hx * 2, 0.01f, d->table_hz * 2, (t3_vec3){ 0, d->cloth_y - 0.03f, 0 }, 0.05f, 0.03f, 0.02f, false);
@@ -350,6 +389,18 @@ void ck_env_init(cw_tree *tree, const ck_room_desc *d) {
 }
 
 bool ck_env_ready(void) { return ENV.ready; }
+
+void ck_env_aim(t3_material *m, t3_vec3 at, t3_vec3 lamp) {
+  float dx = lamp.x - at.x, dy = lamp.y - at.y, dz = lamp.z - at.z, l = sqrtf(dx * dx + dy * dy + dz * dz);
+  if (l < 1e-5f) return;
+  dx /= l, dy /= l, dz /= l;
+  /* the rotation applies to a material's own environment map only (with the scene's, the scene's rotation is used):
+   * the prefiltered hall becomes the material's own once it exists */
+  if (!ENV.env) return;
+  if (m->env_map != ENV.env->texture) t3_material_set_texture(m, T3_ENV_MAP, ENV.env->texture);
+  /* XYZ order: Rz then Rx takes +y to (-sin z, cos z cos x, cos z sin x) */
+  m->env_map_rotation = (t3_euler){ atan2f(dz, dy), 0, -asinf(dx), T3_XYZ };
+}
 
 /* ── the cue ─────────────────────────────────────────────────────────── */
 
