@@ -495,7 +495,8 @@ static void build_table(cw_node w, const tt_room_desc *d)
     cw_node lg = gpiece(t, "TableLeg", lgeo, m, true, true, G_BOTTOM, 0, 0);
     cw_node3d_set_position(lg, (t3_vec3){i & 1 ? lx : -lx, ly, i & 2 ? lx : -lx});
   }
-  t3_release(wm);
+  /* (wm is the frame's: tt_piece gave its reference to the frame's mesh. A release here freed it under that mesh, and
+   * about one native WebGPU run in twenty then died in a double free) */
   surface_release(&wal);
 }
 

@@ -646,7 +646,7 @@ static void init(void *user)
   G.flow.speed = 1.0f;
   cw_shell_desc d = {.title = "SPADES", .subtitle = "you and your partner against West and East", .start = start, .quit = shell_quit,
                      .font = tt_font(), .accent = TT_GOLD};
-  static const char *const NAMES[1] = {"You"};
+  static const char *const NAMES[4] = {"You"}; /* (the kit reads four names: the rest NULL, its defaults) */
   bk_lobby_desc(&d, 1, NAMES, NULL);
   bk_title_desc(&d, &TITLE);
   cw_shell_init(&d);
