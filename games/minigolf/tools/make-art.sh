@@ -17,7 +17,7 @@ if [ "${1:-}" != --compose-only ]; then
   $SHOT "$CART" 150 "$OUT/play-3.png" MINIGOLF_HOLE=20      # sand and the push zones
   # the cover: low and close at hole 14's cup, the ball at rest beside it (MINIGOLF_BALL), the flag, the lily pond and
   # the planter of flowers behind, the hedge on the horizon
-  $SHOT "$CART" 60 "$OUT/key-0.png" --size 3840x2160 MINIGOLF_HOLE=14 MINIGOLF_NO_HUD=1 MINIGOLF_BALL=1355,610 MINIGOLF_LOWCAM=1660,1000,260,1300,470,90
+  $SHOT "$CART" 60 "$OUT/key-0.png" --size 3840x2160 MINIGOLF_HOLE=14 MINIGOLF_NO_HUD=1 MINIGOLF_BALL=1355,610 MINIGOLF_LOWCAM=1660,1000,260,1300,470,150
   # the icon: hole 1's cup and flag from low across the carpet
   $SHOT "$CART" 40 "$OUT/icon-0.png" --size 2160x2160 MINIGOLF_NO_HUD=1 MINIGOLF_LOWCAM=1250,860,150,1548,690,85
 fi

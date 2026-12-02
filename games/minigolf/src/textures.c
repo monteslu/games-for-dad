@@ -548,7 +548,7 @@ t3_texture *mg_sky_texture(int w, int h, float el_min) {
       /* the tree line: rounded crowns a degree or two up (trees some hundreds of metres off), soft edged, green
        * paling into the haze */
       float u = ((float)x + 0.5f) / (float)w;
-      float top = (0.7f + 1.0f * fbm(u, 0.5f, 16, 3, 301) + 0.9f * fbm(u, 0.25f, 64, 2, 303)) * D;
+      float top = (0.7f + 0.9f * fbm(u, 0.5f, 16, 3, 301) + 0.6f * fbm(u, 0.25f, 128, 2, 303) + 0.35f * fbm(u, 0.75f, 512, 1, 307)) * D;
       if (el < top + 0.12f * D) {
         float k = sstep(top - 1.0f * D, top, el); /* lighter toward the crowns' lit tops */
         float n = fbm(u * 3, el / D * 0.05f, 48, 3, 305);
@@ -559,10 +559,10 @@ t3_texture *mg_sky_texture(int w, int h, float el_min) {
       if (a <= 0 && el > 1.5f * D) {
         float dx = -cosf(az) * cosf(el), dy = sinf(el), dz = sinf(az) * cosf(el);
         /* the cloud plane, seen from below: its coordinates wrap at 1 for the periodic noise */
-        float pu = dx / dy * 0.11f + 0.37f, pv = dz / dy * 0.11f + 0.61f;
+        float pu = dx / dy * 0.07f + 0.37f, pv = dz / dy * 0.07f + 0.61f;
         pu -= floorf(pu), pv -= floorf(pv);
-        float dn = fbm(pu, pv, 6, 5, 311);
-        float cov = sstep(0.50f, 0.66f, dn);
+        float dn = fbm(pu, pv, 4, 5, 311);
+        float cov = sstep(0.47f, 0.62f, dn);
         if (cov > 0) {
           /* the cloud's own depth: thick in its middle, lit on top, shaded below */
           float thick = sstep(0.55f, 0.78f, dn);
@@ -572,7 +572,7 @@ t3_texture *mg_sky_texture(int w, int h, float el_min) {
           float base = thick * 0.35f;
           cr = cr * (1 - base) + 0.62f * base, cg = cg * (1 - base) + 0.66f * base, cb = cb * (1 - base) + 0.76f * base;
           /* thinner and hazier toward the horizon */
-          a = cov * sstep(1.5f * D, 14 * D, el) * 0.95f;
+          a = cov * sstep(1.5f * D, 8 * D, el) * 0.95f;
         }
       }
       /* the colour is radiance / 1.6 (sky.c's scale): stored in sRGB so the 8 bits fall where the eye looks */

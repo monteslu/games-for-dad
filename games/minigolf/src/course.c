@@ -517,7 +517,7 @@ static void plant_bed(const float *q, int n, float h, int seed) {
    * flowers. */
   static int no_flowers = -1;
   if (no_flowers < 0) no_flowers = getenv("MINIGOLF_NO_FLOWERS") != NULL;
-  float step = 20;
+  float step = 25;
   int gi = 0;
   for (float y = y0 + step * 0.5f; y < y1; y += step)
     for (float x = x0 + step * 0.5f; x < x1; x += step, gi++) {
@@ -533,7 +533,7 @@ static void plant_bed(const float *q, int n, float h, int seed) {
       }
       if (r < 0.14f) plant(P_MOUND, jx, jy, h, 9 + 4 * hrnd(gi, seed, 6), rot);
       if (no_flowers || d < 10 || r < 0.05f || r > 0.95f) continue;
-      plant(P_FLOWER0 + (palette + drift) % 4, jx + 2, jy - 1, h, 1.2f + 0.3f * hrnd(gi, seed, 8), rot);
+      plant(P_FLOWER0 + (palette + drift) % 4, jx + 2, jy - 1, h, 1.45f + 0.3f * hrnd(gi, seed, 8), rot);
     }
 }
 
@@ -562,7 +562,7 @@ static t3_mesh *fmesh(mg_mb *m, t3_material *mat, t3_object *parent, bool cast, 
 /* plant the shut-off corners: on nodes off the course, clear of the walls and the plinth's edge */
 static void plant_shut(void) {
   int W = C.nx + 1, gi = 0;
-  const float step = 22;
+  const float step = 26;
   for (float y = C.f.y0 + step * 0.5f; y < C.f.y0 + C.f.h; y += step)
     for (float x = C.f.x0 + step * 0.5f; x < C.f.x0 + C.f.w; x += step, gi++) {
       float jx = x + (hrnd(gi, C.hole_n, 61) - 0.5f) * step * 0.7f, jy = y + (hrnd(gi, C.hole_n, 63) - 0.5f) * step * 0.7f;
@@ -580,7 +580,7 @@ static void plant_shut(void) {
       }
       if (r < 0.14f) plant(P_MOUND, jx, jy, -1.5f, fminf(room - 2, 9 + 5 * hrnd(gi, C.hole_n, 71)), rot);
       if (room > 14 && r > 0.05f && !getenv("MINIGOLF_NO_FLOWERS"))
-        plant(P_FLOWER0 + (C.hole_n + (r > 0.7f)) % 4, jx + 2, jy - 1, -1.5f, 1.2f + 0.3f * hrnd(gi, C.hole_n, 73), rot);
+        plant(P_FLOWER0 + (C.hole_n + (r > 0.7f)) % 4, jx + 2, jy - 1, -1.5f, 1.4f + 0.3f * hrnd(gi, C.hole_n, 73), rot);
     }
 }
 
@@ -971,8 +971,18 @@ static void build_garden(void) {
     float a[3] = { q[0], q[1], LAWN_Y + 4 }, b[3] = { q[2], q[3], LAWN_Y + 4 }, c[3] = { q[4], q[5], LAWN_Y + 4 }, d[3] = { q[6], q[7], LAWN_Y + 4 };
     float uv[8] = { q[0] / 80, q[1] / 80, q[2] / 80, q[3] / 80, q[4] / 80, q[5] / 80, q[6] / 80, q[7] / 80 };
     quad(&soil, a, b, c, d, 0, 1, 0, uv);
-    float bed[8] = { q[0], q[1] + 146, q[2], q[3] + 146, q[4], q[5], q[6], q[7] };
+    /* planted as far as any camera looks along it (the gameplay view, the low art views); bare soil beyond */
+    float px0b = fmaxf(q[0], fx0 - 700), px1b = fminf(q[2], fx1 + 700);
+    float bed[8] = { px0b, q[1] + 146, px1b, q[3] + 146, px1b, q[5], px0b, q[7] };
     plant_bed(bed, 4, LAWN_Y + 4, C.hole_n * 7 + 3);
+    /* the ends past that: groundcover alone */
+    for (int side = 0; side < 2; side++) {
+      float sx0 = side ? px1b : q[0], sx1 = side ? q[2] : px0b;
+      int k = 0;
+      for (float y = q[1] + 146 + 14; y < q[5] - 12; y += 28)
+        for (float x = sx0 + 14; x < sx1 - 12; x += 28, k++)
+          plant(P_MOUND, x + (hrnd(k, side, 81) - 0.5f) * 14, y + (hrnd(k, side, 83) - 0.5f) * 14, LAWN_Y + 4, 11 + 4 * hrnd(k, side, 85), hrnd(k, side, 87) * 6.28f);
+    }
     /* the hedge: clipped box 150 px (28 cm) tall and 130 deep along the back of the border, its top rounded */
     const float HL = bx1 - bx0 - 60, HD = 130, HH = 150, HR = 36;
     if (C.g_hedge) t3_release(C.g_hedge), t3_release(C.g_hedge_core);
