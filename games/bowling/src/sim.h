@@ -15,6 +15,11 @@
  * deadwood back into the pit, the table sets the pins down again (or a fresh rack), the sweep rises */
 #define BW_CYCLE_S 2.4f
 
+/* bw_sim.hook_control: the hook checks' controls. PUSH_ONLY (BOWLING_HOOK=force020) is the hook the port first shipped
+ * with, a sideways push alone at 0.20 of the weight; ORIGINAL_LOW (BOWLING_HOOK_ORIGINAL_LOW=1) is the original's hook
+ * at every power, whose slower curves run into the far gutter. */
+enum { BW_HOOK_PLAY = 0, BW_HOOK_PUSH_ONLY = 1, BW_HOOK_ORIGINAL_LOW = 2 };
+
 typedef struct bw_pin {
   cw_body3d body;
   float x, z;            /* its spot, px */
@@ -31,7 +36,8 @@ typedef struct bw_sim {
   bw_pin pins[10];
   /* the shot in flight */
   float throw_spin;
-  int hook_control;      /* 1: the hook check's control (bw_hook_force_only), never in play */
+  int hook_control;      /* the hook checks' controls, never in play: BW_HOOK_PUSH_ONLY, BW_HOOK_ORIGINAL_LOW */
+  bool hook_rolling;     /* the ball could not afford the skid any more and rolls (bowl.h) */
   bool rolling;
   float settle_t;
   bool hit_rack, in_gutter;

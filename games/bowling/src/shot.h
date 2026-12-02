@@ -55,9 +55,14 @@ bool bw_shot_launch(const bw_shot *s, float *vx, float *vz);
  * line, 1 at the head pin), throw_spin the curve it was thrown with (-1..1). Returns false outside the bite. Inside it,
  * *spin is the side roll to hold the ball at (rad/s about +z, the line of the lane: the original sets the ball's whole
  * angular velocity to it every step, which also takes away its forward roll, so the ball skids) and *acc the sideways
- * push in px/s^2 along +x. The roll's grip and the push pull against each other; what wins depends on the speed, and
- * that is the original's hook as it was played, so the port keeps it exactly (tests/bowling-hook.mjs). */
+ * push in px/s^2 along +x. The roll's grip and the push pull against each other; what wins depends on the speed. At
+ * full power the push wins and the port keeps that hook exactly (tests/bowling-hook.mjs); a slower ball that cannot
+ * afford the skid rolls instead (bw_hook_afford, bowl.h), so the curve always follows the meter. */
 bool bw_hook(float throw_spin, float f, float *spin, float *acc);
+/* how much of the skid to the head pin a ball at z (px), moving at vz (px/s) down the lane, can afford: the share of
+ * the distance left that it could skid against the lane's friction (>= 1: all of it). bowl.h says what the hook does
+ * with it. */
+float bw_hook_afford(float vz, float z);
 /* the control the hook check must fail: the hook as a sideways push alone, at 0.20 of the weight, no roll */
 float bw_hook_force_only(float throw_spin, float f);
 

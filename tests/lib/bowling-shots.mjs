@@ -70,3 +70,27 @@ export function stations(path) {
   }
   return { at: out, gutterZ, gutterSide };
 }
+
+// THE CURVE FOLLOWS THE METER: how far the ball went sideways, off the line it was aimed along, from the release to the
+// pins (where it first reaches z HEAD_Z, a pin spacing short of the head pin) or to where it left the boards. `spin` is
+// the curve it was thrown with: a right curve (+) bends toward -x, the near gutter as the camera sees it, so the meter's
+// sign is -sign(spin). Returns {dx, ends: 'pins' | 'gutter' | 'stopped', z, side (the gutter's, 0 if none), meter}.
+export const HEAD_Z = 3740 - 96;
+export function hookTravel(path, aim) {
+  if (!path.length) throw new Error('an empty path');
+  const a = path[0];
+  let end = path[path.length - 1], ends = 'stopped', side = 0;
+  for (const p of path) {
+    if (Math.abs(p.x) > LANE_HALF + 12 && p.y < 52) { end = p, ends = 'gutter', side = Math.sign(p.x); break; }
+    if (p.z >= HEAD_Z) { end = p, ends = 'pins'; break; }
+  }
+  return { dx: +(end.x - a.x - Math.tan(aim) * (end.z - a.z)).toFixed(2), ends, z: Math.round(end.z), side };
+}
+
+// the direction rule on one shot's travel: the meter's sign, and never the far gutter (the one opposite the meter)
+export function meterRule(t, spin) {
+  const want = -Math.sign(spin), bad = [];
+  if (Math.sign(t.dx) !== want) bad.push(`went ${t.dx} px sideways, against the meter (${want < 0 ? '-x' : '+x'})`);
+  if (t.ends === 'gutter' && t.side === -want) bad.push(`ran into the far gutter at z ${t.z}`);
+  return bad;
+}

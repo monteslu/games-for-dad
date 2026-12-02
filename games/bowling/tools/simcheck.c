@@ -3,10 +3,14 @@
  *   {"kind":"aim", ...}    a full-power straight ball aimed to arrive `target` px off the centre of the head pin:
  *                          how many pins fell (pin action: the ball itself can touch three or four)
  *   {"kind":"hook", ...}   a full-power ball aimed straight with a full curve each way: where it crossed the head
- *                          pin's line, the furthest it went, whether it stayed on the boards
+ *                          pin's line, the furthest it went, whether it stayed on the boards (slower curves are thrown
+ *                          one at a time with the path mode below)
  *   {"kind":"cycle", ...}  the pinsetter after a ball: what stood still stands where it stood, the deadwood is gone,
  *                          and a fresh rack stands on its ten spots
- *   {"kind":"hash", ...}   the world's state hash after a fixed sequence (the same on every run and host) */
+ *   {"kind":"hash", ...}   the world's state hash after a fixed sequence (the same on every run and host)
+ *
+ * bowling_simcheck path <aim rad> <power 0..1> <spin -1..1>: one ball from a fresh rack, logged as the cart's trace
+ * logs it (BP <n> <x> <y> <z> after each step, BE <down> <gutter> <x> <y> <z> at rest), for the hook checks */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,10 +48,31 @@ static int roll(float aim, float power, float spin, float *x_at_pins, float *max
 
 static void fresh_rack(void) { bw_sim_reset_rack(&S); }
 
-int main(void) {
+static int path(float aim, float power, float spin) {
+  bw_sim_place_ball(&S);
+  bw_shot sh;
+  memset(&sh, 0, sizeof sh);
+  sh.aim = aim, sh.power_set = true, sh.power = power, sh.spin_set = true, sh.spin = spin;
+  float vx, vz, x, y, z;
+  if (!bw_shot_launch(&sh, &vx, &vz)) return 1;
+  bw_sim_throw(&S, vx, vz, spin);
+  for (int n = 1; n <= 60 * 30; n++) {
+    bool ended = bw_sim_step(&S, DT);
+    bw_sim_ball_pos(&S, &x, &y, &z);
+    printf("BP %d %.2f %.2f %.2f\n", n, x, y, z);
+    if (ended) break;
+  }
+  printf("BE %d %d %.2f %.2f %.2f\n", bw_sim_count_down(&S), S.in_gutter ? 1 : 0, x, y, z);
+  return 0;
+}
+
+int main(int argc, char **argv) {
   bw_sim_build(&S);
   /* BOWLING_HOOK=force020: the hook check's control (the push-only hook the port first shipped with) */
-  S.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020");
+  /* BOWLING_HOOK_ORIGINAL_LOW=1: the original's hook at every power (the direction check's control) */
+  S.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020") ? BW_HOOK_PUSH_ONLY
+                   : getenv("BOWLING_HOOK_ORIGINAL_LOW") ? BW_HOOK_ORIGINAL_LOW : BW_HOOK_PLAY;
+  if (argc == 5 && !strcmp(argv[1], "path")) return path(strtof(argv[2], NULL), strtof(argv[3], NULL), strtof(argv[4], NULL));
   const float travel = BW_PIN_ROW_Z - BW_FOUL_Z;
   static const struct { float target; const char *label; } AIMS[] = {
     { 0, "dead centre" }, { 24, "slight right" }, { 48, "right pocket" }, { 90, "wide right" }, { 130, "edge right" },
@@ -71,19 +96,6 @@ int main(void) {
     printf("{\"kind\":\"hook\",\"spin\":%d,\"x_at_pins\":%.1f,\"max_off\":%.1f,\"gutter\":%s,\"down\":%d,\"steps\":%d}\n", k, xp, mo,
            gut ? "true" : "false", down, steps);
   }
-  /* a softer full curve too: the hook has more lane to work over a slow ball */
-  {
-    fresh_rack();
-    float xp, mo;
-    bool gut;
-    int steps;
-    int down = roll(0, 0.6f, 1.0f, &xp, &mo, &gut, &steps);
-    float ex, ey, ez;
-    bw_sim_ball_pos(&S, &ex, &ey, &ez);
-    printf("{\"kind\":\"hook\",\"spin\":1,\"power\":0.6,\"x_at_pins\":%.1f,\"max_off\":%.1f,\"gutter\":%s,\"down\":%d,\"steps\":%d,\"x_end\":%.1f}\n", xp, mo,
-           gut ? "true" : "false", down, steps, ex);
-  }
-
   /* the pinsetter: a ball that leaves pins standing, then the deadwood cycle */
   {
     fresh_rack();

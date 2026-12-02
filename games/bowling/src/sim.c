@@ -64,7 +64,7 @@ static void build_alley(bw_sim *s) {
   cw_body3d_def bd = cw_body3d_default_def();
   bd.type = CW_BODY_STATIC;
   cw_body3d a = cw_body3d_create(s->world, &bd);
-  cw_shape3d_def sd = def_with(0.6f, 0, 0, 1); /* the original's static surfaces: Box3D's default material */
+  cw_shape3d_def sd = def_with(BW_LANE_FRICTION, 0, 0, 1); /* the original's static surfaces: Box3D's default material */
 
   /* the lane: a thin box whose top is y = 0, from the foul line to the end of the deck */
   float lane_mid = (BW_FOUL_Z + BW_LANE_LEN) * 0.5f, lane_half = (BW_LANE_LEN - BW_FOUL_Z) * 0.5f;
@@ -195,8 +195,12 @@ void bw_sim_throw(bw_sim *s, float vx, float vz, float throw_spin) {
   if (s->cycling) bw_sim_finish_cycle(s);
   cw_body3d_set_velocity(s->ball, (t3_vec3){ U(vx), 0, U(vz) });
   /* the original releases the ball with the curve's side roll about the line of the lane */
-  cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, s->hook_control ? 0 : -throw_spin * BW_MAX_SPIN });
+  float roll = s->hook_control == BW_HOOK_PUSH_ONLY ? 0 : -throw_spin * BW_MAX_SPIN;
+  /* a throw too slow to skid to the pins carries less side roll (bowl.h, the curve always follows the meter) */
+  if (s->hook_control != BW_HOOK_ORIGINAL_LOW) roll *= powf(fminf(1, bw_hook_afford(sqrtf(vx * vx + vz * vz), BW_FOUL_Z + BW_BALL_R)), BW_HOOK_ROLL_SPIN);
+  cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, roll });
   s->throw_spin = throw_spin;
+  s->hook_rolling = false;
   s->rolling = true, s->settle_t = 0;
   s->hit_rack = s->in_gutter = false;
   s->prev_standing = bw_sim_standing(s);
@@ -248,8 +252,15 @@ bool bw_sim_step(bw_sim *s, float dt) {
     float spin = 0, acc = 0;
     bool bites = false;
     if (P(b.p.y) > -40) {
-      if (s->hook_control) acc = bw_hook_force_only(s->throw_spin, f), bites = acc != 0;
-      else if ((bites = bw_hook(s->throw_spin, f, &spin, &acc))) cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, spin });
+      if (s->hook_control == BW_HOOK_PUSH_ONLY) acc = bw_hook_force_only(s->throw_spin, f), bites = acc != 0;
+      else if ((bites = bw_hook(s->throw_spin, f, &spin, &acc))) {
+        /* can the ball afford the skid to the head pin? (bowl.h) Past the head pin it stays as it was. */
+        float k = 1;
+        if (s->hook_control != BW_HOOK_ORIGINAL_LOW && P(b.p.z) < BW_PIN_ROW_Z) k = bw_hook_afford(P(cw_body3d_velocity(s->ball).z), P(b.p.z));
+        if (k < 1) s->hook_rolling = true;
+        if (!s->hook_rolling) cw_body3d_set_angular_velocity(s->ball, (t3_vec3){ 0, 0, spin }); /* the skid, the original's */
+        else acc *= powf(fmaxf(0, fminf(1, k)), BW_HOOK_ROLL_PUSH);                                 /* rolling: the push alone */
+      }
     }
     if (bites) {
       float m = cw_body3d_mass(s->ball);

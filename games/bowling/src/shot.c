@@ -103,6 +103,13 @@ bool bw_hook(float throw_spin, float f, float *spin, float *acc) {
   return true;
 }
 
+float bw_hook_afford(float vz, float z) {
+  float d = BW_PIN_ROW_Z - z;
+  if (d <= 0) return 1;
+  float braking = sqrtf(BW_BALL_FRICTION * BW_LANE_FRICTION) * BW_GRAVITY * BW_PPM; /* px/s^2 */
+  return vz * vz / (2 * braking * d);
+}
+
 float bw_hook_force_only(float throw_spin, float f) {
   if (throw_spin == 0 || f <= BW_HOOK_START || f >= 1.15f) return 0;
   float bite = fminf(1, (f - BW_HOOK_START) / (1 - BW_HOOK_START));

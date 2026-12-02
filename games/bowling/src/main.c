@@ -774,8 +774,10 @@ static void init(void *u) {
   bw_sim_build(&G.sim);
   G.sim_built = true;
   G.trace = getenv("BOWLING_TRACE") != NULL;
-  /* BOWLING_HOOK=force020: the hook check's control, the hook as a push alone (never in play) */
-  G.sim.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020");
+  /* the hook checks' controls (never in play): BOWLING_HOOK=force020, the hook as a push alone; BOWLING_HOOK_ORIGINAL_LOW=1,
+   * the original's hook at every power (its slower curves run into the far gutter) */
+  G.sim.hook_control = getenv("BOWLING_HOOK") && !strcmp(getenv("BOWLING_HOOK"), "force020") ? BW_HOOK_PUSH_ONLY
+                       : getenv("BOWLING_HOOK_ORIGINAL_LOW") ? BW_HOOK_ORIGINAL_LOW : BW_HOOK_PLAY;
   bw_game_new(&G.game);
   bw_shot_reset(&G.shot);
   G.state = ST_AIM;

@@ -63,7 +63,10 @@ with a tap (its wide middle rolls straight, either end hooks late into the pins)
 and right steer the line, down draws the ball back (up eases it off) and the throw button locks it in and stops the
 meter. Nothing is timed, the pins knock
 each other down in real physics, and a pinsetter sweeps the deadwood and resets the rack while the next ball is
-aimed. The rules, throw and hook keep the original game's tuning.
+aimed. The rules, throw and hook keep the original game's tuning, with one deliberate change: the curve always
+follows the meter. In the original only a full-power curve did; anything softer skidded to a crawl mid-lane and its
+side roll carried it into the opposite gutter. Here a ball too slow to skid all the way to the pins rolls instead, and
+its curve bends the way the meter shows, a little less than a full-power one. Full-power shots hook exactly as before.
 
 <img src="docs/screenshots/bowling.jpg" alt="Bowling: the camera closed in on the rack as the ball meets the pins, red stripes round their necks, the score sheet across the top" width="640">
 

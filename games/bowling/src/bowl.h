@@ -42,6 +42,7 @@
 
 /* pin action (BOWLING.md "Pin action is the game") */
 #define BW_BALL_FRICTION 0.18f
+#define BW_LANE_FRICTION 0.6f        /* the boards (Box3D's default material); the ball meets them at sqrt(0.18 * 0.6) */
 #define BW_BALL_REST 0.05f
 #define BW_BALL_ROLL 0.004f
 #define BW_PIN_FRICTION 0.22f
@@ -66,6 +67,19 @@
 #define BW_MAX_SPIN 3.2f             /* rad/s of side roll at a full curve */
 #define BW_HOOK_START 0.18f          /* where down the run the hook starts to bite */
 #define BW_HOOK_TAPER 0.35f          /* how much of the side roll is spent by the pins */
+/* THE CURVE ALWAYS FOLLOWS THE METER (a departure from the original, whose curve did so only at full power). The
+ * original's hook holds the ball in a skid all the way to the pins: it re-asserts the side roll as the ball's whole
+ * spin every step, which takes away its forward roll, so the lane brakes the ball at about a third of g. A full-power
+ * ball has the speed to skid that far; a slower one skids to a crawl mid-lane, and with its forward slip gone the side
+ * roll's grip on the lane (which pulls the opposite way to the push) outpulls the push and rolls it into the far gutter.
+ * So the hook asks whether the ball can afford the skid: the share k = v^2 / (2 * mu * g * d) of the distance d left to
+ * the head pin that the ball could skid against the lane's friction. While k >= 1 the hook is the original's, untouched
+ * (every full-power shot stays there, so it hooks exactly as the original did). Once k < 1 the ball rolls for good: its
+ * spin is left alone and the push curves it, scaled by k^ROLL_PUSH; a throw that cannot afford the skid from the hand
+ * also leaves it with less side roll, scaled by k^ROLL_SPIN. A slower curve then bends the meter's way by less than a
+ * full-power one and still reaches the pins (tests/bowling-hook.mjs and tests/bowling-sim.mjs). */
+#define BW_HOOK_ROLL_PUSH 1.5f
+#define BW_HOOK_ROLL_SPIN 2.0f
 #define BW_SPIN_SWEEP 1.7f           /* seconds for one end-to-end pass of the curve meter */
 #define BW_SPIN_DEAD 0.16f           /* the middle of the meter that reads as straight */
 #define BW_MAX_AIM_DEG 30.0f         /* the aim goes where you point it, gutter included */
