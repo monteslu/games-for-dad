@@ -2,6 +2,19 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 0.3.0
+
+- Props sit on the surfaces under them and shadows meet their bases in the card, pool, bowling and minigolf scenes.
+- Bowling: the original pad controls (left and right steer, down pulls back) and the original hook, matched shot for shot
+  against the original game; the red stripes on the pin necks; a camera that follows the ball into the rack; brighter
+  alley lighting.
+- Minigolf: real garden flowers, clipped box and hedge, timber walls with real-scale grain, clearer ponds; the putter
+  no longer reaches into the rails.
+- Jacks or Better, Five Card Stud, Seven Card Stud: every card, chip and deck whole on screen, the table rail in view,
+  result banners clear of the cards.
+- Spades and Pinochle: a wood-panelled card room, white cards, one cursor ring, and two memory fixes (a material freed
+  twice, seat names read past their array).
+
 ## 0.2.1
 
 The first release: all ten games on cartwheel-engine, each a `.wasc` cart (GL and WebGPU in one cart, launcher art
