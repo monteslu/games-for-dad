@@ -462,7 +462,8 @@ static void build_table(cw_node w, const tt_room_desc *d)
   const float rc = 0.05f;
   /* the baize */
   tt_surface felt = tt_tex_felt(1024, d->felt);
-  t3_material *fm = mat_surface(&felt, (t3_color){0.78f, 0.78f, 0.78f}, 0.97f, 0, true); /* (dyed cloth takes in light: the deep baize under the lamp, not a lit sign) */
+  /* (dyed cloth takes in light: the deep baize under the lamp, not a lit sign) */
+  t3_material *fm = mat_surface(&felt, (t3_color){0.78f, 0.78f, 0.78f}, 0.97f, 0, true);
   fm->sheen = 0.4f, fm->sheen_roughness = 0.6f;
   {
     float r = (float)((d->felt >> 16) & 255) / 255.0f, g = (float)((d->felt >> 8) & 255) / 255.0f, b = (float)(d->felt & 255) / 255.0f;
