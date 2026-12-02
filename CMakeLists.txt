@@ -1,4 +1,4 @@
-# games-for-dad2: the games-for-dad games on cartwheel-engine. Built as in the other cartwheel game repositories
+# games-for-dad: the games-for-dad games on cartwheel-engine. Built as in the other cartwheel game repositories
 # (scripts/build.sh): against a prebuilt engine SDK, or with the engine from source
 # (CARTWHEEL_ENGINE=<checkout> scripts/fetch-deps.sh).
 #

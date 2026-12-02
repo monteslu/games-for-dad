@@ -1,6 +1,6 @@
-# Working in games-for-dad2
+# Working in games-for-dad
 
-The ten [games-for-dad](https://github.com/monteslu/games-for-dad) games (wasmcart Lua carts) ported to
+The ten games of this repository's v1 (wasmcart Lua carts, tag v1.2.1) ported to
 [cartwheel-engine](https://github.com/monteslu/cartwheel-engine) and rebuilt with far richer graphics. One directory
 each under `games/`. They build against the prebuilt engine SDKs pinned in `scripts/deps.lock` and ship as dual
 GL + WebGPU carts (`.wasc`) and as one Android APK per game.

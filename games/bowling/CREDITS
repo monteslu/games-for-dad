@@ -1,7 +1,7 @@
 bowling: credits and licences
 
 Code: this repository (MIT, see LICENSE). The rules, the throw, the hook and the pin action are a port of the same
-author's earlier Lua game (https://github.com/monteslu/games-for-dad, bowling/), with its tuning. The alley, the lane's
+author's earlier Lua game (https://github.com/monteslu/games-for-dad/tree/v1.2.1, bowling/), with its tuning. The alley, the lane's
 boards, the pins, the balls, the carpet and the masking panels are made by code in this repository (src/view.c,
 src/tex.c); no third-party art is shipped.
 

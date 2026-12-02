@@ -1,7 +1,7 @@
 minigolf: credits and licences
 
 Code: this repository (MIT, see LICENSE). The rules, controls and putting physics are a port of the same author's
-earlier Lua game (https://github.com/monteslu/games-for-dad).
+earlier Lua game (https://github.com/monteslu/games-for-dad/tree/v1.2.1).
 
 Hole layouts: the 22 layouts are from frozenjs/minigolf (https://github.com/frozenjs/minigolf), MIT licence,
 copyright Iced Development LLC, converted from that game's own level data (tools/convert-levels.mjs reads the

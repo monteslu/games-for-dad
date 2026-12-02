@@ -1,8 +1,9 @@
-# Games for Dad 2
+# Games for Dad
 
-[![CI](https://github.com/monteslu/games-for-dad2/actions/workflows/ci.yml/badge.svg)](https://github.com/monteslu/games-for-dad2/actions/workflows/ci.yml)
+[![CI](https://github.com/monteslu/games-for-dad/actions/workflows/ci.yml/badge.svg)](https://github.com/monteslu/games-for-dad/actions/workflows/ci.yml)
 
-The ten [games-for-dad](https://github.com/monteslu/games-for-dad) games rebuilt on
+Ten couch games, version 2: the original Lua carts (still in this repository's history, last released as
+[v1.2.1](https://github.com/monteslu/games-for-dad/releases/tag/v1.2.1)) rebuilt on
 [cartwheel-engine](https://github.com/monteslu/cartwheel-engine), with the same rules and controls and far richer
 graphics. Each game ships as a `.wasc` cart (one cart, WebGPU where the host has it and GL otherwise) and as an
 Android APK.
@@ -127,7 +128,7 @@ multiplier. The merge mechanic is NuSan's, from Combo Pool (see `games/combo/CRE
 
 ## Playing
 
-Download a game's `.wasc` from the [releases](https://github.com/monteslu/games-for-dad2/releases) and run it in any
+Download a game's `.wasc` from the [releases](https://github.com/monteslu/games-for-dad/releases) and run it in any
 wasmcart host:
 
 ```

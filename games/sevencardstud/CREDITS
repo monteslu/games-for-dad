@@ -1,7 +1,7 @@
 sevencardstud: credits and licences
 
 Code: this repository (MIT, see LICENSE). The rules are a port of the original games-for-dad cart of the same name
-(https://github.com/monteslu/games-for-dad, MIT). The card room, the table, the chips, the lamp and every texture
+(https://github.com/monteslu/games-for-dad/tree/v1.2.1, MIT). The card room, the table, the chips, the lamp and every texture
 are made by code in this repository (games/common/cardkit).
 
 Card faces (games/common/tricktable/assets/cards, painted by games/common/tricktable/tt_faces.c, the one face

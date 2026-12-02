@@ -1,4 +1,4 @@
-> In games-for-dad2 the kit sits beside games that do not use it (Jewels, the cue and ball games). The kit's demo
+> In games-for-dad the kit sits beside games that do not use it (Jewels, the cue and ball games). The kit's demo
 > game, `games/kitdemo`, which the guide below refers to, lives in the cartwheel-boardgames repository.
 
 # The board-game kit

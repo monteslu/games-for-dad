@@ -1,7 +1,7 @@
 pinochle: credits and licences
 
 Code: this repository (MIT, see LICENSE). The rules, the scoring and the CPU players are a port of the same author's
-earlier Lua game in games-for-dad (https://github.com/monteslu/games-for-dad), checked against it line for line.
+earlier Lua game in games-for-dad (https://github.com/monteslu/games-for-dad/tree/v1.2.1), checked against it line for line.
 
 Card faces (games/common/tricktable/assets/cards): Byron Knoll's vector playing cards, the full-court jack, queen and
 king variants, public domain (CC0), as games-for-dad ships them.
