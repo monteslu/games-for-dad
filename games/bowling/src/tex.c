@@ -324,3 +324,27 @@ uint8_t *bw_tex_kick(void) {
     }
   return px;
 }
+
+/* ── brushed metal ─────────────────────────────────────────────────────── */
+
+/* fine streaks along v (the brushing runs along the gutter): the tint (grey, near 1), or with rough the roughness in
+ * green (three.js reads green) */
+uint8_t *bw_tex_brushed(bool rough_map) {
+  uint8_t *px = malloc((size_t)BW_BRUSHED_TEX * BW_BRUSHED_TEX * 4);
+  for (int y = 0; y < BW_BRUSHED_TEX; y++)
+    for (int x = 0; x < BW_BRUSHED_TEX; x++) {
+      float u = (float)x / BW_BRUSHED_TEX, v = (float)y / BW_BRUSHED_TEX;
+      /* streaks: fine noise across, stretched a long way along; the texture repeats along v, so its ends must meet */
+      float s = 0.6f * vnoise3(u * 180.0f, cosf(v * 6.2831853f) * 2.0f, sinf(v * 6.2831853f) * 2.0f) +
+                0.4f * vnoise3(u * 61.0f, cosf(v * 6.2831853f) * 1.2f + 9.0f, sinf(v * 6.2831853f) * 1.2f);
+      /* the joint between two sections of gutter, once a repeat (about three feet): a dark seam across the channel with
+       * a duller edge either side, so the run reads as fitted metal and its long highlights break at each joint */
+      float dv = fminf(v, 1 - v) * BW_BRUSHED_TEX; /* texels from the joint */
+      float seam = dv < 1.0f ? 1 : dv < 3 ? 0.4f : 0;
+      float tint = (0.90f + 0.10f * s) * (1 - 0.6f * seam);
+      float rough = 0.40f + 0.14f * s + 0.35f * seam;
+      if (rough_map) put(&px[(y * BW_BRUSHED_TEX + x) * 4], 1, rough, 1);
+      else put(&px[(y * BW_BRUSHED_TEX + x) * 4], tint, tint, tint);
+    }
+  return px;
+}

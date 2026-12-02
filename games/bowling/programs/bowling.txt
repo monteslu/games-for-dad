@@ -45,3 +45,19 @@ standard+fog+emap+shadow+l0181+s004+xgi
 standard+fog+emap+shadow+l0181+s004+xgibuf
 standard+map+fog+rep+l0181+xgi
 standard+map+fog+rep+l0181+xgibuf
+# surveyed (tools/programs.mjs): 4 state(s) the runs drew
+standard+map+fog+rep+rmap+l0181+xplain
+standard+map+fog+rep+rmap+shadow+l0181+s004+xgi
+standard+map+fog+rep+rmap+shadow+l0181+s004+xgibuf
+standard+map+fog+rep+rmap+l0181+xplain_gi
+# closure (tools/programs.mjs): 2 state(s), the surveyed materials in the environments surveyed for their class
+standard+map+fog+rep+rmap+l0181+xgi
+standard+map+fog+rep+rmap+l0181+xgibuf
+# surveyed (tools/programs.mjs): 4 state(s) the runs drew
+physical+fog+l0181+xplain
+physical+fog+shadow+l0181+s004+xgi
+physical+fog+shadow+l0181+s004+xgibuf
+physical+fog+l0181+xplain_gi
+# closure (tools/programs.mjs): 2 state(s), the surveyed materials in the environments surveyed for their class
+physical+fog+l0181+xgi
+physical+fog+l0181+xgibuf

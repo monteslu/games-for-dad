@@ -302,12 +302,16 @@ static void roll_tick(void) {
 
 /* ── the bot (bowling_auto): it plays through the raw input, as a person would ─────────────────────────── */
 
-typedef struct bot_step { int frames, kind; uint32_t buttons; float x0, y0, x1, y1; } bot_step;
-enum { B_WAIT, B_PAD, B_TOUCH, B_MOUSE };
-static struct { bot_step q[32]; int n, i, f, balls; uint32_t rng; } BOT;
+typedef struct bot_step { int frames, kind; uint32_t buttons; float x0, y0, x1, y1; int ptr; } bot_step;
+/* B_METER: wait for the curve meter to cross its straight middle, then stop it (buttons: the pad button, or the
+ * pointer kind B_TOUCH / B_MOUSE that taps) */
+enum { B_WAIT, B_PAD, B_TOUCH, B_MOUSE, B_METER };
+/* blind: BOWLING_AUTO_BLIND, the bot as it first played (the bowling-auto check's control): a line a frame or two off
+ * straight at random, the meter stopped after a random wait wherever it happened to be */
+static struct { bot_step q[32]; int n, i, f, balls, meter_f, meter_min; uint32_t rng; bool blind; } BOT;
 
 static void bot_push(int kind, int frames, uint32_t buttons, float x0, float y0, float x1, float y1) {
-  if (BOT.n < 32) BOT.q[BOT.n++] = (bot_step){ frames, kind, buttons, x0, y0, x1, y1 };
+  if (BOT.n < 32) BOT.q[BOT.n++] = (bot_step){ frames, kind, buttons, x0, y0, x1, y1, 0 };
 }
 static float bot_rand(void) {
   BOT.rng = BOT.rng * 1664525u + 1013904223u;
@@ -315,6 +319,7 @@ static float bot_rand(void) {
 }
 static void bot_plan(void) {
   BOT.n = BOT.i = BOT.f = 0;
+  if (BOT.balls == 0) BOT.blind = getenv("BOWLING_AUTO_BLIND") != NULL; /* the environment arrives after init */
   if (G.state == ST_DONE) {
     bot_push(B_WAIT, 150, 0, 0, 0, 0, 0);
     bot_push(B_PAD, 3, 1u << CW_PAD_SOUTH, 0, 0, 0, 0);
@@ -323,26 +328,49 @@ static void bot_plan(void) {
   }
   int k = BOT.balls++;
   int method = k % 3; /* the pad, a finger, the mouse */
-  float power = 0.72f + 0.28f * bot_rand();
-  float meter_wait = 8 + 50 * bot_rand(); /* where the meter is stopped */
+  /* a bowler who knows the lane: the first ball into the pocket (between the head pin and the one behind it on the
+   * right), a spare ball at the middle of what still stands; both straight, the meter stopped in its straight middle.
+   * A small error in the line keeps it a person's game, not a machine's. */
+  float bx, by, bz, tx = 0, tz = 0;
+  bw_sim_ball_pos(&G.sim, &bx, &by, &bz);
+  int standing = 0;
+  for (int i = 0; i < 10; i++) {
+    const bw_pin *p = &G.sim.pins[i];
+    if (p->parked || p->down) continue;
+    float x, z;
+    bw_pin_spot(i, &x, &z);
+    tx += x, tz += z, standing++;
+  }
+  bool first = standing == 10 || standing == 0;
+  if (first) tx = 20, tz = BW_PIN_ROW_Z; /* a rack being set counts as a full one */
+  else tx /= (float)standing, tz /= (float)standing;
+  tx += (bot_rand() - 0.5f) * 64;
+  float aim = atan2f(tx - bx, tz - bz);
+  if (BOT.blind) aim = (float)((int)(bot_rand() * 5) - 2) * 0.5f * 3.14159265f / 180.0f;
+  float meter_wait = 8 + 50 * bot_rand();
+  BOT.meter_f = 0, BOT.meter_min = 30 + (int)(40 * bot_rand());
+  float power = first ? 0.86f + 0.14f * bot_rand() : 0.78f + 0.2f * bot_rand();
   bot_push(B_WAIT, G.sim.cycling ? 60 : 30, 0, 0, 0, 0, 0);
   if (method == 0) {
-    bot_push(B_PAD, (int)(power * 60), 1u << CW_PAD_DOWN, 0, 0, 0, 0);
-    int steer = (int)(bot_rand() * 5) - 2;
+    bot_push(B_PAD, (int)lroundf(power * 60), 1u << CW_PAD_DOWN, 0, 0, 0, 0);
+    /* the pad steers half a degree a frame */
+    int steer = (int)lroundf(aim * 180.0f / 3.14159265f / 0.5f);
     if (steer) bot_push(B_PAD, abs(steer), 1u << (steer > 0 ? CW_PAD_RIGHT : CW_PAD_LEFT), 0, 0, 0, 0);
     bot_push(B_WAIT, 12, 0, 0, 0, 0, 0);
     bot_push(B_PAD, 3, 1u << CW_PAD_SOUTH, 0, 0, 0, 0);
-    bot_push(B_WAIT, (int)meter_wait, 0, 0, 0, 0, 0);
-    bot_push(B_PAD, 3, 1u << CW_PAD_SOUTH, 0, 0, 0, 0);
+    if (BOT.blind) bot_push(B_WAIT, (int)meter_wait, 0, 0, 0, 0, 0);
+    bot_push(B_METER, 3, 1u << CW_PAD_SOUTH, 0, 0, 0, 0);
   } else {
-    /* a pull straight back along the lane's own axis on screen, a little off line */
-    float len = power * BW_MAX_PULL, off = (bot_rand() - 0.5f) * 30;
+    /* a pull straight back along the lane's own axis on screen, off line by the aim (the ball leaves opposite the
+     * pull: shot.c's bw_shot_drag) */
+    float len = power * BW_MAX_PULL, off = -tanf(aim) * len;
     float x0 = 700 + bot_rand() * 400, y0 = 620 + bot_rand() * 120;
     float x1 = x0 - G.zx * len + G.ax * off, y1 = y0 - G.zy * len + G.ay * off;
     int kind = method == 1 ? B_TOUCH : B_MOUSE;
     bot_push(kind, 34, 0, x0, y0, x1, y1);
-    bot_push(B_WAIT, (int)meter_wait, 0, 0, 0, 0, 0);
-    bot_push(kind, 3, 0, 960, 540, 960, 540);
+    if (BOT.blind) bot_push(B_WAIT, (int)meter_wait, 0, 0, 0, 0, 0);
+    bot_push(B_METER, 3, 0, 960, 540, 960, 540);
+    BOT.q[BOT.n - 1].ptr = kind;
   }
   bot_push(B_WAIT, 20, 0, 0, 0, 0, 0);
 }
@@ -359,6 +387,9 @@ static void bot_filter(cw_raw_input *in, uint64_t frame, void *u) {
     bot_plan();
   }
   bot_step *s = &BOT.q[BOT.i];
+  /* the meter: watched for a moment as it sweeps (it keeps its place between balls, so it may start in the middle),
+   * then stopped as it crosses its straight middle */
+  if (s->kind == B_METER && BOT.f == 0 && !BOT.blind && !(G.shot.power_set && BOT.meter_f++ >= BOT.meter_min && fabsf(G.shot.spin_pos) < 0.06f)) return;
   int w, h;
   cw_window_size(&w, &h);
   float sx = (float)w / 1920.0f, sy = (float)h / 1080.0f;
@@ -366,6 +397,14 @@ static void bot_filter(cw_raw_input *in, uint64_t frame, void *u) {
   float x = s->x0 + (s->x1 - s->x0) * t, y = s->y0 + (s->y1 - s->y0) * t;
   switch (s->kind) {
   case B_PAD: in->pads[0].buttons |= s->buttons, in->pads[0].pressed |= BOT.f == 0 ? s->buttons : 0; break;
+  case B_METER:
+    if (s->ptr == B_TOUCH) in->touches[1].active = BOT.f < s->frames - 1, in->touches[1].tapped = BOT.f == 0, in->touches[1].x = x * sx, in->touches[1].y = y * sy;
+    else if (s->ptr == B_MOUSE) {
+      in->mouse_x = x * sx, in->mouse_y = y * sy, in->mouse_present = true;
+      if (BOT.f < s->frames - 1) in->mouse_buttons |= 1;
+      if (BOT.f == 0) in->mouse_pressed |= 1;
+    } else in->pads[0].buttons |= s->buttons, in->pads[0].pressed |= BOT.f == 0 ? s->buttons : 0;
+    break;
   case B_TOUCH:
     in->touches[1].active = BOT.f < s->frames - 1, in->touches[1].tapped = BOT.f == 0;
     in->touches[1].x = x * sx, in->touches[1].y = y * sy;

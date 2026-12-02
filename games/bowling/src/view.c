@@ -53,6 +53,15 @@ static struct {
   cw_node ret;
   float ret_x, ret_z1, ret_w;
   bool hide;
+  /* BOWLING_PIN_SOLO (the solid-pin check, tests/bowling-pin-solid.mjs): the head pin alone, every other pin of ours
+   * and the neighbours' racks hidden */
+  bool solo;
+  /* BOWLING_PIN_LOOK_OLD (the solid-pin check's control): the pins, their lamp and the probes as the port had them
+   * before: the lamp straight over the deck, the pins in the lane probe's capture */
+  bool old_look;
+  /* BOWLING_PIN_UNCAPTURED (the same check's reference): no reflection probe captures a pin */
+  bool uncaptured;
+  cw_node nb_pins;
 } V;
 
 static void ground_add(const char *what, float gap) {
@@ -299,12 +308,24 @@ bool view_build_step(void) {
     return false;
   case 1:
     M_app = lacquer(texture(bw_tex_approach(), BW_APPROACH_TEX_W, BW_APPROACH_TEX_H, false), 1, 1, 1, 0.5f, 0.35f, 0.3f);
-    /* the gutters: brushed, anodised aluminium (a grey that takes the lamps softly, never a mirror); the capping: a
-     * lacquered composite in deep teal with a satin coat; the kickbacks: walnut-stained panels */
-    M_gut = standard(0.13f, 0.135f, 0.15f, 0.58f, 0.5f);
-    M_cap = lacquer(NULL, 0.035f, 0.17f, 0.19f, 0.42f, 0.8f, 0.22f);
+    /* the gutters: brushed aluminium, streaked along their run (the streaks vary its tint and roughness), so the lamps
+     * and the lit lane spread along them as bright lines; the capping: a lacquered composite in teal with a satin coat;
+     * the kickbacks: walnut-stained panels */
+    {
+      M_gut = standard(0.62f, 0.63f, 0.66f, 1, 1);
+      t3_texture *tint = texture(bw_tex_brushed(false), BW_BRUSHED_TEX, BW_BRUSHED_TEX, true);
+      t3_material_set_map(M_gut, tint), t3_release(tint);
+      uint8_t *rp = bw_tex_brushed(true);
+      t3_texture *rt = t3_texture_new(BW_BRUSHED_TEX, BW_BRUSHED_TEX, rp); /* linear: a roughness, not a colour */
+      free(rp);
+      rt->wrap_s = rt->wrap_t = T3_REPEAT, rt->anisotropy = 8, rt->generate_mipmaps = true;
+      t3_material_set_texture(M_gut, T3_ROUGHNESS_MAP, rt), t3_release(rt);
+    }
+    M_cap = lacquer(NULL, 0.05f, 0.30f, 0.33f, 0.38f, 0.7f, 0.12f);
     M_kick = lacquer(texture(bw_tex_kick(), BW_KICK_TEX_W, BW_KICK_TEX_H, false), 0.42f, 0.26f, 0.18f, 0.5f, 0.3f, 0.45f);
-    M_pit = standard(0.012f, 0.012f, 0.014f, 0.95f, 0);
+    /* the pit: black cushioning that takes no highlight (the pin light shines into it from in front of the rack) */
+    M_pit = t3_mesh_physical_material_new(0xffffff);
+    M_pit->color = (t3_color){ 0.006f, 0.006f, 0.007f }, M_pit->roughness = 1, M_pit->specular_intensity = 0;
     M_curtain = t3_mesh_physical_material_new(0xffffff);
     M_curtain->color = (t3_color){ 0.008f, 0.008f, 0.01f }, M_curtain->roughness = 1, M_curtain->sheen = 1;
     M_curtain->sheen_color = (t3_color){ 0.08f, 0.06f, 0.1f }, M_curtain->sheen_roughness = 0.5f;
@@ -343,6 +364,20 @@ bool view_build_step(void) {
     float uv[4][2] = { { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 } };
     gb_quad(&b, p, uv);
     piece(V.alley, "Carpet", gb_geometry(&b), cm, false, true);
+    /* the ceiling over the lanes (dark acoustic tile) and its lamps: warm panels over each lane, on layer bit 8,
+     * which only the reflection probes draw: the lacquer, the gutters and the capping reflect a lit room, not the dark,
+     * and the camera, whose aiming view stands higher than a real ceiling would be, looks straight through it. Neither
+     * casts a shadow (the lane lamps hang under them). */
+    gb c = { 0 }, f = { 0 };
+    gb_box(&c, VW(PITCH * 1.5f), VW(1810), VW(1200), VW(PITCH * 4.5f), VW(10), VW(3600), 0);
+    for (int k = -1; k <= 4; k++)
+      for (int j = 0; j < 5; j++) gb_box(&f, VW(PITCH * (float)k), VW(1795), VW(500 + 900 * (float)j), VW(70), VW(5), VW(160), 0);
+    cw_node ceil = piece(V.alley, "Ceiling", gb_geometry(&c), standard(0.05f, 0.045f, 0.05f, 0.95f, 0), false, false);
+    cw_node_set(ceil, "layers", cw_val_int(8));
+    t3_material *lm = standard(0.1f, 0.1f, 0.1f, 0.5f, 0);
+    lm->emissive = (t3_color){ 1.0f, 0.88f, 0.72f }, lm->emissive_intensity = 6.0f;
+    cw_node lamps = piece(V.alley, "CeilingLamps", gb_geometry(&f), lm, false, false);
+    cw_node_set(lamps, "layers", cw_val_int(8));
     return false;
   }
   case 5: {
@@ -350,10 +385,17 @@ bool view_build_step(void) {
     V.pin_geo = pin_geometry();
     /* BOWLING_PIN_STRIPES_LOW: the pin check's control, the stripes at the height the port first drew them (round the
      * belly, the texture read upside down) */
-    V.pin_mat = lacquer(texture(bw_tex_pin(getenv("BOWLING_PIN_STRIPES_LOW") != NULL), BW_PIN_TEX_W, BW_PIN_TEX_H, false), 1, 1, 1, 0.36f, 0.5f, 0.22f);
+    /* hard-rock maple under a thick clear lacquer: a sharp coat over a satin white (BOWLING_PIN_LOOK_OLD: the pin check's
+     * control, the pins as the port drew them before, see V.old_look) */
+    V.pin_mat = V.old_look ? lacquer(texture(bw_tex_pin(getenv("BOWLING_PIN_STRIPES_LOW") != NULL), BW_PIN_TEX_W, BW_PIN_TEX_H, false), 1, 1, 1, 0.36f, 0.5f, 0.22f)
+                           : lacquer(texture(bw_tex_pin(getenv("BOWLING_PIN_STRIPES_LOW") != NULL), BW_PIN_TEX_W, BW_PIN_TEX_H, false), 0.88f, 0.87f, 0.85f, 0.42f, 1.0f, 0.05f);
+    /* the pins are on layer bit 4: the lane's probe sees them (the boards mirror the rack), the deck's probe does not
+     * (a pin never reflects the pin behind it out of a capture taken in front of the rack) */
+    const int pin_layers = V.old_look && !V.uncaptured ? 1 : 4;
     for (int i = 0; i < 10; i++) {
       t3_retain(V.pin_geo), t3_retain(V.pin_mat);
       V.pins[i] = piece(V.alley, "Pin", V.pin_geo, V.pin_mat, true, true);
+      cw_node_set(V.pins[i], "layers", cw_val_int(pin_layers));
     }
     t3_instanced_mesh *im = t3_instanced_mesh_new(V.pin_geo, V.pin_mat, NEIGHBOURS * 10);
     for (int k = 0; k < NEIGHBOURS; k++)
@@ -369,6 +411,8 @@ bool view_build_step(void) {
     im->mesh.base.cast_shadow = true, im->mesh.base.receive_shadow = true;
     cw_node n = cw_node_new("Node3D", "NeighbourPins");
     cw_node_add_child(V.alley, n);
+    cw_node_set(n, "layers", cw_val_int(pin_layers));
+    V.nb_pins = n;
     t3_object *grp = t3_group_new();
     t3_object_add(grp, im);
     cw_node3d_set_object(n, grp);
@@ -407,7 +451,14 @@ bool view_build_step(void) {
        * mirror the lamp as a hot spot right under the camera */
       V.lamps[i] = spot(V.alley, "LaneLamp", P3(-120, 1500, z), P3(0, 0, z + 200), warm, 1500, 0.52f, 0.85f, true);
     }
-    V.deck_light = spot(V.alley, "DeckLamp", P3(0, MASK_Y0 - 20, MASK_Z - 520), P3(0, 0, BW_PIN_ROW_Z + 120), (t3_color){ 1, 0.95f, 0.88f }, 700, 0.75f, 0.6f, true);
+    /* the pin light: over the lane in front of the rack, as an alley hangs it, so it lights the pins' faces down to
+     * their bases (straight over the deck it lit only their heads: each pin's head shadowed its own neck and its belly
+     * its lower half). High enough that the coat's highlight lands on the shoulder, not on the stripes; a little to the
+     * right, so each back pin's shadow runs straight back from its base. A small normal bias keeps the shadow off the lit
+     * side of the lathe's facets. */
+    if (V.old_look) V.deck_light = spot(V.alley, "DeckLamp", P3(0, MASK_Y0 - 20, MASK_Z - 520), P3(0, 0, BW_PIN_ROW_Z + 120), (t3_color){ 1, 0.95f, 0.88f }, 700, 0.75f, 0.6f, true);
+    else V.deck_light = spot(V.alley, "DeckLamp", P3(145, 780, BW_PIN_ROW_Z - 400), P3(0, 40, BW_PIN_ROW_Z + 130), (t3_color){ 1, 0.95f, 0.88f }, 1000, 0.5f, 0.6f, true);
+    if (!V.old_look && !getenv("BOWLING_SHADOW_NORMAL_BIAS")) cw_node_set(V.deck_light, "shadow_normal_bias", cw_val_float(0.002f));
     spot(V.alley, "ApproachLamp", P3(PITCH * 0.5f, 1500, -1300), P3(PITCH * 0.3f, 0, 0), warm, 1500, 0.8f, 0.7f, true);
     /* the plain lamps light the lanes two and more away only: their cones stop short of our lane, so nothing of ours is
      * lit where its shadow should be (tests/bowling-ground.mjs) */
@@ -452,9 +503,10 @@ void view_sync(const bw_sim *s, float dt) {
   set_xform(V.ball, bx);
   cw_node_set(V.ball, "visible", cw_val_bool(!V.hide));
   if (cw_node_valid(V.ret)) cw_node_set(V.ret, "visible", cw_val_bool(!V.hide));
+  if (cw_node_valid(V.nb_pins)) cw_node_set(V.nb_pins, "visible", cw_val_bool(!V.solo));
   for (int i = 0; i < 10; i++) {
     const bw_pin *p = &s->pins[i];
-    cw_node_set(V.pins[i], "visible", cw_val_bool(!p->parked && !V.hide));
+    cw_node_set(V.pins[i], "visible", cw_val_bool(!p->parked && !V.hide && !(V.solo && i > 0)));
     if (!p->parked) {
       cw_xform3 x = cw_body3d_transform(p->body);
       x.p.y += VW(V.raise_px);
@@ -555,6 +607,24 @@ void view_ground_setup(void) {
   if (ground_cam >= 0) return;
   V.raise_px = getenv("BOWLING_GROUND_RAISE") ? 0.05f * 90.0f : 0; /* 5 cm in render units */
   V.hide = getenv("BOWLING_GROUND_HIDE") != NULL;
+  V.solo = getenv("BOWLING_PIN_SOLO") != NULL;
+  V.old_look = getenv("BOWLING_PIN_LOOK_OLD") != NULL;
+  V.uncaptured = getenv("BOWLING_PIN_UNCAPTURED") != NULL;
+  if (V.uncaptured) {
+    cw_node p = cw_node_get(V.root, "Probe");
+    if (!cw_node_valid(p)) CW_FATAL("bowling: the scene has no Probe");
+    cw_node_set(p, "cull_mask", cw_val_int(9));
+  }
+  if (V.old_look) {
+    /* the control: the lane's probe as it was (its box over the rack too, captured 9.6 units in front of the head pin)
+     * and no deck probe */
+    cw_node p = cw_node_get(V.root, "Probe"), d = cw_node_get(V.root, "DeckProbe");
+    if (!cw_node_valid(p) || !cw_node_valid(d)) CW_FATAL("bowling: the scene has no Probe or DeckProbe");
+    cw_node_set(p, "position", cw_val_vec3(0, 4, 26));
+    cw_node_set(p, "size", cw_val_vec3(16, 12, 64));
+    cw_node_set(p, "origin_offset", cw_val_vec3(0, -2.5f, 6));
+    cw_node_free(d);
+  }
   ground_cam = getenv("BOWLING_GROUND_CAM") ? atoi(getenv("BOWLING_GROUND_CAM")) : 0;
 }
 

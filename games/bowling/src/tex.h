@@ -41,6 +41,11 @@ uint8_t *bw_tex_panel(int style);
 #define BW_KICK_TEX_H 1024
 uint8_t *bw_tex_kick(void);
 
+/* brushed metal for the gutters: streaks along v; the grey tint (sRGB), or with rough_map the roughness in green
+ * (linear) */
+#define BW_BRUSHED_TEX 256
+uint8_t *bw_tex_brushed(bool rough_map);
+
 /* the pin's profile, bottom to top: height over the pin's height (0..1) and radius over its belly radius */
 #define BW_PIN_PROFILE_N 16
 extern const float bw_pin_profile[BW_PIN_PROFILE_N][2];
