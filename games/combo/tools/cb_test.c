@@ -175,6 +175,15 @@ int main(int argc, char **argv) {
            G.banks);
   check(over == 4 && G.games == games0 + 4 && G.merges > 10 && G.max_tier >= 3, "scripted player: games end, merges climb tiers", b);
   cb_game_free(&G);
+  /* the cue keeps its pull from shot to shot: a pad player sets the power once and only adjusts it */
+  cb_game_init(&G, 13);
+  shoot(&G, M_PI, 0.5);
+  double fired = G.shot.fire_power * 400, kept = G.shot.pull;
+  snprintf(b, sizeof b, "fired with %.0f, next shot starts at %.0f (phase %s)", fired, kept, G.phase == CB_AIM ? "aim" : "other");
+  check(G.phase == CB_AIM && fabs(kept - fired) < 0.5 && kept > 150, "the next shot keeps the last pull", b);
+  ck_shot_begin(&G.shot); /* the old behaviour: every shot back to zero */
+  control(fabs(G.shot.pull - fired) < 0.5, "a shot reset to zero must not read as the pull kept");
+  cb_game_free(&G);
   printf(fails ? "FAILED %d\n" : "all checks passed\n", fails);
   return fails ? 1 : 0;
 }

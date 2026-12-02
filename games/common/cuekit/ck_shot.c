@@ -15,6 +15,10 @@ void ck_shot_begin(ck_shot *s) {
   s->dragging = false;
 }
 
+void ck_shot_next(ck_shot *s) {
+  s->dragging = false;
+}
+
 void ck_shot_disarm(ck_shot *s) {
   s->dragging = false;
   s->arm_drag = false;

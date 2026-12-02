@@ -238,7 +238,7 @@ void cb_game_tick(cb_game *g, const cb_input *in, double pull_max) {
         load_launcher(g);
         g->phase = CB_AIM;
         say(g, "", CB_MOOD_NONE);
-        ck_shot_begin(&g->shot);
+        ck_shot_next(&g->shot);
       }
     }
     return;

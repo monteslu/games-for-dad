@@ -50,6 +50,9 @@ typedef struct ck_shot {
 void ck_shot_reset(ck_shot *s, double angle);
 /* A fresh aim: no pull, no drag (the original's startPlayerAim). */
 void ck_shot_begin(ck_shot *s);
+/* the next shot, the cue still drawn back as far as it was for the last one (a pad player sets the power once and
+ * only adjusts it); a drag still sets the pull from the finger */
+void ck_shot_next(ck_shot *s);
 /* A finger still down from the tap that got here (PLACE, dismissing a result) must lift before it can aim. */
 void ck_shot_disarm(ck_shot *s);
 /* One tick of aiming at a ball at (bx, bz). */
