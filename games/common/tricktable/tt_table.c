@@ -395,7 +395,13 @@ static void apply(card_view *v)
 }
 
 /* TT_VIEW=<k>: the camera low by one prop's base (tt_room_probe; 3 = the deck on the baize), for the shadow-contact
- * check (tests/tricks-ground.mjs): tt.probe is the base's point on screen and its half width in pixels */
+ * check (tests/tricks-ground.mjs): tt.probe is the base's point on screen and its half width in pixels.
+ *
+ * The lamp (its own shadow map, bias and normal bias: what the check is about) is moved for the probe to shine on the
+ * base from the side, 34 degrees up: over the table it lights every base from straight above, where each chair leg
+ * and sideboard foot stands in the shadow of its own seat or case and no shadow of the base itself can be seen. From
+ * the side the base's shadow runs along the floor from its edge, across the picture, and the check reads where it
+ * starts; ambient occlusion is off, so nothing else darkens the floor there. */
 static void probe_view(void)
 {
   /* TT_TEST_BIAS=1: the lamp's shadow pushed 4 cm off what casts it (the shadow-contact check's control) */
@@ -428,6 +434,10 @@ static void probe_view(void)
   cw_node3d_set_position(T.cam, eye);
   cw_node3d_look_at(T.cam, vadd(base, v3(0, 0.025f, 0)), v3(0, 1, 0));
   t3_vec3 side = vnorm(vcross(v3(0, 1, 0), from));
+  cw_node lamp = cw_node_get(T.world, "Lamp");
+  if (!cw_node_valid(lamp)) CW_FATAL("tricktable: the scene has no Lamp");
+  cw_node3d_set_position(lamp, vadd(vadd(base, vscale(side, 0.6f)), v3(0, 0.4f, 0)));
+  cw_node3d_look_at(lamp, base, v3(0, 1, 0));
   cw_vec2 b = tt_table_to_screen(base, NULL), r = tt_table_to_screen(vadd(base, vscale(side, hw)), NULL);
   T.probe[0] = (int32_t)lroundf(b.x), T.probe[1] = (int32_t)lroundf(b.y), T.probe[2] = (int32_t)lroundf(fabsf(r.x - b.x));
 }

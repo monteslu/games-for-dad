@@ -153,7 +153,9 @@ t3_geometry *tt_sweep_rrect(float hx, float hz, float rc, const float (*prof)[2]
       /* the profile's own normal in its (d, y) plane: perpendicular to the segment, pointing out of the solid */
       int a = j > 0 ? j - 1 : 0, b = j < np - 1 ? j + 1 : np - 1;
       float td = prof[b][0] - prof[a][0], ty = prof[b][1] - prof[a][1];
-      float nd = ty, ny = -td; /* the profile runs inner to outer over the top: its right side is outside */
+      /* the profile runs inner to outer over the top: outside is on its left as it goes (up at the crown, out down the
+       * outer face). (ty, -td) pointed into the solid: the rail and the frame were lit from inside and read near black) */
+      float nd = -ty, ny = td;
       float l = hypotf(nd, ny);
       if (l < 1e-9f) l = 1;
       nd /= l, ny /= l;
@@ -535,8 +537,9 @@ static void build_chairs(cw_node w, const tt_room_desc *d)
   wm->clearcoat = 0.5f, wm->clearcoat_roughness = 0.25f;
   t3_material *lm = mat_surface(&lea, (t3_color){1, 1, 1}, 1, 0, true);
   lm->clearcoat = 0.3f, lm->clearcoat_roughness = 0.35f;
-  /* the seat cushion: a rounded pad */
-  const float pad[][2] = {{-0.02f, -0.01f}, {-0.018f, 0.02f}, {-0.012f, 0.038f}, {-0.004f, 0.046f}, {0.0f, 0.048f}};
+  /* the seat cushion: a rounded pad, its side tucked under it (listed from its top edge down, as tt_sweep_rrect takes a
+   * profile: outside on the left as it goes, which also faces its triangles out) */
+  const float pad[][2] = {{0.0f, 0.048f}, {-0.004f, 0.046f}, {-0.012f, 0.038f}, {-0.018f, 0.02f}, {-0.02f, -0.01f}};
   static const struct { float x, z, yaw; } AT[3] = {{-TT_CHAIR_D, 0, PI_F * 0.5f}, {0, -TT_CHAIR_D, 0}, {TT_CHAIR_D, 0, -PI_F * 0.5f}};
   for (int i = 0; i < 3; i++) {
     cw_node c = cw_node_new("Node3D", "Chair");

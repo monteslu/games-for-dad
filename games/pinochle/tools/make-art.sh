@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # pinochle's launcher art (art/) and README screenshot: the shared trick-table art script with pinochle's frames and labels.
-#   games/pinochle/tools/make-art.sh [--compose-only]
+#   games/pinochle/tools/make-art.sh [--compose-only|--shots-only]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exec "$HERE/../../common/tricktable/tools/make-art.sh" pinochle "360 1500 2300 3100" 1800 \

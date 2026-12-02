@@ -3,7 +3,8 @@
 # romdev (scripts/romdev-shot.mjs): play frames with the HUD for the screenshots, key frames without it (BK_NO_HUD=1)
 # at 3840x2160 for the cover, the background and the title; then cropped and composed with ImageMagick. The logo is
 # the name in the game's own Atkinson Hyperlegible Bold, pale gold in a dark edge.
-#   games/common/tricktable/tools/make-art.sh <game> "<frames for 4 shots>" <key frame> "<labels...>" [--compose-only]
+#   games/common/tricktable/tools/make-art.sh <game> "<frames for 4 shots>" <key frame> "<labels...>" [--compose-only|--shots-only]
+# (--shots-only takes the frames and stops: for a host without ImageMagick; --compose-only then composes them)
 # Each game's tools/make-art.sh calls it with its own frames and labels.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
@@ -17,6 +18,7 @@ if [ "$MODE" != --compose-only ]; then
   for i in "${!SHOTS[@]}"; do node "$ROOT/scripts/romdev-shot.mjs" "$CART" "${SHOTS[$i]}" "$OUT/play-$i.png"; done
   node "$ROOT/scripts/romdev-shot.mjs" "$CART" "$KEY" "$OUT/key.png" --size 3840x2160 BK_NO_HUD=1
 fi
+[ "$MODE" = --shots-only ] && exit 0
 convert -size 2400x720 xc:none -font "$FONT" -pointsize 360 -gravity center \
   -fill "#0c0803" -stroke "#0c0803" -strokewidth 30 -annotate +10+14 "$NAME" \
   -fill "#22180a" -stroke "#22180a" -strokewidth 44 -annotate +0+0 "$NAME" \

@@ -6,10 +6,11 @@
 //    (tt.ground_bad, which tests/tricks-play.mjs judges over whole hands).
 // 2. The picture: the camera goes low beside a prop's base (TT_VIEW=k: 0 a chair leg, 1 a table leg, 2 the sideboard's
 //    foot, 3 the deck on the baize) and the frame is read at native scale round the point where the base meets its
-//    surface (tt.probe): the base must fill the column just above that point (no lit floor under it), and the surface
-//    right beside the base must be darker than open surface a little further out (the shadow touches the base). The
-//    probe view turns ambient occlusion off (tt_table.c): it darkens the ground beside a base whatever the shadow map
-//    does, so only the lamp's own shadow can pass. Each crop is written to out/tricks-ground/ to look at.
+//    surface (tt.probe): the base must fill the column just above that point (no lit floor under it). The probe view
+//    moves the lamp, with its own shadow settings, to light the base from the side, and turns ambient occlusion off
+//    (it darkens the ground beside a base whatever the shadow map does): the base's own shadow must start at its
+//    edge, the surface right beside it and the band beyond darker than the lit side at the same distances. Each crop
+//    is written to out/tricks-ground/ to look at.
 //
 // Controls, each must fail at EVERY probe: TT_TEST_RAISE=1 (the probed props lifted 5 cm), TT_TEST_BIAS=1 (the lamp's
 // shadow bias and normal bias at 4 cm, so the shadows start away from the bases).
@@ -47,15 +48,16 @@ function judgePicture(img, bx, by, hw) {
   const floorL = box(img, bx - hw - 50, bx - hw - 30, by - 14, by - 6), floorR = box(img, bx + hw + 30, bx + hw + 50, by - 14, by - 6);
   const fill = Math.min(dist(occ, floorL), dist(occ, floorR));
   if (fill < 18) bad.push(`surface shows under the base (the column above the contact is ${fill.toFixed(1)} from the open surface's colour)`);
-  // the surface right beside the base is darker than open surface further out
-  const nearL = lum(box(img, bx - hw - 9, bx - hw - 1, by - 2, by + 2)), nearR = lum(box(img, bx + hw + 1, bx + hw + 9, by - 2, by + 2));
-  const farL = lum(box(img, bx - hw - 75, bx - hw - 45, by - 2, by + 2)), farR = lum(box(img, bx + hw + 45, bx + hw + 75, by - 2, by + 2));
-  const left = nearL / Math.max(farL, 1) < nearR / Math.max(farR, 1);
-  const ratio = left ? nearL / Math.max(farL, 1) : nearR / Math.max(farR, 1);
-  if (!(ratio < 0.9)) bad.push(`no contact shadow: beside the base ${(ratio * 100).toFixed(0)}% of open surface (must be under 90%)`);
-  // and the cast shadow carries on from the base on that side (a shadow pushed off its caster leaves this lit)
-  const band = left ? lum(box(img, bx - hw - 35, bx - hw - 10, by - 2, by + 2)) / Math.max(farL, 1) : lum(box(img, bx + hw + 10, bx + hw + 35, by - 2, by + 2)) / Math.max(farR, 1);
-  if (!(band < 0.85)) bad.push(`the shadow does not carry on from the base: ${(band * 100).toFixed(0)}% of open surface 10 to 35 px out (must be under 85%)`);
+  // the lamp shines on the base from one side (tt_table.c probe_view), so its shadow runs along the surface from the
+  // base's other edge: right beside the base (1 to 9 px) that side is darker than the lit side at the same distance,
+  // and so is the band beyond it (10 to 35 px out). A shadow pushed off its caster starts further out and leaves both lit.
+  const side = (x0, x1, s) => lum(box(img, s < 0 ? bx - hw - x1 : bx + hw + x0, s < 0 ? bx - hw - x0 : bx + hw + x1, by - 2, by + 2));
+  const nearL = side(1, 9, -1), nearR = side(1, 9, 1), bandL = side(10, 35, -1), bandR = side(10, 35, 1);
+  const left = nearL + bandL < nearR + bandR; // the shadow's side
+  const ratio = left ? nearL / Math.max(nearR, 1) : nearR / Math.max(nearL, 1);
+  if (!(ratio < 0.75)) bad.push(`no contact shadow: beside the base the shadow side is ${(ratio * 100).toFixed(0)}% of the lit side (must be under 75%)`);
+  const band = left ? bandL / Math.max(bandR, 1) : bandR / Math.max(bandL, 1);
+  if (!(band < 0.75)) bad.push(`the shadow does not carry on from the base: 10 to 35 px out the shadow side is ${(band * 100).toFixed(0)}% of the lit side (must be under 75%)`);
   return { bad, fill, ratio, band };
 }
 
@@ -85,7 +87,7 @@ let failed = 0;
 for (const gpu of gpusArg()) {
   for (let k = 0; k < PROBES.length; k++) {
     const r = await probe(gpu, k, '');
-    console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${gpu} ${PROBES[k]}: base fills its column (${r.pic.fill.toFixed(1)}), beside it ${(r.pic.ratio * 100).toFixed(0)}% and beyond ${(r.pic.band * 100).toFixed(0)}% of open surface, ${r.props} props on their supports; crop ${r.crop}`);
+    console.log(`${r.bad.length ? 'FAIL' : 'ok  '} ${gpu} ${PROBES[k]}: base fills its column (${r.pic.fill.toFixed(1)}), beside it ${(r.pic.ratio * 100).toFixed(0)}% and beyond ${(r.pic.band * 100).toFixed(0)}% of the lit side, ${r.props} props on their supports; crop ${r.crop}`);
     for (const b of r.bad) console.log(`       ${b}`);
     if (r.bad.length) failed++;
   }
