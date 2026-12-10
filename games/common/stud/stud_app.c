@@ -541,7 +541,6 @@ static void init(void *u) {
   cw_prompt_set_font(ck_font());
   cw_shell_init(&(cw_shell_desc){ .title = TITLE, .subtitle = SUBTITLE, .max_players = 1, .start = start, .quit = quit,
                                   .sound = shell_sound, .font = ck_font(), .accent = (cw_color){ 0.95f, 0.78f, 0.25f, 1 } });
-  cw_quality_full_resolution(true);
   static const char *names[] = { "game.state", "game.bankroll", "game.hands", "game.wins", "game.losses", "game.folds",
                                  "game.pushes", "game.dealer_folds", "game.dealer_raises", "game.staked", "game.focus",
                                  "game.menu", "game.playing", "view.flights", "view.leaving", "game.outcome", "game.face",

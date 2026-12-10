@@ -87,3 +87,24 @@ standard+map+rep+l0511
 standard+map+rep+l0511+xplain
 standard+map+rep+l1521
 standard+map+rep+l1521+xplain
+# surveyed (tools/programs.mjs): 8 state(s) the runs drew
+depth+xplain
+standard+map+rep+shadow+senv+l0511+s001+xplain
+physical+shadow+senv+cc+l0511+s001+xplain
+physical+map+rep+shadow+senv+cc+l0511+s001+xplain
+physical+map+rep+nmap+shadow+senv+sheen+l0511+s001+xplain
+standard+shadow+senv+l0511+s001+xplain
+standard+map+shadow+senv+l0511+s001+xplain
+physical+shadow+env+cc+transm+l0511+s001+xplain
+# closure (tools/programs.mjs): 11 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+rep+nmap+shadow+senv+sheen+l1521+s001+xplain
+physical+map+rep+shadow+senv+cc+l1521+s001+xplain
+physical+map+shadow+senv+cc+l0511+s001+xplain
+physical+map+shadow+senv+cc+l1521+s001+xplain
+physical+shadow+cc+transm+l0511+s001+xplain
+physical+shadow+cc+transm+l1521+s001+xplain
+physical+shadow+env+cc+transm+l1521+s001+xplain
+physical+shadow+senv+cc+l1521+s001+xplain
+standard+map+rep+shadow+senv+l1521+s001+xplain
+standard+map+shadow+senv+l1521+s001+xplain
+standard+shadow+senv+l1521+s001+xplain

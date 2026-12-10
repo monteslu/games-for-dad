@@ -2,6 +2,29 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.3.0
+
+Every game moves to cartwheel-engine v0.126.5 (from v0.93.1).
+
+- Graphics start on Auto: on a slower device the games step their graphics down by themselves to keep play smooth (a
+  fast one stays at High, as before), and a player's host can ask for a fixed quality. A choice made on the graphics
+  page still wins.
+- Each game's program tables regenerated for the new engine and surveyed on the dual carts and natively through every
+  graphics preset and Auto's steps between them, so no draw goes missing when the quality changes in play (Bowling
+  was missing programs for its reflections on the new engine before the survey).
+- The loading screen shows progress that never stands still.
+- Rules, physics and controls are unchanged: the same inputs give the same game state as 2.2.0 (Jewels, Combo Pool and
+  Eight Ball compared run for run), and the card games' and Minigolf's frames match 2.2.0's to within 0.02%. Bowling's
+  metal gutters reflect the lanes a little differently.
+
+Checks run for this release: every game and self-playing cart built as dual carts, and natively; the prompt check,
+the kit tests, the contrast self-test, every game's rules test, the bowling alley check (pin action, hook, meter,
+pinsetter), cart-art, check-art and cart-version; on a Steam Machine's GPU: cart-smoke of all ten games, the Combo
+Pool, Eight Ball, Minigolf and Jacks or Better gates (pad, touch, play, grounding, shadows, flower beds), Bowling's
+hook against the original and its self-playing game, Minigolf's inputs, and the cue games' draw states; frames of
+every game through romdev on GL and WebGPU against 2.2.0's carts, with a bowling roll, a break, a cue shot and a putt
+played as frame bursts.
+
 ## 2.2.0
 
 - Combo is now Combo Pool, credited as inspired by NuSan's PICO-8 game Combo Pool in its description, on its title

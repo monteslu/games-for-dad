@@ -61,3 +61,36 @@ physical+fog+l0181+xplain_gi
 # closure (tools/programs.mjs): 2 state(s), the surveyed materials in the environments surveyed for their class
 physical+fog+l0181+xgi
 physical+fog+l0181+xgibuf
+# surveyed (tools/programs.mjs): 22 state(s) the runs drew
+depth+xgi_gimrt
+depth+instbig+xgi_gimrt
+physical+map+fog+shadow+cc+l0181+s004+xgi_gimrt
+standard+map+fog+rep+rmap+shadow+l0181+s004+xgi_gimrt
+physical+fog+shadow+cc+l0181+s004+xgi_gimrt
+standard+fog+shadow+l0181+s004+xgi_gimrt
+standard+fog+l0181+xgi_gimrt
+physical+map+fog+instbig+shadow+cc+l0181+s004+xgi_gimrt
+physical+fog+shadow+l0181+s004+xgi_gimrt
+physical+fog+shadow+sheen+l0181+s004+xgi_gimrt
+standard+fog+emap+l0181+xgi_gimrt
+standard+map+fog+rep+shadow+l0181+s004+xgi_gimrt
+depth+xplain_gi
+depth+instbig+xplain_gi
+physical+map+fog+shadow+cc+l0181+s004+xplain_gi
+standard+map+fog+rep+rmap+shadow+l0181+s004+xplain_gi
+physical+fog+shadow+cc+l0181+s004+xplain_gi
+standard+fog+shadow+l0181+s004+xplain_gi
+physical+map+fog+instbig+shadow+cc+l0181+s004+xplain_gi
+physical+fog+shadow+l0181+s004+xplain_gi
+physical+fog+shadow+sheen+l0181+s004+xplain_gi
+standard+map+fog+rep+shadow+l0181+s004+xplain_gi
+# closure (tools/programs.mjs): 9 state(s), the surveyed materials in the environments surveyed for their class
+physical+fog+cc+l0181+xgi_gimrt
+physical+fog+l0181+xgi_gimrt
+physical+fog+sheen+l0181+xgi_gimrt
+physical+map+fog+cc+l0181+xgi_gimrt
+physical+map+fog+instbig+cc+l0181+xgi_gimrt
+standard+fog+emap+shadow+l0181+s004+xgi_gimrt
+standard+fog+emap+shadow+l0181+s004+xplain_gi
+standard+map+fog+rep+l0181+xgi_gimrt
+standard+map+fog+rep+rmap+l0181+xgi_gimrt

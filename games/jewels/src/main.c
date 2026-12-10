@@ -558,7 +558,6 @@ static void init(void *u) {
                                   .game_save_version = 1, .start = start, .quit = shell_quit, .sound = shell_sound, .screen_changed = shell_screen,
                                   .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
                                   .font = serif, .accent = (cw_color){ 0.98f, 0.82f, 0.45f, 1 } });
-  cw_quality_full_resolution(true);
   if (getenv("JEWELS_QUALITY")) cw_quality_set((cw_quality)CW_CLAMP(atoi(getenv("JEWELS_QUALITY")), 0, CW_QUALITY_COUNT - 1), true);
   jw_sound_init();
   jw_fx_init(&G.fx);

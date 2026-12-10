@@ -69,3 +69,17 @@ standard+map+rep+nmap+l1311
 standard+map+rep+nmap+rmap+l1311
 standard+shadow+bs+l1311+s001
 standard+shadow+ds+l1311+s001
+# surveyed (tools/programs.mjs): 8 state(s) the runs drew
+depth+instbig+xplain
+depth+xplain
+standard+map+rep+nmap+rmap+shadow+l1311+s001+xplain
+standard+map+rep+nmap+shadow+l1311+s001+xplain
+standard+shadow+l1311+s001+xplain
+standard+map+instbig+shadow+l1311+s001+xplain
+physical+map+rep+nmap+rmap+shadow+cc+l1311+s001+xplain
+physical+map+rep+nmap+shadow+sheen+l1311+s001+xplain
+# closure (tools/programs.mjs): 4 state(s), the surveyed materials in the environments surveyed for their class
+physical+map+rep+nmap+rmap+shadow+l1311+s001+xplain
+standard+map+shadow+l1311+s001+xplain
+standard+shadow+bs+l1311+s001+xplain
+standard+shadow+ds+l1311+s001+xplain

@@ -758,7 +758,6 @@ static void init(void *u) {
   cw_shell_init(&(cw_shell_desc){ .title = "MINIGOLF", .subtitle = "22 holes in a garden", .max_players = 1, .start = start,
                                   .quit = shell_quit, .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] },
                                   .pause_item = pause_item, .font = font, .accent = (cw_color){ 1.0f, 0.86f, 0.45f, 1 } });
-  cw_quality_full_resolution(true);
   mg_sound_init();
   cw_node root = cw_tree_root(cw_scene_app_tree());
   G.camera = cw_node_get(root, "Garden/Camera");

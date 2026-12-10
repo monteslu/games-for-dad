@@ -516,7 +516,6 @@ static void init(void *u) {
   cw_shell_init(&(cw_shell_desc){ .title = "JACKS OR BETTER", .subtitle = "video poker at the card table", .max_players = 1,
                                   .start = start, .quit = quit, .sound = shell_sound, .font = ck_font(),
                                   .accent = (cw_color){ 0.95f, 0.78f, 0.25f, 1 } });
-  cw_quality_full_resolution(true);
   static const char *names[] = { "game.state", "game.bankroll", "game.hands", "game.wins", "game.draws", "game.focus",
                                  "game.held", "game.playing", "view.flights", "view.leaving", "game.result", "game.refills",
                                  "input.taps", "input.pad_frames", "view.camera", "game.holds" };

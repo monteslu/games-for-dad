@@ -530,7 +530,6 @@ static void init(void *u) {
                                   .game_save_size = sizeof(save_data), .game_save_version = 1, .start = start, .quit = shell_quit,
                                   .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
                                   .draw_background = draw_background, .accent = (cw_color){ 0.98f, 0.80f, 0.36f, 1 } });
-  cw_quality_full_resolution(true);
   ck_sound_init();
   eb_game_init(&G.g, 20261201u); /* a rack to show behind the title */
   cw_post_settings *ps = cw_pipeline_settings(cw_pipeline_of(cw_scene_app_tree()));

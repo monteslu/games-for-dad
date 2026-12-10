@@ -1,5 +1,5 @@
 /* bowling's one use of pick3d.h, on its own: a world point to the 1920 x 1080 canvas through the scene's camera.
- * (pick3d.h and physics3d.h both define cw_ray3d in cartwheel-engine 0.93.1, so no file can include both.) */
+ * (pick3d.h and physics3d.h both define cw_ray3d in cartwheel-engine 0.93.1 and still in 0.126.5, so no file can include both.) */
 #include "cartwheel/pick3d.h"
 #include "project.h"
 

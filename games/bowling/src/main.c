@@ -769,7 +769,6 @@ static void init(void *u) {
                                   .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
                                   .title_items = { TITLE_ITEMS[0], TITLE_ITEMS[1] }, .draw_page = draw_page, .menu_update = menu_update,
                                   .font = font, .accent = (cw_color){ 0.95f, 0.72f, 0.36f, 1 } });
-  cw_quality_full_resolution(true);
   if (getenv("BOWLING_QUALITY")) cw_quality_set((cw_quality)CW_CLAMP(atoi(getenv("BOWLING_QUALITY")), 0, CW_QUALITY_COUNT - 1), true);
   bw_sound_init();
   bw_sim_build(&G.sim);

@@ -552,7 +552,6 @@ static void init(void *u) {
                                   .game_save_size = sizeof(save_data), .game_save_version = 1, .start = start, .quit = shell_quit,
                                   .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
                                   .draw_background = draw_background, .accent = (cw_color){ 1.0f, 0.55f, 0.72f, 1 } });
-  cw_quality_full_resolution(true);
   ck_sound_init();
   cb_game_init(&G.g, 20261201u); /* marbles to show behind the title */
   static const char *names[] = { "game.phase", "game.shots", "game.merges", "game.clears", "game.fulls", "game.games", "game.max_tier",
