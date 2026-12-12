@@ -507,7 +507,7 @@ static void hud(void)
     else if (G.bid_sel == 0) snprintf(line, sizeof line, "NIL - WIN NO BOOKS AND SCORE 100");
     else snprintf(line, sizeof line, "PARTNER BID %d - TEAM NEEDS %d", pb, pb + G.bid_sel);
     tt_text(line, 640, 490, 640, TT_CENTER, TT_FONT_SMALL - 2, TT_QUIET);
-    tt_prompt("{left|right} choose    {ok} bid", 960, 540, TT_FONT_SMALL - 2, TT_DIM);
+    if (cw_shell_prompts_shown()) tt_prompt("{left|right} choose    {ok} bid", 960, 540, TT_FONT_SMALL - 2, TT_DIM);
     tt_button("BID", PLAY_BTN, true);
   }
 
@@ -559,7 +559,7 @@ static void hud(void)
   tt_plate(cw_rect_make(36, 196, w, 62), 0.86f);
   if (my_turn) cw_r2d_round_rect_lines(cw_rect_make(32, 192, w + 8, 70), 16, 5, 8, TT_GOLD);
   tt_text(line, 66, 206, w, TT_LEFT, TT_FONT_MID, TT_WHITE);
-  if (G.state == S_PLAY_PICK) {
+  if (G.state == S_PLAY_PICK && cw_shell_prompts_shown()) { /* Settings > Show controls */
     tt_plate(cw_rect_make(1920 - 556, 196, 520, 62), 0.86f);
     tt_prompt("{left|right} choose    {ok} play", 1920 - 296, 210, TT_FONT_SMALL, TT_DIM);
   }
@@ -645,7 +645,7 @@ static void init(void *user)
   tt_rng_seed(&G.rng, 0x9E3779B9u);
   G.flow.speed = 1.0f;
   cw_shell_desc d = {.title = "SPADES", .subtitle = "you and your partner against West and East", .start = start, .quit = shell_quit,
-                     .font = tt_font(), .accent = TT_GOLD};
+                     .font = tt_font(), .accent = TT_GOLD, .prompts_setting = true};
   static const char *const NAMES[4] = {"You"}; /* (the kit reads four names: the rest NULL, its defaults) */
   bk_lobby_desc(&d, 1, NAMES, NULL);
   bk_title_desc(&d, &TITLE);

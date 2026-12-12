@@ -680,7 +680,7 @@ static void hud(void) {
     text("POWER", 740, 997, 40, QUIET, CW_ALIGN_LEFT);
     cw_r2d_round_rect(cw_rect_make(900, 1004, 290, 40), 12, 4, (cw_color){ 0.1f, 0.14f, 0.1f, 0.9f });
     cw_r2d_round_rect(cw_rect_make(902, 1006, 286 * k, 36), 11, 4, (cw_color){ 0.95f, 0.85f - 0.55f * k, 0.35f - 0.25f * k, 1 });
-  } else if (st == GS_AIM && golf_sim_strokes(G.sim) == 0 && hole == 1 && G.swing == 0) {
+  } else if (st == GS_AIM && golf_sim_strokes(G.sim) == 0 && hole == 1 && G.swing == 0 && cw_shell_prompts_shown()) { /* Settings > Show controls */
     const char *s = (dev == CW_PROMPT_TOUCH || dev == CW_PROMPT_MOUSE) ? "Drag back from anywhere, let go to putt"
                                                                          : "{aim_left|aim_right} aim   {power_up|power_down} power   {putt} putt";
     cw_vec2 sz = cw_prompt_text_size(font, s, -1, 38);
@@ -757,7 +757,7 @@ static void init(void *u) {
   cw_prompt_set_font(font);
   cw_shell_init(&(cw_shell_desc){ .title = "MINIGOLF", .subtitle = "22 holes in a garden", .max_players = 1, .start = start,
                                   .quit = shell_quit, .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] },
-                                  .pause_item = pause_item, .font = font, .accent = (cw_color){ 1.0f, 0.86f, 0.45f, 1 } });
+                                  .pause_item = pause_item, .prompts_setting = true, .font = font, .accent = (cw_color){ 1.0f, 0.86f, 0.45f, 1 } });
   mg_sound_init();
   cw_node root = cw_tree_root(cw_scene_app_tree());
   G.camera = cw_node_get(root, "Garden/Camera");

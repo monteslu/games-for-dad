@@ -2,6 +2,21 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.4.0
+
+- **Show controls: On / Off** in every game's Settings: Off hides the reminder of the buttons drawn during play
+  (Jewels' how to play, the aiming lines of Eight Ball, Combo Pool, Bowling and Minigolf, the choose and play lines of
+  Spades and Pinochle, the hold line of Jacks or Better, the choose line of the two stud games). On by default, kept in
+  the save. Prompts that ask for something now (DEAL, the pass's send, Bowling's curve meter, play again) and the
+  on-screen buttons always show.
+- Every game moves to cartwheel-engine v0.127.3 (from v0.126.5). Rules, physics and controls are unchanged.
+
+Checks run for this release: every game and self-playing cart built natively and as release dual carts; the prompt
+check, the kit tests, the contrast self-test, every game's rules test, the bowling alley check, cart-art, check-art
+and cart-version; cart-smoke of all ten games on WebGPU; Show controls turned Off through the menus on the release
+carts through romdev (Jewels on GL, Eight Ball on WebGPU): the row reads Off, the reminder is gone from play and
+nothing else on screen changes.
+
 ## 2.3.0
 
 Every game moves to cartwheel-engine v0.126.5 (from v0.93.1).

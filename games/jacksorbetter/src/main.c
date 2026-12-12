@@ -427,10 +427,13 @@ static void hud(void) {
       hint = ptr ? "Tap a card to hold it, then tap DRAW" : "{move_left|move_right}: choose   {confirm}: hold   {move_down}: to DRAW";
     else
       hint = ptr ? "Tap DEAL" : "{confirm}: DEAL";
-    float hw = ptr ? ck_text_width(hint, 34) : cw_prompt_text_size(ck_font(), hint, -1, 34).x;
-    ck_panel(cw_rect_make(960 - hw * 0.5f - 26, HINT_Y - 8, hw + 52, 56), 0.9f);
-    if (ptr) ck_text(hint, 960, HINT_Y, 34, CK_DIM, CW_ALIGN_CENTER);
-    else ck_prompt(hint, 960, HINT_Y, 34, CK_DIM);
+    /* the reminder of how to hold goes with Settings > Show controls off; DEAL, asked for now, stays */
+    if (g->state != JB_HOLDING || cw_shell_prompts_shown()) {
+      float hw = ptr ? ck_text_width(hint, 34) : cw_prompt_text_size(ck_font(), hint, -1, 34).x;
+      ck_panel(cw_rect_make(960 - hw * 0.5f - 26, HINT_Y - 8, hw + 52, 56), 0.9f);
+      if (ptr) ck_text(hint, 960, HINT_Y, 34, CK_DIM, CW_ALIGN_CENTER);
+      else ck_prompt(hint, 960, HINT_Y, 34, CK_DIM);
+    }
     ck_button(label, BTN, g->state != JB_HOLDING || g->focus == 0, 1);
   }
   ck_money_row(g->bankroll, JB_BET, g->state == JB_RESULT ? g->last_win : 0, 0,
@@ -514,7 +517,7 @@ static void init(void *u) {
   ck_faces_init();
   cw_prompt_set_font(ck_font());
   cw_shell_init(&(cw_shell_desc){ .title = "JACKS OR BETTER", .subtitle = "video poker at the card table", .max_players = 1,
-                                  .start = start, .quit = quit, .sound = shell_sound, .font = ck_font(),
+                                  .start = start, .quit = quit, .sound = shell_sound, .font = ck_font(), .prompts_setting = true,
                                   .accent = (cw_color){ 0.95f, 0.78f, 0.25f, 1 } });
   static const char *names[] = { "game.state", "game.bankroll", "game.hands", "game.wins", "game.draws", "game.focus",
                                  "game.held", "game.playing", "view.flights", "view.leaving", "game.result", "game.refills",

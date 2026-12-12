@@ -810,7 +810,8 @@ static void hud(void)
     snprintf(line, sizeof line, "%d OF %d CHOSEN", n, PN_PASS_N);
     tt_text(line, 560, 316, 800, TT_CENTER, TT_FONT_BIG, ready ? TT_WIN : TT_QUIET);
     tt_text(G.pass_dir == 1 ? "send your trump and aces" : "send back what you cannot use", 560, 390, 800, TT_CENTER, TT_FONT_SMALL, TT_DIM);
-    tt_prompt(ready ? "{up} send" : "{ok} pick a card", 960, 430, TT_FONT_SMALL, ready ? TT_GOLD : TT_DIM);
+    /* send is asked for now and stays; how to pick is a reminder (Settings > Show controls) */
+    if (ready || cw_shell_prompts_shown()) tt_prompt(ready ? "{up} send" : "{ok} pick a card", 960, 430, TT_FONT_SMALL, ready ? TT_GOLD : TT_DIM);
     tt_button("SEND", PLAY_BTN, ready);
   } else if (G.state == S_PLAY_PICK) {
     tt_button("PLAY", PLAY_BTN, true);
@@ -826,7 +827,7 @@ static void hud(void)
     tt_text(">", 1100, 334, 220, TT_CENTER, TT_FONT_HUGE, TT_WHITE);
     snprintf(line, sizeof line, "suggested %d", G.suggested);
     tt_text(line, 560, 446, 800, TT_CENTER, TT_FONT_SMALL, TT_QUIET);
-    tt_prompt("{left|right} change    {ok} confirm", 960, 494, TT_FONT_SMALL, TT_DIM);
+    if (cw_shell_prompts_shown()) tt_prompt("{left|right} change    {ok} confirm", 960, 494, TT_FONT_SMALL, TT_DIM);
     tt_button("BID", PLAY_BTN, true);
   } else if (G.state == S_TRUMP_PICK) {
     tt_plate(cw_rect_make(500, 280, 920, 400), 0.92f);
@@ -839,7 +840,7 @@ static void hud(void)
       tt_pip(i, b.x + b.w * 0.5f, b.y + 72, 46);
       tt_text(tt_suit_name(i), b.x, b.y + 140, b.w, TT_CENTER, TT_FONT_SMALL - 4, sel ? TT_GOLD : TT_DIM);
     }
-    tt_prompt("{left|right} choose    {ok} confirm", 960, 616, TT_FONT_SMALL, TT_DIM);
+    if (cw_shell_prompts_shown()) tt_prompt("{left|right} choose    {ok} confirm", 960, 616, TT_FONT_SMALL, TT_DIM);
     tt_button("OK", PLAY_BTN, true);
   } else if (G.state == S_MELD_SHOW) {
     tt_plate(cw_rect_make(300, 222, 1320, 420), 0.94f);
@@ -906,7 +907,7 @@ static void hud(void)
   tt_plate(cw_rect_make(36, ytop, 170, 62), 0.86f);
   if (my_turn) cw_r2d_round_rect_lines(cw_rect_make(32, ytop - 4, 178, 70), 16, 5, 8, TT_GOLD);
   tt_text("YOU", 36, ytop + 10, 170, TT_CENTER, TT_FONT_MID, my_turn ? TT_GOLD : TT_WHITE);
-  if (G.state == S_PLAY_PICK) {
+  if (G.state == S_PLAY_PICK && cw_shell_prompts_shown()) { /* Settings > Show controls */
     tt_plate(cw_rect_make(1920 - 556, 290, 520, 62), 0.86f);
     tt_prompt("{left|right} choose    {ok} play", 1920 - 296, 304, TT_FONT_SMALL, TT_DIM);
   }
@@ -992,7 +993,7 @@ static void init(void *user)
   tt_rng_seed(&G.rng, 0x9E3779B9u);
   G.flow.speed = 1.0f;
   cw_shell_desc d = {.title = "PINOCHLE", .subtitle = "you and your partner against West and East", .start = start, .quit = shell_quit,
-                     .font = tt_font(), .accent = TT_GOLD};
+                     .font = tt_font(), .accent = TT_GOLD, .prompts_setting = true};
   static const char *const NAMES[4] = {"You"}; /* (the kit reads four names: the rest NULL, its defaults) */
   bk_lobby_desc(&d, 1, NAMES, NULL);
   bk_title_desc(&d, &TITLE);

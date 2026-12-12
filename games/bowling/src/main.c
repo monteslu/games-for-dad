@@ -647,7 +647,7 @@ static void help_line(void) {
   cw_prompt_device dev = cw_prompt_device_of(G.last_player);
   bool pointer = dev == CW_PROMPT_TOUCH || dev == CW_PROMPT_MOUSE;
   const float y = 1000;
-  if (G.state == ST_AIM && !G.shot.power_set) {
+  if (G.state == ST_AIM && !G.shot.power_set && cw_shell_prompts_shown()) { /* Settings > Show controls */
     float w = 1500, h = 64;
     cw_r2d_round_rect(cw_rect_make(960 - w * 0.5f, y - 10, w, h), 16, 6, rgba(0.03f, 0.03f, 0.05f, 0.72f));
     if (pointer) text("Pull back from the ball: the angle aims, the distance is power", 960, y, 38, QUIET, CW_ALIGN_CENTER);
@@ -766,7 +766,7 @@ static void init(void *u) {
   static const char *const TITLE_ITEMS[2] = { "How to play", NULL };
   cw_shell_init(&(cw_shell_desc){ .title = "BOWLING", .subtitle = "ten frames on a polished lane", .max_players = 1, .game_save_size = sizeof(save_data),
                                   .game_save_version = 1, .start = start, .quit = shell_quit, .sound = shell_sound,
-                                  .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
+                                  .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item, .prompts_setting = true,
                                   .title_items = { TITLE_ITEMS[0], TITLE_ITEMS[1] }, .draw_page = draw_page, .menu_update = menu_update,
                                   .font = font, .accent = (cw_color){ 0.95f, 0.72f, 0.36f, 1 } });
   if (getenv("BOWLING_QUALITY")) cw_quality_set((cw_quality)CW_CLAMP(atoi(getenv("BOWLING_QUALITY")), 0, CW_QUALITY_COUNT - 1), true);

@@ -471,7 +471,7 @@ static void hud(void) {
     text(b, sr.x + 26, sr.y + 146, 32, QUIET, CW_ALIGN_LEFT);
   }
   /* how to play, over the score */
-  if (g->phase == CB_AIM && !g->message[0]) {
+  if (g->phase == CB_AIM && !g->message[0] && cw_shell_prompts_shown()) { /* Settings > Show controls */
     const char *l1 = touchy ? "Drag back from the" : "{aim_left|aim_right}: aim", *l2 = touchy ? "marble, let go to shoot" : "{pull|push}: cue   {strike}: shoot";
     cw_color hc = rgba(0.94f, 0.91f, 0.84f, 0.95f);
     cw_rect hr = { COL_X + 24, sr.y - 132, CW_ - COL_X - 48, 116 };
@@ -550,7 +550,7 @@ static void init(void *u) {
   cw_prompt_set_font(G.font);
   cw_shell_init(&(cw_shell_desc){ .title = "COMBO POOL", .subtitle = "inspired by NuSan's PICO-8 Combo Pool", .max_players = 1,
                                   .game_save_size = sizeof(save_data), .game_save_version = 1, .start = start, .quit = shell_quit,
-                                  .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
+                                  .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item, .prompts_setting = true,
                                   .draw_background = draw_background, .accent = (cw_color){ 1.0f, 0.55f, 0.72f, 1 } });
   ck_sound_init();
   cb_game_init(&G.g, 20261201u); /* marbles to show behind the title */

@@ -436,13 +436,15 @@ static void hud(void) {
       st_item_label(&g->menu[i], l, sizeof l);
       ck_button(l, slot_rect(i), g->focus == i + 1, 1);
     }
-    /* the hint under the column, its right edge at the column's */
-    const char *hint = ptr ? "Tap a button" : "{move_up|move_down}: choose   {confirm}: act";
-    float hw = ptr ? ck_text_width(hint, 30) : cw_prompt_text_size(ck_font(), hint, -1, 30).x;
-    float x = MENU_X + MENU_W - hw * 0.5f - 12;
-    ck_panel(cw_rect_make(x - hw * 0.5f - 18, 922, hw + 36, 52), 0.9f);
-    if (ptr) ck_text(hint, x, 930, 30, CK_DIM, CW_ALIGN_CENTER);
-    else ck_prompt(hint, x, 930, 30, CK_DIM);
+    /* the hint under the column, its right edge at the column's (Settings > Show controls) */
+    if (cw_shell_prompts_shown()) {
+      const char *hint = ptr ? "Tap a button" : "{move_up|move_down}: choose   {confirm}: act";
+      float hw = ptr ? ck_text_width(hint, 30) : cw_prompt_text_size(ck_font(), hint, -1, 30).x;
+      float x = MENU_X + MENU_W - hw * 0.5f - 12;
+      ck_panel(cw_rect_make(x - hw * 0.5f - 18, 922, hw + 36, 52), 0.9f);
+      if (ptr) ck_text(hint, x, 930, 30, CK_DIM, CW_ALIGN_CENTER);
+      else ck_prompt(hint, x, 930, 30, CK_DIM);
+    }
   } else if (g->state == ST_IDLE || g->state == ST_RESULT) {
     ck_button("DEAL", slot_rect(0), true, 1);
     const char *hint = ptr ? "Tap DEAL" : "{confirm}: DEAL";
@@ -540,7 +542,7 @@ static void init(void *u) {
   ck_faces_init();
   cw_prompt_set_font(ck_font());
   cw_shell_init(&(cw_shell_desc){ .title = TITLE, .subtitle = SUBTITLE, .max_players = 1, .start = start, .quit = quit,
-                                  .sound = shell_sound, .font = ck_font(), .accent = (cw_color){ 0.95f, 0.78f, 0.25f, 1 } });
+                                  .sound = shell_sound, .prompts_setting = true, .font = ck_font(), .accent = (cw_color){ 0.95f, 0.78f, 0.25f, 1 } });
   static const char *names[] = { "game.state", "game.bankroll", "game.hands", "game.wins", "game.losses", "game.folds",
                                  "game.pushes", "game.dealer_folds", "game.dealer_raises", "game.staked", "game.focus",
                                  "game.menu", "game.playing", "view.flights", "view.leaving", "game.outcome", "game.face",

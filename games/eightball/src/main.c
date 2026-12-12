@@ -459,6 +459,8 @@ static void hud(void) {
     else if (g->phase == EB_AIM && g->turn == EB_PLAYER)
       line = touchy ? "Drag back from the white ball, let go to shoot" : "{aim_left|aim_right}: aim   {pull|push}: draw the cue   {strike}: shoot";
     else if (g->turn == EB_CPU && g->phase != EB_ROLL) line = "The CPU is lining up its shot";
+    /* the two lines of controls go with Settings > Show controls off; whose shot it is stays */
+    if (g->turn != EB_CPU && !cw_shell_prompts_shown()) line = NULL;
     if (line) {
       cw_vec2 sz = cw_prompt_text_size(G.font, line, 0, 36);
       cw_r2d_round_rect((cw_rect){ CW_ / 2 - sz.x / 2 - 24, py - 14, sz.x + 48, sz.y + 16 }, 16, 6, rgba(0.03f, 0.02f, 0.015f, 0.72f));
@@ -528,7 +530,7 @@ static void init(void *u) {
   cw_prompt_set_font(G.font);
   cw_shell_init(&(cw_shell_desc){ .title = "EIGHT BALL", .subtitle = "a game of pool against the CPU", .max_players = 1,
                                   .game_save_size = sizeof(save_data), .game_save_version = 1, .start = start, .quit = shell_quit,
-                                  .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item,
+                                  .sound = shell_sound, .pause_items = { PAUSE_ITEMS[0], PAUSE_ITEMS[1] }, .pause_item = pause_item, .prompts_setting = true,
                                   .draw_background = draw_background, .accent = (cw_color){ 0.98f, 0.80f, 0.36f, 1 } });
   ck_sound_init();
   eb_game_init(&G.g, 20261201u); /* a rack to show behind the title */
