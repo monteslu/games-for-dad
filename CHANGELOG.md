@@ -2,6 +2,16 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.4.1
+
+- Every game moves to cartwheel-engine v0.127.4 (from v0.127.3). On a WebGPU host the engine now sends large buffers
+  to the GPU in parts of 4 MiB, where one very large write on a scene change could stop a game. Rules, physics and
+  controls are unchanged.
+
+Checks run for this release: every game and self-playing cart built natively and as dual carts; the prompt check, the
+kit tests, the contrast self-test, every game's rules test, cart-art, check-art and cart-version; cart-smoke of all
+ten games on WebGPU.
+
 ## 2.4.0
 
 - **Show controls: On / Off** in every game's Settings: Off hides the reminder of the buttons drawn during play
