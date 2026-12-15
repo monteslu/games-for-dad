@@ -2,6 +2,16 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.5.0
+
+- Every game has a Display resolution setting in the Graphics page: Auto (the size the player's host asks for, as
+  before), 720p, 1080p, 1440p or 2160p. On play.wasmcart.org, which asks every game for 720p, a player can pick 1080p
+  or 1440p in the game itself. The page asks before it keeps a larger size and goes back after ten seconds without an
+  answer; menus, HUD and text keep their layout and get sharper, and the choice is saved with the other graphics
+  settings.
+- Every game moves to cartwheel-engine v0.129.2 (from v0.127.4), which also fixes a stop some frames after the picture
+  was made larger on Low or Very Low in a scene with many lights. Rules, physics and controls are unchanged.
+
 ## 2.4.1
 
 - Every game moves to cartwheel-engine v0.127.4 (from v0.127.3). On a WebGPU host the engine now sends large buffers
