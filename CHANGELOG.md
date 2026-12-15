@@ -2,6 +2,12 @@
 
 Releases only: one section per version tag, its notes the GitHub release carries.
 
+## 2.5.1
+
+- Every game moves to cartwheel-engine v0.129.3 (from v0.129.2), which lets a debug build of a game close without
+  stopping over the models and materials the game still holds, and compiles text drawn with a style written in the
+  call in a debug build. Release builds and carts draw and play as before; rules, physics and controls are unchanged.
+
 ## 2.5.0
 
 - Every game has a Display resolution setting in the Graphics page: Auto (the size the player's host asks for, as
